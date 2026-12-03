@@ -1,0 +1,284 @@
+/* Phone play screen (D60, 2026-11-30; owner on a real phone: "I have to scroll up and down to simulate two lives").
+   Applies wherever the desktop fit-window layout does not (usePhoneLayout.ts: below 900 px wide or 600 px tall).
+   One world fills the screen and the page never scrolls (100dvh, safe areas). Top: the world tabs and a one-line
+   「谁更好」 strip; middle: a horizontal scroll-snap row with one world per screen (header, four small tiles, the
+   picture taking the free height, one diary line, the world's timeline); bottom: the global dock. The key-moment
+   card and the ✏️ 改数字 panel are bottom sheets with a fixed footprint inside their own world, so the dock never
+   covers them and the picture keeps one size in every state (D49). Landscape: picture left, everything else right. */
+
+.play.phone { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); }
+
+/* ---------- top: back, title, ⚙; world tabs; comparison strip ---------- */
+.ph-head { flex: none; position: relative; z-index: 8; display: grid; gap: 5px; padding: 0 8px 6px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(10px); }
+.ph-top { display: flex; align-items: center; gap: 6px; min-height: 38px; min-width: 0; }
+.ph-top .title { flex: 1; min-width: 0; margin: 0; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-home { flex: none; font-size: .85rem; min-height: 34px; padding: 4px 2px; }
+.ph-top .tune > .btn { min-height: 32px; padding: 3px 10px; font-size: .85rem; }
+.play.phone .tune-pop { left: auto; right: 0; width: min(320px, calc(100vw - 16px)); max-height: calc(100dvh - 64px - env(safe-area-inset-top, 0px)); overflow: auto; overscroll-behavior: contain; }
+.tune-meter { padding: 6px 10px 10px; border-bottom: 1px solid var(--line); margin-bottom: 2px; }
+.tune-meter .meter { flex-wrap: wrap; }
+
+.ph-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; padding-top: 4px; }
+.ph-tab { position: relative; display: grid; gap: 1px; align-content: start; min-width: 0; min-height: 44px; padding: 4px 8px 7px; text-align: left; font: inherit; color: var(--ink);
+  border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; transition: background .2s, border-color .2s; }
+.ph-tab.on { border-color: var(--w0); background: var(--w0-soft); box-shadow: 0 2px 10px rgba(20, 34, 42, .12); }
+.ph-tab.w1.on { border-color: var(--w1); background: var(--w1-soft); } .ph-tab.w2.on { border-color: var(--w2); background: var(--w2-soft); }
+.ph-tab-top { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: .8rem; font-weight: 700; line-height: 1.25; }
+.ph-letter { flex: none; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 5px; font-size: .7rem; color: var(--on-accent); background: var(--w0); }
+.ph-tab.w1 .ph-letter { background: var(--w1); } .ph-tab.w2 .ph-letter { background: var(--w2); }
+.ph-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-tab-sum { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; white-space: nowrap; font-size: .72rem; line-height: 1.25; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ph-cash { font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+.ph-on { font-size: .6rem; color: var(--good); }
+.ph-prog { position: absolute; left: 8px; right: 8px; bottom: 3px; height: 3px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--line) 80%, transparent); }
+.ph-prog > span { display: block; height: 100%; background: var(--w0); transition: width .3s; }
+.ph-tab.w1 .ph-prog > span { background: var(--w1); } .ph-tab.w2 .ph-prog > span { background: var(--w2); }
+.ph-badge { position: absolute; top: -7px; right: -5px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font: 800 .8rem/1 var(--f-body);
+  color: #fff; background: var(--danger); box-shadow: 0 0 0 2px var(--surface); animation: badge-in .35s cubic-bezier(.3, 1.6, .5, 1), badge-beat 1.4s ease-in-out .35s infinite; }
+.ph-tab.wait:not(.on) { border-color: var(--danger); }
+@keyframes badge-in { from { transform: scale(0); } }
+@keyframes badge-beat { 50% { transform: scale(1.15); } }
+
+.ph-cmp { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 30px; padding: 3px 10px; text-align: left; font: inherit; font-size: .78rem; color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); cursor: pointer; }
+.ph-cmp-t { flex: none; display: flex; align-items: baseline; gap: 4px; font-weight: 700; white-space: nowrap; }
+.ph-cmp-t small { font-weight: 400; font-size: .7rem; color: var(--muted); }
+.ph-cmp-items { flex: 1; display: flex; justify-content: space-around; gap: 6px; min-width: 0; }
+.ph-cmp-i { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.ph-cmp-i .lead-w { width: 1.35em; height: 1.35em; font-size: .72rem; }
+.ph-even { display: inline-grid; place-items: center; width: 1.35em; font-weight: 800; color: var(--muted); }
+.ph-cmp-more { flex: none; color: var(--muted); font-size: .8rem; }
+
+/* ---------- middle: one world per screen, swiped sideways ---------- */
+.ph-main { position: relative; flex: 1 1 0; min-height: 0; display: flex; }
+.play.phone .worlds.swipe { flex: 1 1 0; min-width: 0; display: flex; gap: 0; padding: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain; scrollbar-width: none; }
+.play.phone .worlds.swipe::-webkit-scrollbar { display: none; }
+.play.phone .world { flex: 0 0 100%; width: 100%; min-width: 0; height: 100%; min-height: 0; position: relative; container-type: inline-size; scroll-snap-align: start; scroll-snap-stop: always;
+  margin: 0; padding: 0 0 6px; gap: 6px; border: 0; border-radius: 0; box-shadow: none; animation: none; }
+.play.phone .world.warn { box-shadow: inset 0 0 0 2px var(--warn); }
+.play.phone .world.danger { box-shadow: inset 0 0 0 3px var(--danger); }
+.play.phone .world.deciding:hover { box-shadow: none; }
+.play.phone .world .w-head { padding: 6px 10px; min-height: 36px; flex-wrap: wrap; row-gap: 4px; column-gap: 8px; }
+.play.phone .w-head-main { flex: 1 1 160px; }
+.play.phone .w-head-tools { flex: 0 0 auto; gap: 6px; }
+.play.phone .world .w-head h2 { font-size: .95rem; line-height: 1.25; white-space: normal; overflow: visible; text-overflow: unset; }
+.play.phone .world .w-status { flex: none; font-size: .72rem; white-space: nowrap; }
+.play.phone .world .w-tac { flex: none; padding: 2px 8px; font-size: .74rem; }
+.play.phone .world .w-tune { flex: none; white-space: nowrap; }
+.play.phone .w-tag, .play.phone .w-tune-more { display: none; }
+.play.phone .world > .tiles, .play.phone .world > .slot, .play.phone .world > .wtl, .play.phone .world > .diary { margin-left: 8px; margin-right: 8px; }
+/* the picture takes the free height, between 2:1 and 0.85:1 like the desktop columns (D53); the rows around it have
+   fixed heights, so it keeps one size in every state of the world (D49) */
+.play.phone .world > .slot { flex: 1 1 0; min-height: 0; container-type: size; display: grid; place-items: center; }
+.play.phone .slot > .stage { width: min(100cqw, 200cqh); height: min(100cqh, 118cqw); }
+.play.phone .slot > .stage > .wv { aspect-ratio: auto; width: 100%; height: 100%; }
+/* one finger swipes between worlds (the picture turns with two fingers, WorldView twoFingerTurn) */
+.play.phone .wv-canvas { touch-action: pan-x pan-y; cursor: default; }
+.play.phone .world > .diary { order: 1; flex: none; height: 2.7em; min-height: 0; margin-top: 0; overflow: hidden; align-content: start; }
+.play.phone .diary li:nth-child(n+2) { display: none; }
+.play.phone .diary li { max-height: 2.64em; line-height: 1.32; overflow: hidden; }
+.play.phone .world > .wtl { order: 2; flex: none; }
+.play.phone .wtl-track input[type=range] { touch-action: none; } /* dragging the timeline does not swipe */
+
+/* four small tiles in one row with a fixed height (the D57 phone tiles, on every phone-layout width) */
+.play.phone .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.play.phone .tile { padding: 4px 5px 3px; border-radius: 9px; }
+.play.phone .tile-head { font-size: .68rem; gap: 2px; }
+.play.phone .tile-icon { font-size: .8rem; }
+.play.phone .tile-i, .play.phone .tile-sub2, .play.phone .spark { display: none; }
+.play.phone .tile-big { font-size: .98rem; line-height: 1.15; height: 1.85em; }
+.play.phone .tile-big small { display: block; margin: 0; font-size: .6rem; line-height: 1.2; }
+.play.phone .tile-sub { font-size: .62rem; white-space: normal; line-height: 1.25; height: 2.5em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+@media (min-height: 780px) { .play.phone .spark { display: block; height: 14px; } }
+
+/* key-moment card and ✏️ 改数字: a bottom sheet over the lower part of their own world, same footprint in every card
+   variant (top edge from Play.tsx's --km-top), content scrolls inside; it ends above the dock */
+.play.phone .world > .km-card.inline, .play.phone .world > .guess-panel { position: absolute; left: 0; right: 0; top: var(--km-top, 45%); bottom: 0; margin: 0; z-index: 7;
+  max-height: none; overflow: auto; overscroll-behavior: contain; padding: 10px 12px 12px; border-radius: 16px 16px 0 0; border-width: 2px 0 0;
+  box-shadow: 0 -14px 34px rgba(20, 34, 42, .22); animation: sheet-up .32s cubic-bezier(.2, .9, .25, 1); }
+.play.phone .world > .guess-panel { border-color: var(--gold); }
+/* the card is its own size container: options go side by side only when the card itself is wide (tablets), not in
+   the narrow right-hand card of a landscape phone */
+.play.phone .world > .km-card.inline { container-type: inline-size; }
+.play.phone .km-card.inline h2 { margin: 0; font-size: 1.05rem; }
+.play.phone .km-card.inline .km-story { margin: 0 0 4px; font-size: .88rem; }
+.play.phone .km-card.inline .km-options { margin: 6px 0; }
+.play.phone .km-card.inline .km-year { margin: 4px 0; padding: 6px 10px; }
+.play.phone .km-card .km-opt { flex-wrap: wrap; row-gap: 6px; }
+.play.phone .km-card .km-opt-text { flex-basis: 100%; }
+.play.phone .km-more .km-auto { flex: 1 1 100%; }
+.play.phone .km-more .km-auto, .play.phone .km-more .km-custom-btn { min-height: 44px; }
+/* only a strip of picture shows above the card: the bubble beside the head repeats the card's title */
+.play.phone .stage.deciding .wv > .bubble { display: none; }
+/* a tablet-wide world: options side by side, like a wide desktop column */
+@container (min-width: 560px) {
+  .play.phone .km-card.inline .km-options { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+  .play.phone .km-card.inline .km-opt { flex-direction: column; align-items: stretch; justify-content: space-between; gap: 6px; }
+  .play.phone .km-card.inline .km-opt-text { flex: none; }
+}
+
+/* ---------- notices over the world ---------- */
+.ph-notice { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 9; display: flex; align-items: center; max-width: calc(100% - 20px);
+  border-radius: 99px; color: #F1F5F9; background: rgba(14, 19, 30, .94); border: 1px solid var(--line-strong); backdrop-filter: blur(12px); box-shadow: 0 10px 28px rgba(0, 0, 0, .55); animation: float-in .3s ease-out; }
+.ph-notice-go { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 4px 6px 8px; border: 0; background: none; color: inherit; font: inherit; font-size: .86rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.ph-notice .ph-badge { position: static; animation: none; box-shadow: none; }
+.ph-notice-x { flex: none; width: 38px; min-height: 40px; border: 0; background: none; color: inherit; opacity: .75; font-size: 1.15rem; cursor: pointer; }
+/* the world on screen is finished or idle: the jump is offered bigger and stays */
+.ph-notice.big { top: 14px; background: linear-gradient(135deg, #7F1D1D, #450A0A); border-color: rgba(248, 113, 113, .65); animation: float-in .3s ease-out, notice-pulse 1.6s ease-in-out .3s infinite; }
+.ph-notice.big .ph-notice-go { font-size: .98rem; min-height: 46px; padding-left: 10px; }
+.ph-notice.big .ph-badge { background: #fff; color: var(--danger); }
+@keyframes notice-pulse { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--danger) 25%, transparent), 0 8px 24px rgba(0, 0, 0, .28); } }
+.play.phone .ph-done { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 9; margin: 0; padding: 8px 10px; gap: 8px; flex-wrap: nowrap; box-shadow: 0 12px 30px rgba(20, 34, 42, .25); }
+.play.phone .ph-done > span:nth-child(2) { flex: 1 1 auto; min-width: 0; font-size: .88rem; }
+.play.phone .ph-done .ad-icons { font-size: 1.3rem; }
+.play.phone .ph-done .btn { flex: none; padding: 8px 12px; }
+.play.phone > .busy { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 50%; transform: translateX(-50%); z-index: 20; border-radius: 99px; padding: 6px 16px; box-shadow: var(--shadow); white-space: nowrap; }
+
+/* ---------- bottom: the dock (all worlds play / pause, speed, 数字和图表) ---------- */
+.play.phone .dock { flex: none; position: relative; padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px)); }
+.play.phone .dock-row { flex-wrap: nowrap; gap: 8px; }
+.play.phone .dock-hint { display: none; } /* the tabs show which worlds are still going */
+.play.phone .master-play { min-width: 0; white-space: nowrap; }
+.play.phone .dock .seg button { padding: 8px 10px; }
+.play.phone .dock .tl-extra .btn { padding: 8px 12px; }
+
+/* ---------- the comparison as a sheet ---------- */
+.ph-sheet { width: 100%; max-height: 86dvh; overflow: auto; overscroll-behavior: contain; padding: 10px 12px calc(14px + env(safe-area-inset-bottom, 0px)); border-radius: 18px 18px 0 0;
+  background: var(--surface); box-shadow: 0 -10px 30px rgba(0, 0, 0, .2); animation: slideup .25s ease-out; }
+.ph-sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.ph-sheet .compare { margin: 0; padding: 0; border: 0; box-shadow: none; background: none; }
+.ph-sheet .cmp-title { display: flex; font-size: .85rem; }
+.ph-sheet .cmp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ph-sheet .cmp-cell { padding: 8px 10px; gap: 4px; display: grid; }
+.ph-sheet .cmp-head { font-size: .82rem; }
+.ph-sheet .cmp-row { grid-template-columns: auto 1fr auto; gap: 5px; font-size: .8rem; }
+.ph-sheet .cmp-bar { display: block; }
+.ph-sheet .cmp-verdict { display: block; font-size: .78rem; }
+@media (min-width: 600px) { .ph-sheet { max-width: 640px; border-radius: 18px 18px 0 0; } .ph-sheet .cmp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ---------- landscape phones: the picture on the left at full height, header / tiles / diary / timeline on the right;
+   the card covers the right column, so the whole picture (and the face) stays in view ---------- */
+@media (max-height: 599px) and (min-aspect-ratio: 5/4) and (orientation: landscape) and (min-width: 520px) {
+  .ph-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 8px; }
+  .ph-top { display: contents; }
+  .ph-top .title { display: none; }
+  .ph-home { order: 0; }
+  .ph-home-t, .ph-top .tune-t, .ph-cmp-t small { display: none; } /* one row from 600 px wide: ← and ⚙ only */
+  .ph-tabs { order: 1; flex: 1 1 280px; padding-top: 6px; }
+  .ph-cmp { order: 2; flex: 1 1 200px; width: auto; min-height: 44px; }
+  .ph-top .tune { order: 3; }
+  .play.phone .world { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; column-gap: 10px; row-gap: 6px; padding: 6px 8px; }
+  .play.phone .world > .slot { grid-column: 1; grid-row: 1 / -1; margin: 0; }
+  .play.phone .world > .w-head { grid-column: 2; grid-row: 1; border-radius: 8px; }
+  .play.phone .world > .tiles { grid-column: 2; grid-row: 2; margin: 0; }
+  .play.phone .world > .diary { grid-column: 2; grid-row: 3; margin: 0; height: auto; }
+  .play.phone .world > .wtl { grid-column: 2; grid-row: 4; margin: 0; }
+  .play.phone .slot > .stage { width: 100cqw; height: 100cqh; }
+  /* below the world header, so ✏️ 改数字 stays reachable while a card is open */
+  .play.phone .world > .km-card.inline, .play.phone .world > .guess-panel { grid-column: 2 / 3; grid-row: 2 / -1; inset: 0; border-radius: 14px; border-width: 2px; box-shadow: 0 10px 30px rgba(20, 34, 42, .22); }
+  .play.phone .stage.deciding .wv > .bubble { display: block; }
+  .play.phone .dock { padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px)); }
+  .play.phone .dock .btn, .play.phone .dock .seg button { min-height: 38px; }
+  .play.phone .dock .tl-extra .btn { white-space: nowrap; }
+  .play.phone .ph-done { left: auto; width: min(460px, 60%); }
+}
+/* short phones (360×640, 375×667): the tiles keep their value only, the picture gets the room */
+@media (max-height: 700px) { .play.phone .tile-sub { display: none; } }
+/* all worlds finished: the floating banner carries 看结局对比 (the dock's own 看结局 button made the dock two lines
+   tall on a phone, which shrank the picture at the very end) */
+.play.phone .dock .tl-extra .btn.primary { display: none; }
+.play.phone .ph-done .ad-icons { white-space: nowrap; font-size: 1.1rem; }
+
+/* ===================== D61 (2026-11-30): shared clock, less on screen, bigger text =====================
+   Owner on a phone: juggling worlds, too much on screen, not clear what to do, slow. One ▶ moves every world; the
+   four tiles became one row of chips (tap for the full tiles); no per-world timeline or diary line (one progress bar in
+   the dock; the speech bubble is the line to read); no event chips over the picture (the bubble says the same). */
+
+/* key text at least 15 px */
+.ph-tab-top { font-size: .9rem; }
+.ph-tab-sum { font-size: .8rem; }
+.ph-cmp { font-size: .85rem; }
+/* the speech bubble is the line to read on a phone: a caption across the top of the picture (the sky), never clipped at
+   an edge and never on top of the money pop (that floats from the 💰 chip now) or the character */
+.play.phone .stage .wv > .bubble { left: 10px; right: 10px; top: 10px; width: auto; max-width: none; transform: none; font-size: .98rem; line-height: 1.45; padding: 7px 12px; text-align: center;
+  animation: fadein .25s ease-out; }
+.play.phone .stage .wv > .bubble::after { display: none; }
+.play.phone .stage .wv > .bubble.tone-alert { font-size: 1rem; }
+.play.phone .km-card.inline h2 { font-size: 1.12rem; }
+.play.phone .km-card.inline .km-story { font-size: .95rem; }
+.play.phone .km-card .km-opt-label { font-size: 1rem; }
+.play.phone .km-card .km-opt-hint { font-size: .85rem; }
+.play.phone .start-sub { font-size: .95rem; }
+.play.phone .start-text { font-size: 1.5rem; }
+
+/* one row of four stat chips (~46 px), tap to open the full tiles over the picture */
+.schips-wrap { position: relative; margin: 0 8px; flex: none; }
+.schips { display: flex; align-items: stretch; gap: 4px; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
+.schip { flex: 1 1 0; min-width: 0; display: grid; align-content: center; gap: 0; padding: 4px 6px; min-height: 44px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--line); border-top: 1.5px solid color-mix(in srgb, var(--c) 45%, transparent); }
+.schip.low { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+.schip-l { font-size: .72rem; line-height: 1.2; color: var(--c); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.schip-v { font-size: .98rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.schip-v small { font-size: .68rem; font-weight: 500; margin-left: 1px; color: var(--muted); }
+.schip-v.down { color: var(--danger); } .schip-v.up { color: var(--good); }
+.schip-more { flex: none; align-self: center; width: 14px; text-align: center; color: var(--muted); font-size: .75rem; }
+.schip-pop { position: absolute; left: 12%; top: 100%; z-index: 6; transform: translateX(-50%); font-weight: 800; font-size: .9rem; padding: 0 8px; border-radius: 99px; background: var(--surface); box-shadow: var(--shadow);
+  font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap; animation: chip-pop 1.2s ease-out forwards; }
+.schip-pop.up { color: var(--good); } .schip-pop.down { color: var(--danger); }
+@keyframes chip-pop { 0% { opacity: 0; transform: translate(-50%, -6px); } 15% { opacity: 1; transform: translate(-50%, 4px); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 14px); } }
+.play.phone .tiles.tiles-pop { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 8; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px; border-radius: 12px;
+  background: var(--surface); box-shadow: 0 12px 30px rgba(20, 34, 42, .25); animation: fadein .2s ease-out; }
+.play.phone .tiles-pop .tile { padding: 6px 8px 4px; }
+.play.phone .tiles-pop .tile-head { font-size: .8rem; }
+.play.phone .tiles-pop .tile-big { font-size: 1.1rem; height: auto; }
+.play.phone .tiles-pop .tile-big small { display: inline; font-size: .72rem; margin-left: 2px; }
+.play.phone .tiles-pop .tile-sub, .play.phone .tiles-pop .tile-sub2 { display: block; height: auto; font-size: .78rem; -webkit-line-clamp: unset; }
+.play.phone .tiles-pop .spark { display: block; height: 16px; }
+.tiles-pop-close { grid-column: 1 / -1; justify-self: center; font-size: .85rem; }
+
+/* one shared progress bar (the month every world stands on) above the dock buttons */
+.sprog { display: flex; align-items: center; gap: 10px; padding: 2px 2px 6px; }
+.sprog-bar { position: relative; flex: 1; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--line) 85%, transparent); overflow: hidden; }
+.sprog-fill { position: absolute; inset: 0 auto 0 0; background: var(--ink); border-radius: 99px; transition: width .3s; }
+.sprog-year { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--surface); opacity: .8; }
+.sprog-t { flex: none; font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sprog-t small { font-weight: 400; color: var(--muted); font-size: .78rem; }
+.play.phone .master-play { font-size: 1.02rem; min-width: 7.5em; }
+.play.phone .master-play.asking:disabled { opacity: 1; background: var(--danger); border-color: var(--danger); color: #fff; cursor: default; }
+
+/* the world's own header bar repeats the tab above it (name) and the chips (status): gone on portrait phones. Its
+   ✏️ 改数字 stays reachable from the ? marks on the picture and from ⚙ 调整 → 改猜测的数字. The picture takes the room,
+   top-aligned under the chips, up to 0.7:1 (the camera steps back to keep the whole board side to side). */
+.play.phone .world > .w-head { display: none; }
+.play.phone .world { padding-top: 6px; }
+.play.phone .world > .slot { place-items: start center; }
+.play.phone .slot > .stage { width: min(100cqw, 200cqh); height: min(100cqh, 143cqw); }
+
+/* the card says plainly whose turn it is */
+.km-turn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.km-turn > b { font-size: 1rem; color: var(--danger); }
+.km-turn-n { font-size: .8rem; font-weight: 700; padding: 0 7px; border-radius: 99px; color: #fff; background: var(--danger); }
+.km-turn-w { font-size: .82rem; font-weight: 600; }
+/* swiped away from the question: the way back sits at the bottom of the picture, never over the world's header */
+.play.phone .ph-notice { top: auto; bottom: 10px; }
+
+/* first-time coach marks (PhoneCoach.tsx) */
+.coach { position: fixed; inset: 0; z-index: 60; }
+.coach-hole { position: fixed; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(10, 18, 24, .62); outline: 3px solid #fff; transition: all .25s ease; pointer-events: none; }
+.coach-card { position: fixed; left: 16px; right: 16px; max-width: 420px; margin: 0 auto; display: grid; gap: 6px; padding: 14px 16px 12px; border-radius: 16px; background: var(--surface); color: var(--ink);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .35); animation: fadein .25s ease-out; }
+.coach-n { font-size: .78rem; color: var(--muted); font-weight: 700; }
+.coach-t { font-size: 1.12rem; }
+.coach-p { margin: 0; font-size: .98rem; line-height: 1.5; }
+.coach-row { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+.coach-skip { font-size: .9rem; min-height: 40px; }
+.coach-row .btn { min-height: 44px; padding: 8px 22px; }
+
+@media (max-height: 599px) and (min-aspect-ratio: 5/4) and (orientation: landscape) and (min-width: 520px) {
+  .play.phone .world > .schips-wrap { grid-column: 2; grid-row: 1; margin: 0; }
+  .play.phone .world { grid-template-rows: auto minmax(0, 1fr); }
+  .play.phone .world > .slot { place-items: center; }
+  /* the card takes the whole right column (the chips row too), so its options are in view */
+  .play.phone .world > .km-card.inline, .play.phone .world > .guess-panel { grid-row: 1 / -1; }
+  .sprog { padding-bottom: 2px; }
+}

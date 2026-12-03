@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "items": [
+    { "id": "keepsake_book", "kind": "keepsake", "icon": "📖", "name": "人生纪念册", "blurb": "把一个做完的决定印成一本小册子：封面、几个世界并排、人生地图和转折、结局，还有你在关键时刻写下的话。A4 打印清晰度。", "priceCny": 12, "requires": "finished" },
+    { "id": "foil_card", "kind": "keepsake", "icon": "✨", "name": "典藏结局卡", "blurb": "你亲手走到过的结局，做成会反光的闪卡，印上你自己写的一句话，可以存成图片。没走到过的结局买不到。", "priceCny": 6, "requires": "ending" },
+
+    { "id": "theme_sakura", "kind": "theme", "cosmetic": "sakura", "icon": "🌸", "name": "樱花季", "blurb": "沙盘换上春天的粉色，树上开花，地上落花瓣。", "priceCny": 6 },
+    { "id": "theme_snow", "kind": "theme", "cosmetic": "snow", "icon": "❄️", "name": "雪夜", "blurb": "下雪的冬夜，窗户亮着暖光。", "priceCny": 6 },
+    { "id": "theme_neon", "kind": "theme", "cosmetic": "neon", "icon": "🌃", "name": "霓虹夜城", "blurb": "深夜的城市，霓虹灯和湿漉漉的路面。", "priceCny": 6 },
+    { "id": "theme_golden", "kind": "theme", "cosmetic": "golden", "icon": "🌇", "name": "金色黄昏", "blurb": "傍晚的金色阳光，影子拉得很长。", "priceCny": 6 },
+
+    { "id": "outfit_street", "kind": "outfit", "cosmetic": "street", "icon": "🧢", "name": "街头潮牌", "blurb": "卫衣、棒球帽、球鞋。", "priceCny": 3 },
+    { "id": "outfit_formal", "kind": "outfit", "cosmetic": "formal", "icon": "👔", "name": "西装革履", "blurb": "一身正装，见客户也不慌。", "priceCny": 3 },
+    { "id": "outfit_cozy", "kind": "outfit", "cosmetic": "cozy", "icon": "🧶", "name": "居家毛衣", "blurb": "软乎乎的毛衣，周末不想出门。", "priceCny": 3 },
+    { "id": "outfit_pet_cat", "kind": "outfit", "cosmetic": "pet_cat", "icon": "🐱", "name": "带只猫", "blurb": "一只跟着你到处走的猫。只是陪着，不影响任何数字。", "priceCny": 5 },
+
+    { "id": "cardback_starry", "kind": "cardBack", "cosmetic": "starry", "icon": "🌌", "name": "星空", "blurb": "关键时刻卡片的背面换成星空。", "priceCny": 3 },
+    { "id": "cardback_ink", "kind": "cardBack", "cosmetic": "ink", "icon": "🖌️", "name": "水墨", "blurb": "关键时刻卡片的背面换成水墨山水。", "priceCny": 3 },
+    { "id": "cardback_laser", "kind": "cardBack", "cosmetic": "laser", "icon": "💿", "name": "镭射", "blurb": "关键时刻卡片的背面换成彩虹镭射。", "priceCny": 3 },
+
+    { "id": "medal_pin", "kind": "physical", "icon": "🎖️", "name": "实体勋章", "blurb": "把你走到过的一个结局做成金属徽章。每枚都带验证码，能用你那一局重新推演一遍来核对。", "priceCny": 39, "requires": "ending" },
+    { "id": "poster_print", "kind": "physical", "icon": "🖼️", "name": "打印海报", "blurb": "把一个做完的决定的结局海报印出来，A3 哑光纸。", "priceCny": 29, "requires": "finished" },
+
+    { "id": "tip_milktea", "kind": "support", "icon": "🧋", "name": "请开发者喝杯奶茶", "blurb": "喜欢这个小游戏，就请做它的人喝一杯。会送你一个结局图鉴里的感谢徽章框。", "priceCny": 15, "grants": "tip_frame" },
+    { "id": "tip_frame", "kind": "badgeFrame", "icon": "🧋", "name": "感谢徽章框", "blurb": "结局图鉴里徽章那一栏的感谢边框。", "priceCny": 0, "hidden": true },
+
+    { "id": "soon_abroad", "kind": "soon", "icon": "✈️", "name": "出国定居", "blurb": "出去还是留在国内：签证、语言、身份、父母。", "priceCny": 0 },
+    { "id": "soon_second_child", "kind": "soon", "icon": "👶", "name": "要不要二胎", "blurb": "钱、时间、老大的感受、谁来带。", "priceCny": 0 },
+    { "id": "soon_move_city", "kind": "soon", "icon": "🏙️", "name": "换城市", "blurb": "一线、新一线还是回省会：工资、房价、朋友。", "priceCny": 0 },
+    { "id": "soon_kaoyan_again", "kind": "soon", "icon": "📝", "name": "考研二战", "blurb": "再考一年还是先去工作：上岸概率、空窗期、心态。", "priceCny": 0 },
+    { "id": "soon_marry_house", "kind": "soon", "icon": "💍", "name": "结婚买房", "blurb": "先结婚还是先买房、两家怎么出首付。", "priceCny": 0 },
+    { "id": "soon_counseling", "kind": "soon", "icon": "🏫", "name": "学校 / 职业咨询版", "blurb": "给老师和咨询师用：带着学生一起推演，课堂上投屏。", "priceCny": 0 }
+  ]
+}

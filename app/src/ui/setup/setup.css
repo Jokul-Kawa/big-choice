@@ -1,0 +1,71 @@
+/* Custom decision builder and the optional "更多情况" sections of the pack setups. Tokens come from index.css. */
+.cs-question { width: 100%; box-sizing: border-box; font-size: 1rem; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+.cs-templates { display: flex; flex-wrap: wrap; margin: 8px -3px; }
+.cs-templates .chip { font-size: .85rem; }
+.cs-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 8px; }
+.cs-label { font-size: .85rem; color: var(--muted); min-width: 5.5em; }
+.cs-hint { display: block; font-size: .78rem; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+p.cs-hint { margin: 0 0 4px; }
+
+.cs-world { border: 1px solid var(--line); border-left: 4px solid var(--w0); border-radius: 12px; padding: 12px; margin: 12px 0; background: var(--surface-2); }
+.cs-world.w1 { border-left-color: var(--w1); } .cs-world.w2 { border-left-color: var(--w2); }
+.cs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 14px; margin-top: 10px; }
+.cs-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cs-input { display: flex; align-items: center; gap: 6px; }
+.cs-input input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: .95rem; min-height: 40px; box-sizing: border-box; }
+.cs-input input::placeholder { color: var(--muted); opacity: .8; }
+.cs-unit { font-size: .85rem; color: var(--muted); white-space: nowrap; }
+.seg.small { align-self: flex-start; }
+.seg.small button { min-height: 32px; padding: 4px 10px; font-size: .85rem; }
+
+.cs-extras { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.cs-extra { display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; cursor: pointer; }
+.cs-extra input { margin-top: 3px; }
+.cs-extra small { display: block; color: var(--muted); font-size: .78rem; }
+.cs-extra.off span { text-decoration: line-through; opacity: .6; }
+.cs-sum { font-size: .82rem; margin: 10px 0 0; }
+
+/* Collapsible "更多情况（选填）" on the job / study / housing setups */
+.more { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 8px; }
+.more > summary { cursor: pointer; font-weight: 600; padding: 6px 0; list-style-position: inside; }
+.more .cs-grid { margin-top: 6px; }
+.more-world { margin-top: 10px; }
+.more-world h3 { font-size: .9rem; margin: 6px 0 0; }
+
+/* Quick start (D59): pre-selected answers, "?" guesses, a start button that works at once */
+.qs-lead { margin: 0 0 4px; font-size: .88rem; color: var(--muted); }
+.q-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+h3.q-head { font-size: .95rem; margin: 10px 0 2px; }
+.pick-tag { font-size: .75rem; font-weight: 600; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.pick-tag.guess { color: var(--gold); background: var(--gold-soft); border: 1px dashed var(--gold); }
+.pick-tag.remembered, .pick-tag.stated { color: var(--good); background: var(--good-soft); }
+.chip.guess { background: var(--gold-soft); border: 1.5px dashed var(--gold); font-weight: 600; }
+.chip.guess .q { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--gold); color: var(--on-accent); font-size: .72rem; font-weight: 800; }
+.more > summary .muted { font-weight: 400; }
+
+.session-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 4px 16px 0; font-size: .85rem; }
+.quick-start { position: sticky; bottom: 0; z-index: 5; margin: 8px 0 0; padding: 10px 16px calc(8px + env(safe-area-inset-bottom));
+  flex-direction: column; align-items: stretch; gap: 3px; flex-wrap: nowrap;
+  background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-top: 1px solid var(--line); }
+.qs-go { width: 100%; font-size: 1.1rem; }
+.qs-hint { font-size: .78rem; color: var(--muted); text-align: center; }
+
+/* Character picker, collapsed to one line (D59) */
+details.char-picker > summary { list-style: none; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+details.char-picker > summary::-webkit-details-marker { display: none; }
+.char-sum-art { display: inline-flex; width: 38px; height: 38px; border-radius: 50%; overflow: hidden; background: var(--surface-2); align-items: flex-start; justify-content: center; }
+.char-sum-more { margin-left: auto; font-size: .88rem; }
+details.char-picker[open] > summary { margin-bottom: 10px; }
+details.char-picker[open] .char-sum-more { visibility: hidden; }
+.cs-more { margin-top: 8px; padding-top: 4px; }
+.cs-more > summary { font-weight: 500; font-size: .9rem; }
+
+@media (min-width: 700px) {
+  .quick-start { align-items: center; border-radius: var(--radius) var(--radius) 0 0; }
+  .qs-go { width: min(420px, 100%); }
+}
+
+@media (max-width: 480px) {
+  .cs-grid { grid-template-columns: 1fr; }
+  .cs-world { padding: 10px; }
+}

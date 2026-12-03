@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人生沙盘 Handoff 2026-11-19</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --surface: #ffffff; --ink: #1f2328; --muted: #5f6670; --line: #e3dfd6;
+    --accent: #0f7b6c; --warn: #b45309; --bad: #b42318; --chip: #eef3f1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #15171a; --surface: #1d2024; --ink: #e8e6e1; --muted: #a3a8af; --line: #30343a; --accent: #3fbfa9; --warn: #f0a24b; --bad: #f07a6e; --chip: #23292a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; }
+  h2 { font-size: 1.3rem; margin: 40px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 22px 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .box { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 14px 0; }
+  .lead { border-left: 4px solid var(--accent); }
+  .warnbox { border-left: 4px solid var(--warn); }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 10px 0; font-size: .95rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--chip); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  code { font: .88em/1.4 Consolas, "Cascadia Mono", monospace; background: var(--chip); padding: 1px 5px; border-radius: 4px; word-break: break-all; }
+  pre { background: var(--chip); padding: 12px; border-radius: 8px; overflow-x: auto; font: .88em/1.5 Consolas, monospace; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .shots figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+  .shots img { width: 100%; height: 220px; object-fit: cover; object-position: top; border-radius: 6px; display: block; }
+  .shots figcaption { font-size: .85rem; color: var(--muted); margin-top: 6px; }
+  .ok { color: var(--accent); font-weight: 600; } .wip { color: var(--warn); font-weight: 600; } .todo { color: var(--muted); font-weight: 600; }
+  ol li, ul li { margin: 4px 0; }
+  .table-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>人生沙盘 · Handoff</h1>
+<p class="sub">2026-11-19 · <code>big_choice</code> · git <code>main</code> @ <code>356dcdc</code> (updated after the Chinese-only change)</p>
+
+<div class="box warnbox">
+  <strong>Historical Snapshot (2026-11-19)</strong> — This handoff page predates D45–D62 (3D 微缩模型 diorama, 13 highlight cutscenes, bring-your-own-AI, friend-beta 小铺, phone shared-clock rework, Cloudflare Pages deployment, and the 2026-12-01 audit remediation). Read <code>CLAUDE.md</code> and <code>docs/product-manual-v2.md</code> for the current state.
+</div>
+
+<div class="box lead">
+  <b>What this means for you:</b> the game is <b>complete and playable</b>. Three life decisions work from start to finish:
+  changing jobs, 考研/考公/直接工作, and renting vs buying. It has 3D worlds, 4 characters, key moments, endings, rewind, bad-luck mode and posters.
+  What remains is mainly <b>trying it with real people</b> (5 friends, a real phone, your local Qwen), plus a <b>richer storyline</b>
+  that was started but not finished.
+</div>
+
+<h2>1. Progress at a glance</h2>
+<p><span class="ok">✅ done</span> · <span class="wip">🔄 in progress</span> · <span class="todo">⏳ not started</span>. Task numbers match the task list used in the conversation.</p>
+
+<h3>Stage 1: changing jobs (15 of 18 done)</h3>
+<div class="table-wrap"><table>
+<tr><th>#</th><th>Task</th><th>Status</th></tr>
+<tr><td>1–13</td><td>Design plan, demo, calculation engine, 500 futures, luck vs choices, endings, tests, speed, home / setup / play / key-moment / results / album screens</td><td class="ok">✅</td></tr>
+<tr><td>14</td><td>Read the player's one sentence (rule-based reader + optional AI reader)</td><td class="ok">✅ AI reader tested only against a stand-in server; the real Qwen was not running</td></tr>
+<tr><td>15</td><td>Replace guesses with real numbers</td><td class="ok">✅</td></tr>
+<tr><td>16</td><td>Pick one of 4 characters (shown in 3D and on the poster)</td><td class="ok">✅</td></tr>
+<tr><td>17</td><td>Works on a phone</td><td class="wip">🔄 Checked at 390 px in a browser; two layout bugs fixed. Not tried on a real phone.</td></tr>
+<tr><td>18</td><td>5 friends play it and give feedback</td><td class="todo">⏳</td></tr>
+</table></div>
+
+<h3>Stage 2 (6 of 6 done) and Stage 3 (2 of 2 done)</h3>
+<div class="table-wrap"><table>
+<tr><th>#</th><th>Task</th><th>Status</th></tr>
+<tr><td>19</td><td>"✏️ 我自己的办法 My own way" at key moments (AI or a manual slider editor; hard limits; confirm)</td><td class="ok">✅</td></tr>
+<tr><td>20</td><td>Planned events ("第2年生个孩子"): templates, manual editor or AI</td><td class="ok">✅</td></tr>
+<tr><td>21</td><td>Pack 2: 考研 / 考公 / 直接工作, 3 worlds, exams with stated pass chances</td><td class="ok">✅</td></tr>
+<tr><td>22</td><td>Bad-luck mode + badge 熬过了倒霉年</td><td class="ok">✅</td></tr>
+<tr><td>23</td><td>Posters: 3 styles, 2 sizes, amounts hidden by default</td><td class="ok">✅</td></tr>
+<tr><td>24</td><td>Rewind to a key moment, choose again, compare branches</td><td class="ok">✅</td></tr>
+<tr><td>25</td><td>Full mortgage maths (等额本息/本金, 公积金 combo, prepay, LPR)</td><td class="ok">✅ (T10 bank-calculator check only partial)</td></tr>
+<tr><td>26</td><td>Pack 3: 租房 vs 买房, 10 years, results breakdown chart</td><td class="ok">✅</td></tr>
+</table></div>
+
+<h3>Other requests from 2026-11-19</h3>
+<div class="table-wrap"><table>
+<tr><th>Request</th><th>Status</th></tr>
+<tr><td>More appealing visuals with 3D</td><td class="ok">✅ low-poly 3D islands (three.js) you can rotate; SVG fallback</td></tr>
+<tr><td>Study the life-sim site 1in8b.life</td><td class="ok">✅ 15 ranked lessons: <code>research_notes/1in8b_playthrough_2026-11-19.md</code></td></tr>
+<tr><td>Chinese-only screens (no "留下 Stay"-style English after labels)</td><td class="ok">✅ About 300 labels, headings, endings and the poster; checked by reading every screen's text in a browser run. Rule recorded as manual §13 D37.</td></tr>
+<tr><td>Richer storylines (job pack)</td><td class="wip">⏸ Started, then stopped by Anthropic's safety filter (a false alarm on normal content). Not restarted. See §5.</td></tr>
+</table></div>
+<p><b>Total: 23 of 26 tasks done</b>, plus the 3D and research requests. Checks on <code>main</code>: <b>117 tests pass</b>, typecheck, lint and build pass, and all three packs were played to their endings in a browser at 1280 px and 390 px with no errors.</p>
+
+<h2>2. What it looks like</h2>
+<div class="shots">
+  <figure><img src="screens/3d/2-play-day-desktop.png" alt="Job pack, two 3D worlds by day"><figcaption>Job pack: two 3D worlds</figcaption></figure>
+  <figure><img src="screens/3d/3b-play-night-worldB-phone.png" alt="Night scene on a phone with rain and a stress cloud"><figcaption>Night on a phone: overtime lights, stress cloud</figcaption></figure>
+  <figure><img src="screens/replay/poster-night-9x16.png" alt="Night-style ending poster"><figcaption>Ending poster (星夜 style)</figcaption></figure>
+  <figure><img src="screens/replay/04-branch-compare.png" alt="Two branches compared side by side"><figcaption>Rewind and compare branches</figcaption></figure>
+</div>
+<p>More screenshots: <code>docs/screens/3d/</code>, <code>replay/</code>, <code>pack2/</code>, <code>pack3/</code>.</p>
+
+<h2>3. How to run it</h2>
+<pre>cd app
+npm run dev        # play it: open the address it prints (usually http://localhost:5173)
+npm test           # 117 tests, about 9 s (files run one at a time on purpose)
+npm run typecheck; npm run lint; npm run build</pre>
+<ul>
+  <li><b>AI is off by default.</b> To try it, start a local OpenAI-compatible model (port 8766), then turn AI on in the game's settings. The local preset allows 120 s per reply.</li>
+  <li>The dev server forwards <code>/ai-proxy</code> to the AI, set by the env var <code>AI_PROXY_TARGET</code> (default <code>http://127.0.0.1:8766</code>).</li>
+  <li>Add <code>?svg</code> to the URL to force the flat 2D worlds instead of 3D.</li>
+</ul>
+
+<h2>4. Decisions waiting for you</h2>
+<div class="box warnbox">
+<ol>
+  <li><b>Restart the storylines work?</b> This is the next big quality step before friends play it. Use the research lessons: earlier choices come back later, 3–6 small life lines per year, recurring people (boss, partner, parents), a three-beat ending.</li>
+  <li><b>Buying a home almost always loses.</b> The default assumption has prices falling about 1%/yr (range −6% to +3%). With it, buying wins in only 1–2 of 100 futures for the 成都 sample, and 高位站岗 is about 54% of buy-world endings. Keep it, or soften it? (Manual §14 Q28.)</li>
+  <li><b>How to get it to 5 friends:</b> (A) serve it from this PC on the same Wi-Fi; (B) package it as one offline HTML file to send; (C) a free web host abroad, which may be slow or blocked in China, so test it first. Recommended: A if friends are nearby, otherwise B. Keep AI off for the playtest.</li>
+</ol>
+</div>
+
+<h2>5. Open items (next steps, in suggested order)</h2>
+<div class="table-wrap"><table>
+<tr><th>Item</th><th>Details</th></tr>
+<tr><td>Richer job-pack story</td><td>Not started on <code>main</code>. The stopped helper left <b>uncommitted</b> engine changes (flags / conditional key moments) in <code>.claude/worktrees/agent-aa806a452f049c563</code> (<code>blocks.ts</code>, <code>sim.ts</code>, <code>types.ts</code>). They are based on the old commit <code>0b581f7</code>, before all of today's merges. <b>Don't merge them; redo the work on the current <code>main</code></b>, using them only as a reference. Pack 2 already added a <code>requiresFlag</code> risk gate and a <code>tag</code> block that can be reused.</td></tr>
+<tr><td>Scenery per pack</td><td>The 3D world always shows a house and an office. The study pack should show a school or library and an exam hall; the housing pack should show a rented flat vs an owned one. Every visual must still map to an engine number (manual §9.2). Code: <code>app/src/ui/world/world3d/World3D.tsx</code> (the mapping table is at the top).</td></tr>
+<tr><td>Real phone test</td><td>Open the game on a real phone. So far it has only been checked in a desktop browser at phone width, using a software 3D renderer.</td></tr>
+<tr><td>Real Qwen test</td><td>Start Qwen and test: sentence → AI reading, "My own way" translation, planned-event translation. Watch for Qwen's <code>&lt;think&gt;</code> output; the parser strips it, but this is untested against the real model.</td></tr>
+<tr><td>Speed at the largest size</td><td>500 futures × 3 worlds × 120 months takes about 478 ms, against a 300 ms target in manual §4.3. The test only fails above 3000 ms. The Phase 1, Pack 2 and housing cases pass (about 200–290 ms).</td></tr>
+<tr><td>T10 mortgage check</td><td>Four published payment examples match. Bank calculator apps and the 个人所得税 App have not been checked by hand; the list is in <code>app/src/engine/__tests__/parity.md</code>.</td></tr>
+<tr><td>Unverified values</td><td>Pack 2 pass rates, civil-service pay, master's pay premium and study costs are labelled assumptions (web research failed on network errors). Housing prices for 成都/武汉/西安/重庆/长沙/郑州 are estimates. See <code>research_notes/typical_values_cn.md</code> §11–12.</td></tr>
+<tr><td>Smaller gaps</td><td>Planned events have no timeline marker; plans can't be added from setup; Pack 2/3 have no bad-luck setback lists (Q25); the "lost study days" event isn't built; the poster has no side stats; the 3D bundle is about 250 KB compressed (loaded only on the play screen).</td></tr>
+<tr><td>Housekeeping</td><td>Old helper worktrees in <code>.claude/worktrees/</code> (git-ignored) can be removed with <code>git worktree remove</code> once the storyline work is redone; all branches except the storyline one are merged.</td></tr>
+</table></div>
+
+<h2>6. For the next session: where things are</h2>
+<ul>
+  <li><b>Start here:</b> <code>CLAUDE.md</code> (updated today), then <code>docs/product-manual-v2.md</code>. Design changes made today are §13 <b>D26–D37</b>; new open questions are §14 <b>Q21–Q31</b>.</li>
+  <li><b>Engine</b> (<code>app/src/engine/</code>, pure TypeScript): new modules today are <code>badluck.ts</code>, <code>exams.ts</code> (Pack 2) and <code>housing.ts</code> (Pack 3); <code>loans.ts</code> is complete. <code>sim.ts</code> holds narrow hooks for each.</li>
+  <li><b>Content</b> (plain data): <code>content/packs/job.ts</code>, <code>study.ts</code>, <code>housing.ts</code> plus a rule-based sentence reader for each; <code>content/badluck.ts</code>; <code>locale-cn.ts</code> sections E (study) and F (housing).</li>
+  <li><b>UI:</b> <code>ui/world/</code> (3D + SVG fallback, <code>characters.ts</code>), <code>ui/setup/</code> (one setup screen per pack + <code>CharacterPicker</code>), <code>ui/play/</code> (<code>CustomOption</code>, <code>BlockEditor</code>, <code>PlannedEvents</code>, <code>ReplayBanner</code>), <code>ui/results/</code> (<code>Replay</code>, <code>HousingDebrief</code>), <code>ui/poster/</code>, <code>ui/ai/</code>; AI client in <code>app/src/ai/</code>.</li>
+  <li><b>Saves:</b> schema version 2 holds the character, branches (UUIDs, timestamps, fork point) and bad-luck state; <code>migrateSave()</code> upgrades v1 saves.</li>
+  <li><b>Chinese only on screen (D37):</b> write "留下", not "留下 Stay"; no English subtitles on endings or posters. Technical terms (AI, PNG, LPR) are fine. <b>Tell any helper this explicitly</b>; earlier helpers added English glosses by default. Ending <code>en</code> names stay in the data but are not shown.</li>
+  <li><b>Rules that still hold:</b> the AI never produces result numbers and receives only the player's own text (D26). Custom options never enter the 500 background runs; planned events do. Each option uses its own random stream, so changing a choice doesn't change unrelated luck (test T12).</li>
+  <li><b>Working method used today:</b> helpers worked in separate git worktrees, then were merged into <code>main</code>. Merges between packs conflicted mostly in <code>sim.ts</code>, <code>types.ts</code>, <code>game.ts</code>, <code>Home.tsx</code> and the manual's D/Q numbering. Give future helpers separate files and keep shared-file edits small.</li>
+  <li><b>Browser test script</b> (Playwright, plays all 3 packs at both sizes): it was kept in a temporary folder that may be cleared. Rebuild it if needed: type a sentence → answer setup chips → 开始推演 → 4× → pick options → 看结局. Use the full Chromium at <code>%LOCALAPPDATA%\ms-playwright\chromium-1148</code>; the headless shell is not installed.</li>
+</ul>
+
+<h2>7. Today's history (2026-11-19)</h2>
+<ul>
+  <li>Six helpers ran in parallel. Network drops through the FlClash proxy (ECONNRESET, one HTTP 403 block) and one usage-limit pause interrupted them several times; each resumed with no loss of work.</li>
+  <li>Merged into <code>main</code>, in order: 3D + characters → AI + My own way + planned events → research note → replay features → poster uses the chosen character → Pack 2 → Pack 3 → stable speed tests → two bug fixes from the browser playthrough → CLAUDE.md update.</li>
+  <li>Bugs found and fixed in the browser playthrough: a stated savings/price value could be silently replaced by a setup tap (now shown as a pre-selected "✓ 你说的 ¥80万" chip); on phones the pinned top bar hid the start of key-moment cards.</li>
+  <li>After the first handoff: all on-screen English removed at your request (commit <code>356dcdc</code>). 117 tests still pass; all three packs replayed in the browser with no unwanted English left. My test server on port 5397 was stopped.</li>
+</ul>
+
+</main>
+</body>
+</html>

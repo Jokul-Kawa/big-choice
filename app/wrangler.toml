@@ -1,0 +1,8 @@
+# Cloudflare Pages configuration: binds free Cloudflare Workers AI (`env.AI`)
+# so /api/ai works out of the box with zero external API keys (10,000 free Neurons/day).
+name = "rensheng-shapan"
+compatibility_date = "2025-11-01"
+pages_build_output_dir = "dist"
+
+[ai]
+binding = "AI"

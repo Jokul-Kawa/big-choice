@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文案对场景检查</title>
+<style>
+  :root {
+    --bg: #f7f6f2; --card: #ffffff; --ink: #1f2328; --muted: #5f6670; --line: #e3e0d8;
+    --bad-bg: #fdecea; --bad-ink: #9b2c22; --good-bg: #e8f5ec; --good-ink: #1d6b3a; --accent: #3557a6; --chip: #eef1f8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16181c; --card: #1f2227; --ink: #e8e9eb; --muted: #a2a8b1; --line: #33373e;
+      --bad-bg: #3a1f1d; --bad-ink: #f2a59c; --good-bg: #183424; --good-ink: #8fd6a6; --accent: #8fb0ff; --chip: #262b36;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #16181c; --card: #1f2227; --ink: #e8e9eb; --muted: #a2a8b1; --line: #33373e;
+    --bad-bg: #3a1f1d; --bad-ink: #f2a59c; --good-bg: #183424; --good-ink: #8fd6a6; --accent: #8fb0ff; --chip: #262b36;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 21px; margin: 40px 0 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 24px 0 6px; }
+  p, li { color: var(--ink); }
+  .muted { color: var(--muted); font-size: 14px; }
+  .summary { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin: 20px 0; }
+  .summary ul { margin: 8px 0 0; padding-left: 20px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 10px 0 6px; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { font-size: 13px; color: var(--muted); font-weight: 600; background: var(--chip); }
+  tr:last-child td { border-bottom: 0; }
+  td.before { background: var(--bad-bg); color: var(--bad-ink); width: 38%; }
+  td.after { background: var(--good-bg); color: var(--good-ink); width: 38%; }
+  td.where { width: 24%; color: var(--muted); font-size: 14px; }
+  .rule { border-left: 4px solid var(--accent); background: var(--card); padding: 8px 14px; margin: 10px 0 0; border-radius: 0 8px 8px 0; font-size: 15px; }
+  .rule b { color: var(--accent); }
+  .chip { display: inline-block; background: var(--chip); border-radius: 999px; padding: 0 10px; font-size: 13px; margin-right: 6px; }
+  code { font-size: 13px; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+  .count { font-weight: 700; }
+  @media (max-width: 640px) {
+    table, thead, tbody, tr, td, th { display: block; width: 100% !important; }
+    thead { display: none; }
+    tr { border-bottom: 1px solid var(--line); }
+    td { border-bottom: 0; }
+    td.where { padding-bottom: 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>文案对场景检查</h1>
+  <p class="muted">Copy review after the owner playtest of 2026-11-27 · manual §13 D58 · open questions Q56–Q60</p>
+
+  <div class="summary">
+    <b>What this means for you</b>
+    <ul>
+      <li>Every line a world shows is now picked for <b>that world</b> (考研 / 考公 / 直接工作, 租房 / 买房, each template's option) and for <b>what the person is doing that month</b> (working, preparing for 考研, waiting for 考公 results, in grad school, studying abroad, resting, running a business…). The 考公 world will never again "背单词背到 abandon".</li>
+      <li>Where a card used to describe two situations at once, it now shows only the one that applies. Hour summaries show study hours while studying, not "工作 0 · 通勤 0".</li>
+      <li>A new automatic check plays every pack and template like a player would and fails if a world shows a word that doesn't belong to it. Game numbers did not change (checked: the 100-futures results and the auto-played paths are identical before and after).</li>
+      <li>Found and fixed: <span class="count">14</span> kinds of mismatch in the study pack, <span class="count">10</span> in the custom templates, <span class="count">3</span> in the job pack, <span class="count">3</span> in the housing pack, plus the results timeline. Five things need your call later (bottom of this page).</li>
+    </ul>
+  </div>
+
+  <h2>How it works now</h2>
+  <p>Each world has a <b>kind</b> and each month a <b>state</b>, read only from the simulation's own record of that month (so text can't disagree with the numbers):</p>
+  <p><span class="chip">工作中</span><span class="chip">找工作</span><span class="chip">休息</span><span class="chip">创业起步</span><span class="chip">上大学</span><span class="chip">考研备考 · 上考场 · 等出分 · 准备复试</span><span class="chip">考公备考 · 等成绩 · 准备面试</span><span class="chip">已上岸·等开学</span><span class="chip">已上岸·等报到</span><span class="chip">读研中</span><span class="chip">在国外读书 / 脱产学习</span><span class="chip">等下一步</span></p>
+  <p>The text itself stays plain data: diary pools per state, and "variants" with a <code>when</code> condition (world kind, state, kind of job, which exam stage or which event opened a card). A card or line without a matching variant keeps its old wording.</p>
+
+  <h2>Study pack: 考研 / 考公 / 直接工作</h2>
+
+  <h3>Diary lines were shared by all three worlds</h3>
+  <p>All months without a job drew from one 考研-flavoured pool, so the 考公 world and the 直接工作 world (while still at university) got 考研 lines.</p>
+  <table>
+    <thead><tr><th>Where</th><th>Before</th><th>After</th></tr></thead>
+    <tbody>
+      <tr><td class="where">考公 world, preparing</td><td class="before">背单词背到"abandon"又睡着了。<br>真题做了一套，错得很有规律。<br>和导师/学长聊了聊，又燃起来了。</td><td class="after">行测资料分析算到眼花。<br>申论写了一篇，字数刚好卡线。<br>岗位表翻了一晚上，"专业不限"的岗位挤满了人。</td></tr>
+      <tr><td class="where">考公 world, after the written exam (Dec) / before the interview</td><td class="before">图书馆占座失败，去了自习室。</td><td class="after">笔试考完了，等成绩的日子度日如年。<br>进面了！对着墙练结构化面试。</td></tr>
+      <tr><td class="where">考公 world, passed, before starting</td><td class="before">食堂的麻辣烫吃到第37次。</td><td class="after">体检、政审，一项一项过。<br>公示期，每天刷一遍名单。</td></tr>
+      <tr><td class="where">考研 world, exam month / waiting for scores / 复试</td><td class="before">背单词背到"abandon"又睡着了。（in January, after the exam）</td><td class="after">考前一晚，把准考证检查了三遍。<br>考完了，等出分的日子比备考还难熬。<br>准备复试，对着镜子练英文自我介绍。</td></tr>
+      <tr><td class="where">考研 world, in grad school</td><td class="before">真题做了一套，错得很有规律。</td><td class="after">组会前一晚，PPT 做到两点。<br>导师说"再改改"，这是第五版了。</td></tr>
+      <tr><td class="where">直接工作 world, still at university</td><td class="before">背单词背到"abandon"又睡着了。<br>真题做了一套，错得很有规律。</td><td class="after">去宣讲会领了一堆周边。<br>和室友一起刷面经，互相模拟面试。</td></tr>
+      <tr><td class="where">First month</td><td class="before">新的一年，书桌上贴了张倒计时。（in any month, also for 直接工作）</td><td class="after">考研：书桌上贴了张考研倒计时。<br>考公：打印了一份岗位表，用荧光笔圈了三个。<br>直接工作：决定了毕业就工作，先去学校就业网站转了一圈。</td></tr>
+    </tbody>
+  </table>
+  <p class="rule"><b>Rule enforced:</b> the 考公 world never shows 考研 words (考研, 背单词, abandon, 复试, 调剂, 导师, 拟录取, 开学…); the 考研 world never shows 考公 words (行测, 申论, 粉笔, 岗位表, 进面, 政审, 编制…); the 直接工作 world shows neither.</p>
+
+  <h3>「这是我想要的吗？」 described both situations</h3>
+  <table>
+    <thead><tr><th>Where</th><th>Before</th><th>After</th></tr></thead>
+    <tbody>
+      <tr><td class="where">换条路 hint, any world</td><td class="before">换条路：还在考试/读书的：放弃，去找工作（约2个月）；已经在工作的：换一份工作（约2个月）</td><td class="after">备考考研：<b>不考研了</b> · 不考了，去找工作：约2个月找到（1–4个月），本科起薪<br>备考考公：<b>不考公了</b> · 不考了，去企业找工作…<br>读研中：<b>退学去工作</b> · …没有硕士学历，按本科起薪<br>上班中：<b>换份工作</b> · 换到另一家企业…工资按本科起薪算<br>公务员：<b>离开体制</b> · 辞职去企业…</td></tr>
+      <tr><td class="where">这一年 summary on the card</td><td class="before">⏰ 平均每周工作 0 小时，通勤 0 小时</td><td class="after">⏰ 平均每周学习 31 小时<br>（a year mostly at work: 平均每周工作 44 小时，通勤 9 小时（有 4 个月没上班））</td></tr>
+      <tr><td class="where">Time tile, small line</td><td class="before">工作 0 · 通勤 0 小时</td><td class="after">学习 40 小时 / 在找工作 / 这个月没上班</td></tr>
+      <tr><td class="where">Year recap</td><td class="before">⏰ 加班 0 小时 · 通勤 0 小时</td><td class="after">⏰ 学习 1640 小时（or 平均每周空闲 X 小时 for a year mostly out of work）</td></tr>
+      <tr><td class="where">Status under the world name</td><td class="before">读书/备考 (every month without a job, even after a layoff)</td><td class="after">考研备考中 · 考研·等出分 · 考公·准备面试 · 已上岸·等报到 · 读研中 · 上大学 · 休息中·没收入</td></tr>
+    </tbody>
+  </table>
+  <p class="rule"><b>Rule enforced:</b> no card text lists two situations ("…的：…；…的：…"); no summary says "工作 0"; a month without a job shows no work words (加班, 工位, 周报, 同事, 老板, 打卡, 下班, 年终奖…), and a month at work shows no study words (背单词, 真题, 备考, 刷题, 复试, 导师…).</p>
+
+  <h3>Exam cards and a 公务员 job</h3>
+  <table>
+    <thead><tr><th>Where</th><th>Before</th><th>After</th></tr></thead>
+    <tbody>
+      <tr><td class="where">考研 failed at 复试 (same card as 初试)</td><td class="before">考研没上岸 · 查分那天手一直在抖。</td><td class="after">复试没过 · 复试结束，拟录取名单上没有你的名字。差一点。</td></tr>
+      <tr><td class="where">毕业求职季 after a master's</td><td class="before">学士服还了，简历改到第8版。</td><td class="after">硕士服还了，简历改到第8版。</td></tr>
+      <tr><td class="where">家里让回老家, already in 编制</td><td class="before">妈妈在电话里说："回来吧，考个编，离家近。"</td><td class="after">妈妈在电话里说："能不能调回老家？离家近。"</td></tr>
+      <tr><td class="where">笔试没进面 option</td><td class="before">先去编外/事业单位 (事业单位 usually means 编制, which needs its own exam)</td><td class="after">先去做编外 · 2个月后上岗（合同制，不占编制）…</td></tr>
+      <tr><td class="where">公务员: headhunter card</td><td class="before">猎头来电 · 跳！换到新公司 · 拿去谈涨薪</td><td class="after">有企业来挖人 · 以前的同学拉你去企业 · 辞职去企业 · 找领导聊聊</td></tr>
+      <tr><td class="where">公务员: promotion / layoff</td><td class="before">老板找你谈话：想让你带团队。<br>公司"优化"了一批人，你在名单上。</td><td class="after">领导找你谈话：想让你多挑点担子。<br>机构调整，你的岗位被撤了。（编外：编外岗位缩减）</td></tr>
+      <tr><td class="where">公务员: overtime and 春节 lines; job start</td><td class="before">周报写到怀疑人生。· 过年回家，被问了三次工资。· 找到新工作</td><td class="after">材料改到第五稿，领导说再看看。· 过年回家，被问了三次"单位怎么样"。· 正式报到上班</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Shared cards seen while studying</h3>
+  <table>
+    <thead><tr><th>Where</th><th>Before</th><th>After</th></tr></thead>
+    <tbody>
+      <tr><td class="where">健康警报, no job</td><td class="before">好好治疗：…接下来2个月每周少干10小时去治疗<br>停下来休养：停工休养3个月，之后回到同样工资的工作 (it actually started a job search)</td><td class="after">好好治疗：治疗费全付，按医生说的好好治<br>先停下来养病：治疗费全付；手头的事先放一放，心情回升一些 (停下来休养 is offered only with a job)</td></tr>
+      <tr><td class="where">家里用钱, preparing / studying</td><td class="before">家里突然需要一笔钱。· 全部承担：整笔都出，存款少一大块</td><td class="after">家里突然需要一笔钱。你还在备考，没有收入，但也想帮一把。· 全部承担：先动自己的存款，不够的先欠着（不计利息）</td></tr>
+      <tr><td class="where">副业机会, no job</td><td class="before">副业机会 · 朋友拉你一起做点副业。</td><td class="after">兼职机会 · 朋友拉你一起做点兼职。</td></tr>
+      <tr><td class="where">Savings milestone, no job</td><td class="before">净资产 +¥10万。打工人的小确幸。</td><td class="after">净资产 +¥10万，存款终于有点样子了。</td></tr>
+    </tbody>
+  </table>
+  <p class="rule"><b>Rule enforced:</b> a 公务员 job never shows 老板, 猎头, 周报, 工位 or 跳槽. Options that only make sense with a job are hidden without one (and the reverse).</p>
+
+  <h2>Custom templates</h2>
+  <table>
+    <thead><tr><th>Where</th><th>Before</th><th>After</th></tr></thead>
+    <tbody>
+      <tr><td class="where">出国读研, the year abroad</td><td class="before">图书馆占座失败 · 食堂的麻辣烫吃到第37次 · 新的一年，书桌上贴了张倒计时</td><td class="after">落地了，先办电话卡和银行卡。· 第一次用英文做汇报，手一直在抖。· 跟家里视频，先算一下时差。</td></tr>
+      <tr><td class="where">转行, the course</td><td class="before">背单词背到"abandon"又睡着了。· 室友在打游戏，我在刷题。</td><td class="after">报的课今天开课，换了个新笔记本。· 课上讲的东西，晚上回来再练一遍。· 做了第一个小作品，自己看了好几遍。</td></tr>
+      <tr><td class="where">该找工作了 (gap, abroad, course)</td><td class="before">按计划，休息或读书的日子结束了，要开始找工作。</td><td class="after">裸辞：按计划，休息的日子结束了，该开始找工作了。· 出国读研：一年读完了，该回国找工作了。· 转行：课学完了，该开始找工作了。</td></tr>
+      <tr><td class="where">该开始赚钱了 / 该找工作了 hints</td><td class="before">按你填的月收入 · 工资约为你填的85%–105% (also when you typed nothing)</td><td class="after">按这条路设定的月收入算 · 工资约为这条路月收入的85%–105%</td></tr>
+      <tr><td class="where">创业, after a year</td><td class="before">少干点：工资少3%；升职机会略降 · 边干边看机会：猎头找上你的机会变成3倍 · status 在职</td><td class="after">少干点：每周少干5小时，收入少3% · 边干边看别的机会：…自己当老板，没人会来挖你 · status 在经营</td></tr>
+      <tr><td class="where">创业, burnout / 35 / 春节</td><td class="before">辞职休整 · 以后被裁的机会降低30% · 过年回家，被问了三次工资。</td><td class="after">停下来，去找份工作 · 以后收入断掉的机会降低30% · 过年回家，被问了三次"生意怎么样"。</td></tr>
+      <tr><td class="where">买车</td><td class="before">地铁上站着睡着了。· 早高峰被挤成了一张照片。</td><td class="after">提车了！在车里坐了半小时舍不得下来。· 早高峰堵在高架上，听完了一整张专辑。· 找车位转了三圈。</td></tr>
+      <tr><td class="where">回老家</td><td class="before">新工作第一天，工牌照片拍得像证件照翻车现场。· 过年回家，被问了三次工资。</td><td class="after">回到老家，妈妈做了一桌子菜。· 过年不用挤火车了，走路就到家。· 周末和爸妈去赶集。</td></tr>
+      <tr><td class="where">生孩子 / 副业 / 买车 / 出国读研, first month</td><td class="before">决定留下的第一天，咖啡还是那个味道。（for every "other" option）</td><td class="after">决定要孩子了，先去做了个体检。· 下班后打开电脑，副业第一天。· 继续坐地铁，打车软件又更新了。· 上班的日子照常过。另一个你在收拾去留学的行李。</td></tr>
+      <tr><td class="where">After a layoff or quitting</td><td class="before">status 读书/备考</td><td class="after">status 休息中·没收入</td></tr>
+    </tbody>
+  </table>
+  <p class="rule"><b>Rule enforced:</b> study months abroad or on a course show no 食堂 / 室友 / 考研 / 真题 / 倒计时; the 买车 world shows no 地铁; the 回老家 world shows no 地铁 / 早高峰 / 抢票; the 创业 world shows no 猎头 / 升职 / 年终奖.</p>
+
+  <h2>Job pack</h2>
+  <table>
+    <thead><tr><th>Where</th><th>Before</th><th>After</th></tr></thead>
+    <tbody>
+      <tr><td class="where">试用期没通过 (opens the layoff card)</td><td class="before">被裁员 · 公司"优化"了一批人，你在名单上。</td><td class="after">试用期没过 · 试用期还没过完，HR 约你谈话：没能转正。</td></tr>
+      <tr><td class="where">Card back, arrows</td><td class="before">箭头 = 未来12个月相对"原来的工作照旧"的变化</td><td class="after">箭头 = 未来12个月相对"什么都不改、照现在这样过"的变化</td></tr>
+      <tr><td class="where">Ending reason 三顾不就</td><td class="before">你拒绝了三次升职或跳槽的机会。</td><td class="after">你拒绝了三次升职、跳槽或工作邀请。（the study pack's declined offers count too）</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Housing pack</h2>
+  <table>
+    <thead><tr><th>Where</th><th>Before</th><th>After</th></tr></thead>
+    <tbody>
+      <tr><td class="where">买房 world, first month</td><td class="before">签了字，按了手印，背上了30年的房贷。（30 was invented; the loan term is the player's)</td><td class="after">签了字，按了手印，背上了房贷。</td></tr>
+      <tr><td class="where">租房 world, first month</td><td class="before">续租合同签好了。另一个你今天拿到了房本。</td><td class="after">续租合同签好了。另一个你今天去签了购房合同。</td></tr>
+      <tr><td class="where">Check-in at month 12 (the buyer moves in only after renovation)</td><td class="before">住进新家一年了 · 一年了。墙上有了第一道划痕，房贷也还了12期。</td><td class="after">在新家住了一阵 · 墙上有了第一道划痕，每个月的月供也成了习惯。接下来怎么住？</td></tr>
+    </tbody>
+  </table>
+  <p class="rule"><b>Rule enforced:</b> a renting month never mentions 房贷 / 月供 / 房本 / 业主群; an owning month never mentions 房东 / 续租 / 租约 (except the 房东要卖房 card that made a renter buy).</p>
+
+  <h2>The automatic check</h2>
+  <p>The test file <code>app/src/content/copyFit.test.ts</code> plays every pack (job; study as 大三, 大四 and 已毕业; housing; all 8 templates) with each of the three styles. For 8 futures per world it plays like the screen does (stop at each key moment, take the style's choice, replay); for 32 more it lets every choice be automatic. It collects every diary line, event title, status, time tile, key-moment title, story, option and the check-in summary, then applies the rules above. It also checks that these plays meet every key moment the 100-futures run meets, so no card goes unread. To read everything it collected, run it with <code>COPY_DUMP=&lt;file&gt;</code>.</p>
+
+  <h2>Needs your call later</h2>
+  <table>
+    <thead><tr><th>#</th><th>Question</th><th>Default for now</th></tr></thead>
+    <tbody>
+      <tr><td class="where">Q56</td><td>家里用钱 while studying: the study pack counts a shortfall as owed to family at 0%, so a student "pays" family by owing family.</td><td>Keep; the card says 不够的先欠着. Later: a smaller amount or a feelings-only version while not in work.</td></tr>
+      <tr><td class="where">Q57</td><td>副业机会 for a 公务员: civil servants may not take paid side work, yet the card offers ¥1,000–6,000 a month.</td><td>Keep (rare). Later: drop that event for civil-service jobs.</td></tr>
+      <tr><td class="where">Q58</td><td>直接工作: most graduates sign in 秋招 before graduating; the world only starts looking at graduation.</td><td>Leave; the diary now shows 秋招 lines in the last university months.</td></tr>
+      <tr><td class="where">Q59</td><td>Turning points, replay, life map, keepsakes and highlight titles still use the base wording (e.g. 猎头来电 for a 公务员).</td><td>Leave until a playtester notices; the helpers are ready.</td></tr>
+      <tr><td class="where">Q60</td><td>换条路 from a job pays the bachelor's starting salary, also for a master's graduate or a 公务员.</td><td>Keep; the hint now says 工资按本科起薪算.</td></tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>
