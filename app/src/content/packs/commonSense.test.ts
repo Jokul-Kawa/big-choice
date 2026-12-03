@@ -26,9 +26,9 @@ describe('裸辞休息: the gap pays nothing and looks like a gap', () => {
   const scn = buildCustomScenario(input(CUSTOM_TEMPLATE_BY_ID.gap));
   const w = scn.options[1];
 
-  it('rest months are "resting", not studying; KS3 waits until a year after the income can start', () => {
+  it('rest months are "resting", not studying; GAP1 waits until a year after the income can start', () => {
     expect(w.employment!.outKind).toBe('rest');
-    expect(w.checkinMonths).toEqual({ C4: 7, KS3: 21 });
+    expect(w.checkinMonths).toEqual({ C4: 7, GAP1: 21 });
   });
 
   for (const run of [0, 7, 42]) {

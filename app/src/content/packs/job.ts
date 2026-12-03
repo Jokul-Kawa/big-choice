@@ -82,6 +82,9 @@ export const JOB_KEY_MOMENTS: Record<string, KeyMomentDef> = {
       { when: { kinds: ['custom.startup.1'] }, title: '自己干满一年了，接下来呢？', story: '自己干满一年了。看看这一年过得怎么样，接下来一年你想怎么过？',
         options: { stay: { hint: '投入和收入都不变' }, change: { hint: '每周少干5小时，收入少3%' },
           look: { label: '边干边看别的机会', hint: '接下来3个月每周多花3小时看看别的机会；自己当老板，没人会来挖你' } } },
+      { when: { jobKinds: ['civil'] }, title: '在单位干满一年了，接下来呢？', story: '在单位干满一年了，节奏慢慢摸熟。接下来一年你想怎么安排？',
+        options: { stay: { hint: '节奏和待遇都不变，稳稳当当过' }, change: { label: '少加班多顾家', hint: '每周少忙5小时、绩效略少3%，日子轻松一点' },
+          look: { label: '看看外面的企业机会', hint: '未来一年有企业来挖你的机会变成3倍；前3个月每周多花3小时准备' } } },
     ],
   },
   KS4: {
@@ -259,7 +262,7 @@ export function jobRisks(traits: string[], isNewJob: boolean, probationMonths: n
       card: { title: '感冒发烧', kind: 'risk' }, baseRate: assumption('30%/年 (假设)') },
     { id: 'side_income', catalogId: 'side_income', name: '副业机会', probPerYear: n(0.08), cooldownMonths: 24, skipJobKinds: ['civil'], effects: [], keyMoment: 'J8',
       severity: {}, card: { title: '副业机会', kind: 'boost' }, baseRate: assumption('8%/年，公务员不触发 (假设)') },
-    { id: 'partner_move', catalogId: 'partner_move', name: '另一半调动', probPerYear: n(0.06), maxOccurrences: 1, effects: [], keyMoment: 'J6',
+    { id: 'partner_move', catalogId: 'partner_move', name: '另一半调动', probPerYear: n(0.06), requiresPartner: true, maxOccurrences: 1, effects: [], keyMoment: 'J6',
       severity: {}, card: { title: '另一半去外地', kind: 'neutral' }, baseRate: assumption('6%/年 (假设)') },
   ];
   if (trait === 'big_company' || trait === 'startup') {

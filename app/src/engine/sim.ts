@@ -358,7 +358,7 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
         startCard: '',
         nextProbation: 2,
         nextWorkH: -1,
-        jobKind: '',
+        jobKind: emp.jobKind ?? '',
         hadJob: false,
         searchStart: -1,
         searchEnd: -1,
@@ -954,6 +954,7 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
       if (!forced && r.fromMonth !== undefined && t < r.fromMonth) continue;
       if (!forced && r.windowMonths && (t < r.windowMonths[0] || t > r.windowMonths[1])) continue;
       if (!forced && r.requiresEmployed && !employed()) continue;
+      if (!forced && r.requiresPartner && !scn.profile.hasPartner) continue;
       if (!forced && r.skipJobKinds && employed() && empRt && (r.skipJobKinds as string[]).includes(empRt.jobKind || 'private')) continue;
       if (!forced && r.requiresFlag && !flagOn(r.requiresFlag)) continue;
       if (!forced && r.duringProbationOnly && !(employed() && empRt && t <= empRt.probationEnd)) continue;

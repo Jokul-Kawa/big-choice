@@ -590,8 +590,9 @@ export function Play() {
     const cur = shown;
     // swiped away from the question: one way back to it
     const away = head !== undefined && !queue.includes(cur);
+    const kmFocus = waiting[cur];
     return (
-      <div className={`play phone n${n}`}>
+      <div className={`play phone n${n}${kmFocus ? ' km-focus' : ''}`}>
         <div className="ph-head">
           <header className="ph-top">
             <button className="link ph-home" onClick={() => go('home')} aria-label="首页">←<span className="ph-home-t"> 首页</span></button>

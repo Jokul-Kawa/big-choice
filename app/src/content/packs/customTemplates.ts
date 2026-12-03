@@ -7,6 +7,23 @@ import type { Feeling, Stability, Tier } from '../locale-cn.ts';
 
 export type OutKind = 'rest' | 'study' | 'build';
 
+/** Domain focus that selects tailored key moments and suppresses off-theme workplace cards. */
+export type WorldFocus =
+  | 'baby_yes'
+  | 'baby_wait'
+  | 'car_buy'
+  | 'car_no'
+  | 'fire_save'
+  | 'fire_enjoy'
+  | 'relocate_apart'
+  | 'relocate_move'
+  | 'sidejob_yes'
+  | 'sidejob_no'
+  | 'hometown_back'
+  | 'hometown_stay'
+  | 'abroad_go'
+  | 'gap_rest';
+
 /** Values the player can set per option in the builder. */
 export type CustomField = 'income' | 'hours' | 'commute' | 'housing' | 'living' | 'oneOff' | 'startAfter';
 
@@ -63,6 +80,10 @@ export interface CustomWorldSpec {
   raisePct?: number;
   stability?: Stability;
   feeling?: Feeling;
+  /** Optional life/domain focus for tailored key moments and risk filtering. */
+  focus?: WorldFocus;
+  /** Initial employment job kind (e.g. 'civil' for 体制内/公务员/研究所). */
+  jobKind?: 'private' | 'civil' | 'contract';
   extras?: CustomExtra[];
   notes?: Partial<Record<CustomField | 'stability' | 'feeling' | 'raisePct', string>>;
 }
@@ -92,9 +113,9 @@ export const CUSTOM_TEMPLATES: CustomTemplate[] = [
     id: 'hometown', title: '回老家 vs 留在大城市', icon: '🏡', blurb: '工资低一点，房租和通勤少很多', question: '回老家，还是留在大城市？',
     pattern: '回老家|回家乡|回县城|回小城|逃离北上广|留在大城市|离开大城市', horizonYears: 5, profile: { cityTier: 1 },
     worlds: [
-      { name: '留在大城市' },
+      { name: '留在大城市', focus: 'hometown_stay' },
       {
-        name: '回老家', tier: 4, housing: 0, commute: 15, oneOff: -5000, newJob: true,
+        name: '回老家', tier: 4, housing: 0, commute: 15, oneOff: -5000, newJob: true, focus: 'hometown_back',
         notes: { housing: '假设：住父母家或自家房子，不交房租', commute: '假设：小城市单程通勤15分钟左右', oneOff: '假设：搬家和路费约5000元',
           income: '按三线及以下城市、你这个年龄的典型工资；假设先在老家找好工作再搬，新单位第一年的年终奖按干了几个月算' },
         extras: [
@@ -128,7 +149,7 @@ export const CUSTOM_TEMPLATES: CustomTemplate[] = [
     worlds: [
       { name: '继续干', hours: 50, feeling: 'stressed', notes: { hours: '假设：每周50小时', feeling: '假设：想裸辞，多半现在压力不小' } },
       {
-        name: '裸辞休息', startAfter: 6, startKind: 'search', outKind: 'rest', oneOff: -10000, hours: 45, feeling: 'happy',
+        name: '裸辞休息', startAfter: 6, startKind: 'search', outKind: 'rest', oneOff: -10000, hours: 45, feeling: 'happy', focus: 'gap_rest',
         notes: {
           startAfter: '假设：先休息6个月，这段时间没有工资；之后开始找工作（一般要1–6个月，找到前也没有工资）', oneOff: '假设：休息期间出去走走，花1万左右',
           hours: '假设：下一份工作每周45小时；休息和找工作时不上班', feeling: '假设：休息让人放松，回去后也轻松一点',
@@ -146,7 +167,7 @@ export const CUSTOM_TEMPLATES: CustomTemplate[] = [
     worlds: [
       { name: '直接工作' },
       {
-        name: '出国读研', oneOff: -250000, startAfter: 12, startKind: 'search', outKind: 'study', homeCostsFrom: 13, incomeFactor: 1.3,
+        name: '出国读研', oneOff: -250000, startAfter: 12, startKind: 'search', outKind: 'study', homeCostsFrom: 13, incomeFactor: 1.3, focus: 'abroad_go',
         notes: {
           oneOff: '假设：一年制授课型硕士学费和申请约25万（英国、香港常见20万–40万）', startAfter: '假设：读一年，毕业后开始找工作',
           income: '假设：回国后起薪比本科高约三成（常见高一到四成，待核实）', housing: '回国后才开始交国内房租', living: '回国后的生活费',
@@ -165,9 +186,9 @@ export const CUSTOM_TEMPLATES: CustomTemplate[] = [
     id: 'baby', title: '要不要现在生孩子', icon: '👶', blurb: '养娃开销、带娃时间，开心和累都有', question: '现在要孩子，还是再等等？',
     pattern: '生孩子|要孩子|要娃|生娃|要个孩子|要宝宝|生宝宝|二胎|备孕', horizonYears: 5, profile: { hasPartner: true },
     worlds: [
-      { name: '再等等' },
+      { name: '再等等', focus: 'baby_wait' },
       {
-        name: '现在要孩子',
+        name: '现在要孩子', focus: 'baby_yes',
         extras: [
           { kind: 'cost', name: '生孩子和准备', ref: 'birthCost', once: true, share: 0.5, from: 10, note: '假设：第10个月出生，生产和准备约2万，你出一半' },
           { kind: 'cost', name: '养娃开销', ref: 'childCost', share: 0.5, from: 10, note: '假设：按城市算的每月养娃开销（奶粉、尿布、托育…），你和另一半各出一半' },
@@ -200,9 +221,9 @@ export const CUSTOM_TEMPLATES: CustomTemplate[] = [
     id: 'sidejob', title: '下班搞副业', icon: '💡', blurb: '多一份收入，少一些空闲', question: '下班后搞个副业，还是好好休息？',
     pattern: '副业|兼职|外快|接私活|斜杠', horizonYears: 3,
     worlds: [
-      { name: '好好休息' },
+      { name: '好好休息', focus: 'sidejob_no' },
       {
-        name: '搞副业', oneOff: -3000,
+        name: '搞副业', oneOff: -3000, focus: 'sidejob_yes',
         notes: { oneOff: '假设：设备、课程或开店准备约3000元' },
         extras: [
           { kind: 'income', name: '副业收入（扣税后）', amount: 1800, from: 3, note: '假设：第3个月起每月多赚约2000元，按劳务报酬扣约200元个税，到手约1800元（多数人的副业收入不高，待核实）' },
@@ -217,9 +238,9 @@ export const CUSTOM_TEMPLATES: CustomTemplate[] = [
     id: 'car', title: '买车 vs 不买车', icon: '🚗', blurb: '一次花十几万，每月养车，出门方便', question: '买辆车，还是继续坐地铁打车？',
     pattern: '买车|买辆车|买个车|提车|买台车', horizonYears: 5,
     worlds: [
-      { name: '不买车' },
+      { name: '不买车', focus: 'car_no' },
       {
-        name: '买车', oneOff: -45000, commute: 30, commuteCost: 0,
+        name: '买车', oneOff: -45000, commute: 30, commuteCost: 0, focus: 'car_buy',
         notes: {
           oneOff: '假设：12万左右的车（年轻人买得最多的价位），首付约3.5万，加购置税、首年保险约1万',
           commute: '假设：开车单程约30分钟（看路况，堵车时更久）；油费和停车算在下面的养车里，不再算地铁公交钱',
@@ -239,7 +260,7 @@ export const CUSTOM_TEMPLATES: CustomTemplate[] = [
     worlds: [
       { name: '留在市场拼', incomeFactor: 1.15, hours: 50, stability: 'normal', notes: { income: '假设：市场化岗位起薪比同龄典型值高约15%，但有裁员与波动风险', hours: '假设：每周约50小时' } },
       {
-        name: '进体制内', incomeFactor: 0.78, hours: 40, commute: 25, stability: 'stable', raisePct: 0.03, newJob: true,
+        name: '进体制内', incomeFactor: 0.78, hours: 40, commute: 25, stability: 'stable', raisePct: 0.03, newJob: true, jobKind: 'civil',
         notes: {
           income: '假设：到手薪资约为市场岗位的75%–80%，涨薪慢但极少降薪或裁员',
           hours: '假设：每周约40小时，准点下班居多',
@@ -257,14 +278,14 @@ export const CUSTOM_TEMPLATES: CustomTemplate[] = [
     pattern: '异地恋|结束异地|搬去另一半|同城团聚|奔现同城', horizonYears: 5, profile: { hasPartner: true },
     worlds: [
       {
-        name: '继续异地打拼',
+        name: '继续异地打拼', focus: 'relocate_apart',
         extras: [
           { kind: 'cost', name: '异地往返交通', amount: 1200, note: '假设：每月1–2次高铁/机票见面，约1200元/月' },
           { kind: 'feeling', name: '异地牵挂', tag: 'family_proximity', score: -1.8, residual: 0.8, halfLifeMonths: 12, note: '假设：见不到面时容易孤单和内耗' },
         ],
       },
       {
-        name: '搬去对方城市', oneOff: -8000, startAfter: 2, startKind: 'search', outKind: 'rest', incomeFactor: 0.9, newJob: true,
+        name: '搬去对方城市', oneOff: -8000, startAfter: 2, startKind: 'search', outKind: 'rest', incomeFactor: 0.9, newJob: true, focus: 'relocate_move',
         notes: {
           oneOff: '假设：跨城搬家和安顿约8000元',
           startAfter: '假设：裸辞搬过去后先找约2个月工作',
@@ -303,14 +324,14 @@ export const CUSTOM_TEMPLATES: CustomTemplate[] = [
     pattern: 'FIRE|提前退休|早退休|极简攒钱|狠心攒钱|省钱攒|存钱养老|攒够退休', horizonYears: 10,
     worlds: [
       {
-        name: '正常消费享受当下', feeling: 'happy',
+        name: '正常消费享受当下', feeling: 'happy', focus: 'fire_enjoy',
         notes: { feeling: '假设：想吃想玩不委屈自己，日常心情更松弛' },
         extras: [
           { kind: 'cost', name: '旅行与悦己消费', amount: 1800, note: '假设：每月多花约1800元用于旅行、聚餐、爱好和改善生活' },
         ],
       },
       {
-        name: '狠心省钱早退休', living: 2200, feeling: 'neutral',
+        name: '狠心省钱早退休', living: 2200, feeling: 'neutral', focus: 'fire_save',
         notes: { living: '假设：自己做饭、克制非必要消费，每月生活费压到约2200元' },
         extras: [
           { kind: 'feeling', name: '看着存款暴涨的底气', tag: 'security', score: 2, residual: 0.75, halfLifeMonths: 18, note: '假设：手有余粮，对未来的焦虑明显变小' },

@@ -9,25 +9,25 @@
 .play.phone { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); }
 
 /* ---------- top: back, title, ⚙; world tabs; comparison strip ---------- */
-.ph-head { flex: none; position: relative; z-index: 8; display: grid; gap: 5px; padding: 0 8px 6px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(10px); }
-.ph-top { display: flex; align-items: center; gap: 6px; min-height: 38px; min-width: 0; }
-.ph-top .title { flex: 1; min-width: 0; margin: 0; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ph-home { flex: none; font-size: .85rem; min-height: 34px; padding: 4px 2px; }
-.ph-top .tune > .btn { min-height: 32px; padding: 3px 10px; font-size: .85rem; }
+.ph-head { flex: none; position: relative; z-index: 8; display: grid; gap: 4px; padding: 0 8px 5px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(10px); }
+.ph-top { display: flex; align-items: center; gap: 6px; min-height: 36px; min-width: 0; }
+.ph-top .title { flex: 1; min-width: 0; margin: 0; font-size: .82rem; line-height: 1.22; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+.ph-home { flex: none; font-size: .84rem; min-height: 32px; padding: 3px 2px; }
+.ph-top .tune > .btn { min-height: 30px; padding: 3px 9px; font-size: .82rem; }
 .play.phone .tune-pop { left: auto; right: 0; width: min(320px, calc(100vw - 16px)); max-height: calc(100dvh - 64px - env(safe-area-inset-top, 0px)); overflow: auto; overscroll-behavior: contain; }
 .tune-meter { padding: 6px 10px 10px; border-bottom: 1px solid var(--line); margin-bottom: 2px; }
 .tune-meter .meter { flex-wrap: wrap; }
 
-.ph-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; padding-top: 4px; }
-.ph-tab { position: relative; display: grid; gap: 1px; align-content: start; min-width: 0; min-height: 44px; padding: 4px 8px 7px; text-align: left; font: inherit; color: var(--ink);
+.ph-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding-top: 3px; }
+.ph-tab { position: relative; display: grid; gap: 2px; align-content: space-between; min-width: 0; min-height: 44px; padding: 4px 5px 6px; text-align: left; font: inherit; color: var(--ink);
   border: 1.5px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; transition: background .2s, border-color .2s; }
 .ph-tab.on { border-color: var(--w0); background: var(--w0-soft); box-shadow: 0 2px 10px rgba(20, 34, 42, .12); }
 .ph-tab.w1.on { border-color: var(--w1); background: var(--w1-soft); } .ph-tab.w2.on { border-color: var(--w2); background: var(--w2-soft); }
-.ph-tab-top { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: .8rem; font-weight: 700; line-height: 1.25; }
-.ph-letter { flex: none; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 5px; font-size: .7rem; color: var(--on-accent); background: var(--w0); }
+.ph-tab-top { display: flex; align-items: flex-start; gap: 3px; min-width: 0; font-size: .76rem; font-weight: 700; line-height: 1.2; }
+.ph-letter { flex: none; display: grid; place-items: center; width: 15px; height: 15px; margin-top: 1px; border-radius: 4px; font-size: .64rem; color: var(--on-accent); background: var(--w0); }
 .ph-tab.w1 .ph-letter { background: var(--w1); } .ph-tab.w2 .ph-letter { background: var(--w2); }
-.ph-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ph-tab-sum { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; white-space: nowrap; font-size: .72rem; line-height: 1.25; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ph-name { min-width: 0; white-space: normal; overflow: visible; text-overflow: unset; word-break: keep-all; overflow-wrap: anywhere; }
+.ph-tab-sum { display: flex; align-items: center; gap: 3px; min-width: 0; overflow: hidden; white-space: nowrap; font-size: .7rem; line-height: 1.2; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ph-cash { font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
 .ph-on { font-size: .6rem; color: var(--good); }
 .ph-prog { position: absolute; left: 8px; right: 8px; bottom: 3px; height: 3px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--line) 80%, transparent); }
@@ -92,30 +92,50 @@
 .play.phone .tile-sub { font-size: .62rem; white-space: normal; line-height: 1.25; height: 2.5em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 @media (min-height: 780px) { .play.phone .spark { display: block; height: 14px; } }
 
-/* key-moment card and ✏️ 改数字: a bottom sheet over the lower part of their own world, same footprint in every card
-   variant (top edge from Play.tsx's --km-top), content scrolls inside; it ends above the dock */
-.play.phone .world > .km-card.inline, .play.phone .world > .guess-panel { position: absolute; left: 0; right: 0; top: var(--km-top, 45%); bottom: 0; margin: 0; z-index: 7;
-  max-height: none; overflow: auto; overscroll-behavior: contain; padding: 10px 12px 12px; border-radius: 16px 16px 0 0; border-width: 2px 0 0;
-  box-shadow: 0 -14px 34px rgba(20, 34, 42, .22); animation: sheet-up .32s cubic-bezier(.2, .9, .25, 1); }
+/* key-moment card and ✏️ 改数字 on portrait phones: dock cleanly right below the 4 stat chips so the duplicate
+   upper portrait stage never steals ~165px and all 2–3 decision options fit in one screen without scrolling. */
+.play.phone.km-focus .ph-head { gap: 3px; padding: 0 6px 4px; }
+.play.phone.km-focus .ph-top { min-height: 30px; }
+.play.phone.km-focus .ph-top .title { -webkit-line-clamp: 1; font-size: .78rem; }
+.play.phone.km-focus .ph-cmp, .play.phone.km-focus .chal-bar { display: none; }
+.play.phone.km-focus .ph-tab { min-height: 38px; padding: 3px 5px 5px; }
+.play.phone.km-focus .dock { padding-top: 4px; }
+.play.phone.km-focus .sprog { padding: 0 2px 4px; }
+
+.play.phone .world > .km-card.inline, .play.phone .world > .guess-panel { position: absolute; left: 0; right: 0; top: 54px; bottom: 0; margin: 0; z-index: 7;
+  max-height: none; overflow: auto; overscroll-behavior: contain; padding: 8px 10px 8px; border-radius: 16px 16px 0 0; border-width: 2px 0 0;
+  box-shadow: 0 -14px 34px rgba(20, 34, 42, .22); animation: sheet-up .26s cubic-bezier(.2, .9, .25, 1); }
 .play.phone .world > .guess-panel { border-color: var(--gold); }
-/* the card is its own size container: options go side by side only when the card itself is wide (tablets), not in
-   the narrow right-hand card of a landscape phone */
-.play.phone .world > .km-card.inline { container-type: inline-size; }
-.play.phone .km-card.inline h2 { margin: 0; font-size: 1.05rem; }
-.play.phone .km-card.inline .km-story { margin: 0 0 4px; font-size: .88rem; }
-.play.phone .km-card.inline .km-options { margin: 6px 0; }
-.play.phone .km-card.inline .km-year { margin: 4px 0; padding: 6px 10px; }
-.play.phone .km-card .km-opt { flex-wrap: wrap; row-gap: 6px; }
-.play.phone .km-card .km-opt-text { flex-basis: 100%; }
-.play.phone .km-more .km-auto { flex: 1 1 100%; }
-.play.phone .km-more .km-auto, .play.phone .km-more .km-custom-btn { min-height: 44px; }
+.play.phone .world > .km-card.inline { container-type: inline-size; display: flex; flex-direction: column; }
+.play.phone .km-card.inline .km-head { margin-bottom: 4px; gap: 6px; }
+.play.phone .km-card.inline .km-head > .link { flex: none; white-space: nowrap; }
+.play.phone .km-card.inline .km-title-row { gap: 8px; margin-bottom: 4px; }
+.play.phone .km-card.inline .km-avatar { width: 40px; height: 40px; border-radius: 11px; }
+.play.phone .km-card.inline h2 { margin: 0; font-size: 1rem; line-height: 1.22; }
+.play.phone .km-card.inline .km-story { margin: 2px 0 0; font-size: .8rem; line-height: 1.32; }
+.play.phone .km-card.inline .km-roll { margin: 3px 0; padding: 4px 8px; font-size: .76rem; }
+.play.phone .km-card.inline .km-year { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 3px 0 4px; padding: 4px 8px; font-size: .74rem; }
+.play.phone .km-card.inline .km-options { display: grid; gap: 6px; margin: 5px 0 6px; }
+/* Put option label + 钱/时间/心情 preview tags on row 1, hint full-width on row 2 so all 3 options fit on one screen */
+.play.phone .km-card .km-opt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3px 8px; padding: 7px 10px; min-height: 0; }
+.play.phone .km-card .km-opt-text { display: contents; }
+.play.phone .km-card .km-opt-label { grid-column: 1; grid-row: 1; font-size: .92rem; line-height: 1.2; }
+.play.phone .km-card .ptags { grid-column: 2; grid-row: 1; flex-shrink: 0; gap: 3px; }
+.play.phone .km-card .ptag { padding: 1px 5px; font-size: .68rem; }
+.play.phone .km-card .km-opt-hint { grid-column: 1 / -1; grid-row: 2; font-size: .75rem; line-height: 1.3; margin: 0; }
+.play.phone .km-more { display: flex; flex-wrap: nowrap; align-items: center; gap: 5px; margin-top: 2px; }
+.play.phone .km-more .km-auto { flex: 1 1 0; min-width: 0; min-height: 36px; padding: 5px 8px; font-size: .76rem; white-space: nowrap; }
+.play.phone .km-more .km-auto .muted { display: none; }
+.play.phone .km-more .km-custom-btn { flex: none; min-height: 36px; padding: 5px 9px; font-size: .76rem; white-space: nowrap; }
+.play.phone .km-more .km-note-btn { flex: none; min-height: 36px; padding: 4px 6px; font-size: .76rem; white-space: nowrap; }
+.play.phone .km-card.inline .help-line { margin: 4px 0 0; font-size: .7rem; line-height: 1.3; }
 /* only a strip of picture shows above the card: the bubble beside the head repeats the card's title */
 .play.phone .stage.deciding .wv > .bubble { display: none; }
 /* a tablet-wide world: options side by side, like a wide desktop column */
 @container (min-width: 560px) {
   .play.phone .km-card.inline .km-options { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
-  .play.phone .km-card.inline .km-opt { flex-direction: column; align-items: stretch; justify-content: space-between; gap: 6px; }
-  .play.phone .km-card.inline .km-opt-text { flex: none; }
+  .play.phone .km-card.inline .km-opt { display: flex; flex-direction: column; align-items: stretch; justify-content: space-between; gap: 6px; }
+  .play.phone .km-card.inline .km-opt-text { display: flex; flex-direction: column; flex: none; }
 }
 
 /* ---------- notices over the world ---------- */
@@ -195,20 +215,14 @@
    four tiles became one row of chips (tap for the full tiles); no per-world timeline or diary line (one progress bar in
    the dock; the speech bubble is the line to read); no event chips over the picture (the bubble says the same). */
 
-/* key text at least 15 px */
-.ph-tab-top { font-size: .9rem; }
-.ph-tab-sum { font-size: .8rem; }
-.ph-cmp { font-size: .85rem; }
+/* key text sizing balanced so top 3 tabs never clip and all key-moment options fit on one screen */
+.ph-cmp { font-size: .82rem; }
 /* the speech bubble is the line to read on a phone: a caption across the top of the picture (the sky), never clipped at
    an edge and never on top of the money pop (that floats from the 💰 chip now) or the character */
-.play.phone .stage .wv > .bubble { left: 10px; right: 10px; top: 10px; width: auto; max-width: none; transform: none; font-size: .98rem; line-height: 1.45; padding: 7px 12px; text-align: center;
+.play.phone .stage .wv > .bubble { left: 10px; right: 10px; top: 10px; width: auto; max-width: none; transform: none; font-size: .95rem; line-height: 1.42; padding: 7px 12px; text-align: center;
   animation: fadein .25s ease-out; }
 .play.phone .stage .wv > .bubble::after { display: none; }
-.play.phone .stage .wv > .bubble.tone-alert { font-size: 1rem; }
-.play.phone .km-card.inline h2 { font-size: 1.12rem; }
-.play.phone .km-card.inline .km-story { font-size: .95rem; }
-.play.phone .km-card .km-opt-label { font-size: 1rem; }
-.play.phone .km-card .km-opt-hint { font-size: .85rem; }
+.play.phone .stage .wv > .bubble.tone-alert { font-size: .98rem; }
 .play.phone .start-sub { font-size: .95rem; }
 .play.phone .start-text { font-size: 1.5rem; }
 
@@ -275,10 +289,11 @@
 .coach-row .btn { min-height: 44px; padding: 8px 22px; }
 
 @media (max-height: 599px) and (min-aspect-ratio: 5/4) and (orientation: landscape) and (min-width: 520px) {
+  .play.phone.km-focus .ph-cmp { display: flex; }
   .play.phone .world > .schips-wrap { grid-column: 2; grid-row: 1; margin: 0; }
   .play.phone .world { grid-template-rows: auto minmax(0, 1fr); }
   .play.phone .world > .slot { place-items: center; }
   /* the card takes the whole right column (the chips row too), so its options are in view */
-  .play.phone .world > .km-card.inline, .play.phone .world > .guess-panel { grid-row: 1 / -1; }
+  .play.phone .world > .km-card.inline, .play.phone .world > .guess-panel { grid-row: 1 / -1; top: 0; }
   .sprog { padding-bottom: 2px; }
 }

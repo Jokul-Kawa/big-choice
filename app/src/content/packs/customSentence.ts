@@ -135,12 +135,14 @@ function enrichWorldOffline(spec: CustomWorldSpec, text: string, hints: string[]
     spec.startKind = spec.startKind ?? 'search';
     spec.outKind = spec.outKind ?? 'study';
     spec.incomeFactor = spec.incomeFactor ?? 1.3;
+    spec.focus = spec.focus ?? 'abroad_go';
     notes.oneOff = notes.oneOff ?? '自动估算：海外学费及准备约25万';
     hints.push('海外路径');
   } else if (/体制|考编|研究所|国企|事业|高校|老师|教师/.test(text)) {
     spec.hours = spec.hours ?? 40;
     spec.stability = spec.stability ?? 'stable';
     spec.incomeFactor = spec.incomeFactor ?? 0.85;
+    if (/体制|考编|公务员|事业/.test(text)) spec.jobKind = spec.jobKind ?? 'civil';
     notes.stability = notes.stability ?? '自动估算：岗位稳定、节奏较规律';
     hints.push('稳定岗位');
   } else if (/大厂|外企|投行|咨询|互联网/.test(text)) {
@@ -152,6 +154,7 @@ function enrichWorldOffline(spec: CustomWorldSpec, text: string, hints: string[]
     spec.oneOff = spec.oneOff ?? -6000;
     spec.newJob = true;
     spec.feeling = spec.feeling ?? 'happy';
+    spec.focus = spec.focus ?? 'relocate_move';
     notes.oneOff = notes.oneOff ?? '自动估算：跨城搬家与安顿约6000元';
     notes.feeling = notes.feeling ?? '自动估算：结束异地后日常幸福感更高';
     hints.push('搬迁团聚');

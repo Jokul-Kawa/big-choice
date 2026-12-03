@@ -94,6 +94,8 @@ export interface Employment {
   /** What the person does while not yet in work at t = 0 (startsOut): 'study' (default; studying or preparing for an exam),
    * 'rest' (a gap: no work, no commute) or 'build' (working on their own thing without pay: work hours and commute count, no salary). */
   outKind?: 'study' | 'rest' | 'build';
+  /** Initial job kind at t = 0 (e.g. 'civil' for 体制内/公务员 so civil-service copy and risk filters apply from month 1). */
+  jobKind?: 'private' | 'civil' | 'contract';
   probationMonths: number; // remaining probation at t = 0
   siRates: { pension: number; medical: number; unemployment: number; housingFund: number };
   employerHousingFundRate: number;
@@ -148,6 +150,8 @@ export interface Risk {
   windowMonths?: [number, number]; // probability stated over this window instead of per year
   duringProbationOnly?: boolean;
   requiresEmployed?: boolean;
+  /** Only rolls when the player's profile has a partner (e.g. partner_move never fires for a single person). */
+  requiresPartner?: boolean;
   fromMonth?: number;
   maxOccurrences?: number;
   cooldownMonths?: number;

@@ -251,9 +251,9 @@ export const LIFE_CHALLENGES: LifeChallenge[] = [
       startCalendarMonth: curMonth(),
       now: nowIso(),
       worlds: [
-        { spec: { name: '出国读一年', tier: 1, oneOff: -240000, startAfter: 12, startKind: 'search', outKind: 'study', income: 26000, hours: 48, commute: 30, stability: 'normal', feeling: 'happy', notes: { oneOff: '一年学费加海外生活费约 24 万', income: '回一线后起薪略高，但要先扛一年空窗' } }, user: {} },
+        { spec: { name: '出国读一年', tier: 1, oneOff: -240000, startAfter: 12, startKind: 'search', outKind: 'study', income: 26000, hours: 48, commute: 30, stability: 'normal', feeling: 'happy', focus: 'abroad_go', notes: { oneOff: '一年学费加海外生活费约 24 万', income: '回一线后起薪略高，但要先扛一年空窗' } }, user: {} },
         { spec: { name: '留一线先赚钱', tier: 1, income: 18000, hours: 52, commute: 45, stability: 'normal', feeling: 'neutral', notes: { income: '省下学费直接攒工作经验与现金流' } }, user: {} },
-        { spec: { name: '回老家稳着过', tier: 4, oneOff: -6000, housing: 0, commute: 15, income: 9500, hours: 40, newJob: true, stability: 'stable', feeling: 'happy', notes: { housing: '住家里省下房租，节奏规律轻松' } }, user: {} },
+        { spec: { name: '回老家稳着过', tier: 4, oneOff: -6000, housing: 0, commute: 15, income: 9500, hours: 40, newJob: true, stability: 'stable', feeling: 'happy', focus: 'hometown_back', notes: { housing: '住家里省下房租，节奏规律轻松' } }, user: {} },
       ],
     }),
     liveProgress: (paths, clocks) => moneyProgress(paths, clocks, 350_000),
@@ -282,14 +282,14 @@ const RAND_ROLES: Array<{ age: AgeBand; tier: Tier; savings: SavingsBand; partne
   { age: '35-39', tier: 4, savings: '200to500k', partner: true, tag: '小城安稳家庭' },
 ];
 
-const RAND_PAIRS: Array<{ title: string; worlds: CustomWorldSpec[]; horizon: 3 | 5 | 10 }> = [
+const RAND_PAIRS: Array<{ title: string; worlds: CustomWorldSpec[]; horizon: 3 | 5 | 10; requirePartner?: boolean }> = [
   {
     title: '🎲 拼大厂 vs 居家自媒体 vs 回小城',
     horizon: 5,
     worlds: [
       { name: '拼一线大厂', tier: 1, incomeFactor: 1.35, hours: 58, commute: 55, feeling: 'stressed' },
       { name: '居家自媒体', oneOff: -12000, startAfter: 3, startKind: 'start', outKind: 'build', commute: 0, hours: 44, stability: 'unstable', feeling: 'happy' },
-      { name: '回小城安居', tier: 4, housing: 0, commute: 15, newJob: true, stability: 'stable', feeling: 'happy' },
+      { name: '回小城安居', tier: 4, housing: 0, commute: 15, newJob: true, stability: 'stable', feeling: 'happy', focus: 'hometown_back' },
     ],
   },
   {
@@ -297,16 +297,16 @@ const RAND_PAIRS: Array<{ title: string; worlds: CustomWorldSpec[]; horizon: 3 |
     horizon: 5,
     worlds: [
       { name: '稳步升职', hours: 48, stability: 'normal', feeling: 'neutral' },
-      { name: '出国读一年', oneOff: -240000, startAfter: 12, startKind: 'search', outKind: 'study', incomeFactor: 1.35, feeling: 'happy' },
-      { name: '裸辞歇半年', oneOff: -18000, startAfter: 6, startKind: 'search', outKind: 'rest', feeling: 'happy' },
+      { name: '出国读一年', oneOff: -240000, startAfter: 12, startKind: 'search', outKind: 'study', incomeFactor: 1.35, feeling: 'happy', focus: 'abroad_go' },
+      { name: '裸辞歇半年', oneOff: -18000, startAfter: 6, startKind: 'search', outKind: 'rest', feeling: 'happy', focus: 'gap_rest' },
     ],
   },
   {
     title: '🎲 辞职开小店 vs 下班副业 vs 进体制内',
     horizon: 5,
     worlds: [
-      { name: '进体制求稳', incomeFactor: 0.8, hours: 40, stability: 'stable', newJob: true, feeling: 'neutral' },
-      { name: '下班搞副业', hours: 54, incomeFactor: 1.18, feeling: 'stressed' },
+      { name: '进体制求稳', incomeFactor: 0.8, hours: 40, stability: 'stable', newJob: true, feeling: 'neutral', jobKind: 'civil' },
+      { name: '下班搞副业', hours: 54, incomeFactor: 1.18, feeling: 'stressed', focus: 'sidejob_yes' },
       { name: '辞职开小店', oneOff: -100000, startAfter: 5, startKind: 'start', outKind: 'build', incomeFactor: 1.25, hours: 60, stability: 'unstable', feeling: 'happy' },
     ],
   },
@@ -324,17 +324,18 @@ const RAND_PAIRS: Array<{ title: string; worlds: CustomWorldSpec[]; horizon: 3 |
     horizon: 5,
     worlds: [
       { name: '读博深造', oneOff: -15000, startAfter: 36, startKind: 'search', outKind: 'study', incomeFactor: 1.48, feeling: 'neutral' },
-      { name: '进研究所', hours: 42, incomeFactor: 0.9, stability: 'stable', feeling: 'neutral' },
+      { name: '进研究所', hours: 42, incomeFactor: 0.9, stability: 'stable', feeling: 'neutral', jobKind: 'civil' },
       { name: '进大厂捞金', tier: 1, hours: 58, incomeFactor: 1.4, feeling: 'stressed' },
     ],
   },
   {
     title: '🎲 异地奔赴 vs 各自冲刺 vs 双双回老家',
     horizon: 5,
+    requirePartner: true,
     worlds: [
-      { name: '各自冲刺', incomeFactor: 1.12, hours: 50, feeling: 'stressed' },
-      { name: '奔赴对方城市', oneOff: -8000, startAfter: 2, startKind: 'search', outKind: 'rest', incomeFactor: 0.92, newJob: true, feeling: 'happy' },
-      { name: '双双回老家', tier: 4, oneOff: -6000, housing: 0, commute: 15, newJob: true, stability: 'stable', feeling: 'happy' },
+      { name: '各自冲刺', incomeFactor: 1.12, hours: 50, feeling: 'stressed', focus: 'relocate_apart' },
+      { name: '奔赴对方城市', oneOff: -8000, startAfter: 2, startKind: 'search', outKind: 'rest', incomeFactor: 0.92, newJob: true, feeling: 'happy', focus: 'relocate_move' },
+      { name: '双双回老家', tier: 4, oneOff: -6000, housing: 0, commute: 15, newJob: true, stability: 'stable', feeling: 'happy', focus: 'hometown_back' },
     ],
   },
   {
@@ -343,16 +344,16 @@ const RAND_PAIRS: Array<{ title: string; worlds: CustomWorldSpec[]; horizon: 3 |
     worlds: [
       { name: '深耕本行', hours: 46, stability: 'normal', feeling: 'neutral' },
       { name: '脱产转行AI', oneOff: -25000, startAfter: 4, startKind: 'search', outKind: 'study', incomeFactor: 1.25, raisePct: 0.09, feeling: 'happy' },
-      { name: '考编求安稳', oneOff: -8000, startAfter: 6, startKind: 'start', outKind: 'study', incomeFactor: 0.78, hours: 40, stability: 'stable', feeling: 'neutral' },
+      { name: '考编求安稳', oneOff: -8000, startAfter: 6, startKind: 'start', outKind: 'study', incomeFactor: 0.78, hours: 40, stability: 'stable', feeling: 'neutral', jobKind: 'civil' },
     ],
   },
   {
     title: '🎲 省钱攒大钱 vs 买车享受 vs 换近大房',
     horizon: 5,
     worlds: [
-      { name: '省钱狠攒本金', living: 2100, feeling: 'neutral' },
-      { name: '买电车通勤', oneOff: -45000, commute: 25, commuteCost: 0, feeling: 'happy' },
-      { name: '租公司旁大房', housing: 4800, commute: 10, feeling: 'happy' },
+      { name: '省钱狠攒本金', living: 2100, feeling: 'neutral', focus: 'fire_save' },
+      { name: '买电车通勤', oneOff: -45000, commute: 25, commuteCost: 0, feeling: 'happy', focus: 'car_buy' },
+      { name: '租公司旁大房', housing: 4800, commute: 10, feeling: 'happy', focus: 'fire_enjoy' },
     ],
   },
   {
@@ -361,7 +362,7 @@ const RAND_PAIRS: Array<{ title: string; worlds: CustomWorldSpec[]; horizon: 3 |
     worlds: [
       { name: '外企双休岗', hours: 40, incomeFactor: 1.15, stability: 'normal', feeling: 'happy' },
       { name: '做独立开发', oneOff: -20000, startAfter: 4, startKind: 'start', outKind: 'build', commute: 0, hours: 50, incomeFactor: 1.3, stability: 'unstable', feeling: 'happy' },
-      { name: '先躺平歇半年', oneOff: -15000, startAfter: 6, startKind: 'search', outKind: 'rest', hours: 44, feeling: 'happy' },
+      { name: '先躺平歇半年', oneOff: -15000, startAfter: 6, startKind: 'search', outKind: 'rest', hours: 44, feeling: 'happy', focus: 'gap_rest' },
     ],
   },
   {
@@ -413,8 +414,9 @@ export const RANDOM_CHALLENGE: LifeChallenge = {
   tagline: '10 种身份背景 × 12 组高能岔路，每次抽都不重样！',
   goalText: '不负债且跑出一条让自己开心体面的人生',
   build: (seed = randSeed()) => {
-    const role = RAND_ROLES[Math.abs((seed >>> 1) + 7) % RAND_ROLES.length];
     const pair = RAND_PAIRS[pickNonRepeatingPairIndex(seed)];
+    const rolePool = pair.requirePartner ? RAND_ROLES.filter((r) => r.partner) : RAND_ROLES;
+    const role = rolePool[Math.abs((seed >>> 1) + 7) % rolePool.length];
     return buildCustomScenario({
       id: chalId('random'),
       title: `${pair.title}（${role.tag}）`,
