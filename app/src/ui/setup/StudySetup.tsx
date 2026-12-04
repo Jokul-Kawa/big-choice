@@ -46,7 +46,7 @@ export function StudySetup() {
         <h2>我理解的是…</h2>
         {d.sentence && <p className="quote">「{d.sentence}」</p>}
         {stated.length ? <ul className="stated">{stated.map((s) => <li key={s}>✓ {s}</li>)}</ul>
-          : <p className="muted">先用你所在城市的典型值（毕业起薪、房租、考试通过率…），玩的时候点「?」就能改。</p>}
+          : <p className="muted">起薪、房租、上岸率这些先按同城常见水平估算，玩的时候点「填真实情况」就能改。</p>}
         <div className="worlds-edit">
           {d.worlds.map((w, i) => (
             <div key={w.kind} className={`w-edit w${i}`}>
@@ -65,10 +65,10 @@ export function StudySetup() {
         <Chips label="阶段" value={d.stage} guess={GUESS.stage} options={(Object.keys(STAGE_LABEL) as StudyStage[]).map((s) => [s, STAGE_LABEL[s]])} onPick={(v) => d.patch({ stage: v, picks: tap(d.picks, 'stage') })} />
         <Q state={stateOf(d.family, 'family', !!r.family)}>家里能支持你多少？</Q>
         <Chips label="家里支持" value={d.family} guess={GUESS.family} options={(Object.keys(FAMILY_SUPPORT) as FamilySupport[]).map((k) => [k, FAMILY_SUPPORT[k].label])} onPick={(v) => d.patch({ family: v, picks: tap(d.picks, 'family') })} />
-        <p className="muted">读书、备考和找第一份工作期间，家里每月给的生活费；不够的部分算"先跟家里借"（不计利息）。</p>
+        <p className="muted">读书、备考和找第一份工作期间，家里每月给的生活费；不够的部分算「先跟家里借」（不算利息）。</p>
         <Q state={pickState(d.style, 'style', d.picks)}>你通常是…</Q>
         <Chips label="风格" value={d.style} guess={GUESS.style} options={(Object.keys(STYLE_LABEL) as Style[]).map((s) => [s, STYLE_LABEL[s]])} onPick={(v) => d.patch({ style: v, picks: tap(d.picks, 'style') })} />
-        <p className="muted">{STYLE_RULE_HINT[d.style ?? GUESS.style]}。后台的 500 种未来会按这个风格自动做选择。</p>
+        <p className="muted">{STYLE_RULE_HINT[d.style ?? GUESS.style]}。自动推演的 500 种未来，都会按这个习惯帮你做选择。</p>
         <details className="more">
           <summary>更多情况（选填）<span className="muted">　{r.city && r.cityTier === d.cityTier ? r.city : TIERS.find(([v]) => v === d.cityTier)?.[1]}{cityState === 'guess' ? '?' : ''}{d.allowance !== undefined ? ' · 已填生活费' : ''}</span></summary>
           <div className="small-row">
@@ -80,8 +80,8 @@ export function StudySetup() {
           </div>
           <div className="cs-grid">
             <NumField label="家里每月具体给多少" unit="元" value={d.allowance} onChange={(v) => d.patch({ allowance: v })}
-              placeholder={`按「${FAMILY_SUPPORT[family].label}」估 ${Math.round(FAMILY_SUPPORT[family].factor * STUDENT_LIVING[d.cityTier].value / 100) * 100}`}
-              hint="填了就按你说的算，替代上面的估算" />
+              placeholder={`按「${FAMILY_SUPPORT[family].label}」估算约 ${Math.round(FAMILY_SUPPORT[family].factor * STUDENT_LIVING[d.cityTier].value / 100) * 100}`}
+              hint="填了就按实际数算，不用上面的估算" />
           </div>
         </details>
       </section>

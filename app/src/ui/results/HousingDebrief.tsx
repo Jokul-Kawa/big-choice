@@ -81,7 +81,7 @@ export function HousingDebrief() {
         {years}年后净资产（坏运气 / 一般 / 好运气）：{nameA} {yenShort(band(rentWi).p10[H])} / <b>{yenShort(band(rentWi).p50[H])}</b> / {yenShort(band(rentWi).p90[H])}，
         {nameB} {yenShort(band(buyWi).p10[H])} / <b>{yenShort(band(buyWi).p50[H])}</b> / {yenShort(band(buyWi).p90[H])}。
       </p>
-      <p className="muted">房价走势是假设：每年 −6% 到 +3%，最可能 −1%（参考统计局2026年二手房同比下跌）。觉得不对？点上面「让世界更真实（改猜测值）」或回到沙盘点右上角「⚙ 调整 → 改猜测的数字」改「每年房价涨跌」。</p>
+      <p className="muted">房价走势目前按估算算的：每年跌 6% 到涨 3%，常见按微跌 1% 算（参考统计局 2026 年二手房走势）。觉得不对？点上面「改真实情况重新算」或回到沙盘点右上角「⚙ 调整 → 填真实情况」改「每年房价涨跌」。</p>
     </section>
   );
 }

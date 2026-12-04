@@ -31,7 +31,7 @@ export function JobMore() {
   return (
     <details className="more" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>更多情况（选填，越多越真实）<span className="muted">　{d.reading.city && d.reading.cityTier === d.cityTier ? d.reading.city : TIERS.find(([v]) => v === d.cityTier)?.[1]}{cityGuess ? '?' : ''}{d.hasPartner ? ' · 有另一半' : ''}{filled > 0 ? ` · 已填 ${filled} 项` : ''}</span></summary>
-      <p className="muted">空着的格子按灰字算：「你说的」来自你那句话，「典型」是你所在城市和年龄的常见值。</p>
+      <p className="muted">空着不填就按灰字算：「你说的」是你刚才提到的，「估算」是同城同龄的大致水平。</p>
       <div className="more-world">
         <h3>你的情况</h3>
         <div className="small-row">
@@ -50,7 +50,7 @@ export function JobMore() {
             <h3>世界 {LETTER(i)}：{w.name}</h3>
             <div className="cs-grid">
               <NumField label="月薪（税前）" unit="元" value={w.gross} placeholder={e ? defaultText(e.grossMonthly.source, e.grossMonthly.value) : ''}
-                onChange={(v) => setW(i, { gross: v })} hint={i === 1 && d.reading.b.grossRatio && w.gross === undefined ? `按你说的 ×${d.reading.b.grossRatio.ratio} 推算` : undefined} />
+                onChange={(v) => setW(i, { gross: v })} hint={i === 1 && d.reading.b.grossRatio && w.gross === undefined ? `按你说的 ${d.reading.b.grossRatio.ratio} 倍估算` : undefined} />
               <NumField label="每周工作" unit="小时" max={100} value={w.hours} placeholder={e ? defaultText(e.workHoursPerWeek.source, e.workHoursPerWeek.value) : ''}
                 onChange={(v) => setW(i, { hours: v })} />
               <NumField label="单程通勤" unit="分钟" max={240} value={w.commute} placeholder={e ? defaultText(e.commuteMinutesOneWay.source, e.commuteMinutesOneWay.value) : ''}
@@ -76,9 +76,9 @@ export function JobMore() {
         <div className="cs-row"><span className="cs-label">孩子</span>
           <Chips label="孩子" value={d.children} options={[[0, '没有'], [1, '1个'], [2, '2个']]} onPick={(v) => d.patch({ children: v === d.children ? null : v })} />
         </div>
-        {!!d.children && <p className="cs-hint">按城市典型的养娃开销和每周带娃时间算{d.hasPartner ? '，和另一半各出一半' : ''}（假设，开始后点「?」能看到）。</p>}
+        {!!d.children && <p className="cs-hint">先按同城常见的养娃花销和带娃时间估算{d.hasPartner ? '，和另一半平摊' : ''}（开始后点「填真实情况」就能查看和修改）。</p>}
         <div className="cs-grid">
-          <NumField label="每月固定要给的钱" unit="元" value={d.obligations} placeholder="比如给家里、还贷款" onChange={(v) => d.patch({ obligations: v })} />
+          <NumField label="每月固定支出" unit="元" value={d.obligations} placeholder="比如给父母生活费、还贷款" onChange={(v) => d.patch({ obligations: v })} />
         </div>
       </div>
     </details>

@@ -163,8 +163,8 @@ export function Home() {
 
       <section className="ask-card" aria-label="自定义一个决定">
         <div className="ask-head">
-          <h2><UiIcon name="pen" size={16} /> 上面没有？自己定义一个决定</h2>
-          <button type="button" className="link small" onClick={() => openCustom('blank')}>空白表单手动填 →</button>
+          <h2><UiIcon name="pen" size={16} /> 上面没有？自己写一个决定</h2>
+          <button type="button" className="link small" onClick={() => openCustom('blank')}>从零自己填 →</button>
         </div>
         <form className="ask" onSubmit={(e) => { e.preventDefault(); if (text.trim()) submit(text.trim()); }}>
           <input value={text} onChange={(e) => setText(e.target.value)} placeholder="比如：去上海陪对象还是留在成都" aria-label="用一句话说出你的选择" />
@@ -175,9 +175,9 @@ export function Home() {
         </div>
         <p className="ask-note muted">
           {hasAi ? (
-            <><UiIcon name="ai" size={14} /> AI 已开启：直接说你在纠结什么，会自动拆出 2–3 个平行世界并估算参考参数。</>
+            <><UiIcon name="ai" size={14} /> AI 已开启：直接说你在纠结什么，会自动帮你拆出 2–3 条路并估好参考数字。</>
           ) : (
-            <>直接说你在纠结什么，会自动识别城市、收入与节奏带你进自定义页；想让 AI 细化数字？ <AiSettingsLink label="1 步开启 AI →" /></>
+            <>直接说你在纠结什么，会自动识别城市和收入帮你填好；想让 AI 帮你估得更细？ <AiSettingsLink label="1 步开启 AI →" /></>
           )}
         </p>
       </section>
@@ -213,7 +213,7 @@ export function Home() {
         <button className="link" onClick={() => go('album')}><UiIcon name="trophy" size={15} /> 结局图鉴</button>
         {FEATURES.shop && <button className="link" onClick={() => openShop()}><UiIcon name="shop" size={15} /> 小铺</button>}
         <AiSettingsLink />
-        <span className="muted">模拟推演，非投资建议 · 数据只存在这台设备上</span>
+        <span className="muted">仅供推演参考，不构成投资建议 · 数据仅保存在当前设备</span>
       </footer>
     </div>
   );

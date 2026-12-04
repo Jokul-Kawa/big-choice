@@ -73,7 +73,7 @@ export function studyScenarioFromDraft(d: StudyDraft): Scenario {
   if (d.family === null && d.allowance === undefined) {
     for (const w of scn.options) {
       const x = w.incomes.find((i) => i.id === 'allowance');
-      if (x) x.amount = { ...x.amount, source: 'derived', note: `没选家里支持，先按「${FAMILY_SUPPORT[GUESS.family].label}」估：学生生活费典型值 × ${FAMILY_SUPPORT[GUESS.family].factor}（假设）` };
+      if (x) x.amount = { ...x.amount, source: 'derived', note: `还没选家里支持多少，先按「${FAMILY_SUPPORT[GUESS.family].label}」大致估算` };
     }
   }
   if (d.allowance !== undefined) {

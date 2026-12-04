@@ -58,7 +58,7 @@ export function AnalysisDrawer({ onClose }: { onClose: () => void }) {
     <div className="sheet-overlay" role="dialog" aria-modal="true" aria-label="数字和图表" onClick={onClose}>
       <div className="sheet wide" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head"><h2>数字和图表</h2><button className="link" onClick={onClose}>关闭</button></div>
-        <p className="muted">色带 = 500 种未来里中间 50% / 80% 的净资产范围；实线 = 你正在玩的这一条。</p>
+        <p className="muted">色带代表大多数可能走向的净资产范围（深色最常见，浅色含波动），实线是你现在走的这一条。</p>
         <div className="drawer-grid">
           {scn.options.map((w, wi) => {
             const month = clocks[wi] ?? 0;

@@ -24,7 +24,7 @@ export const HOUSING_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     id: 'H1', pack: 'housing', title: '房价跌了15%', icon: 'chart-down', heavy: true, priority: 9,
     story: '小区同户型挂牌价比你买的时候低了一大截。业主群里一片哀嚎。', trigger: { kind: 'housing', event: 'price_drop' }, requires: ['owns_home'], allowCustom: true,
     options: [
-      { id: 'hold', label: '拿着不动', hint: '继续住、继续还贷；只要不卖，跌的就只是"纸面"', riskLevel: 'mid', effects: [{ kind: 'moodShock', value: -2 }] },
+      { id: 'hold', label: '拿着不动', hint: '继续住、照常还贷；只要不卖，跌的就只是账面数字', riskLevel: 'mid', effects: [{ kind: 'moodShock', value: -2 }] },
       { id: 'prepay_calm', label: '提前还点贷稳心态', hint: '提前还掉约10%本金来降月供（手头至少留3个月开销），每月压力轻一点、心情稳一些', riskLevel: 'low',
         effects: [{ kind: 'prepay', balanceFactor: 0.1, mode: 'reduce_payment' }, { kind: 'moodShock', value: 1 }] },
       { id: 'sell', label: '卖了止损', hint: '按现价卖（扣3%税费），还清贷款，回去租房', riskLevel: 'high', tags: ['sold_home'],
@@ -40,7 +40,7 @@ export const HOUSING_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     id: 'H2', pack: 'housing', title: '房东要卖房', icon: 'box', heavy: true, priority: 8,
     story: '房东发来微信："不好意思，房子要卖了，下个月能搬吗？"', trigger: { kind: 'risk', riskId: 'landlord_sells' }, requires: ['renting'], allowCustom: true,
     options: [
-      { id: 'find', label: '再找一套', hint: '搬家花几千块，新房租按市价，一般比现在贵一点（−3%~+12%）', riskLevel: 'low', tags: ['forced_move'],
+      { id: 'find', label: '再找一套', hint: '搬家花几千块，新房租按市价走，一般比现在贵一点（降 3% 到涨 12%）', riskLevel: 'low', tags: ['forced_move'],
         effects: [{ kind: 'move', rentFactor: n(1.03, 0.97, 1.12) }] },
       { id: 'buy', label: '干脆买了', hint: '按现在的房价买一套：首付+税费+装修一次付清，装修期间再交3个月房租；钱不够就只能再租', riskLevel: 'high',
         effects: [{ kind: 'buyHome', onSuccess: [{ kind: 'tag', tag: 'bought_home' }, { kind: 'moodShock', value: 1 }] }] },
@@ -71,11 +71,11 @@ export const HOUSING_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     id: 'H5', pack: 'housing', title: '背着房贷失业了', icon: 'box', heavy: true, priority: 10,
     story: '公司裁员，你在名单上。可房贷每个月照样要还。', trigger: { kind: 'risk', riskId: 'layoff' }, allowCustom: true,
     options: [
-      { id: 'cut', label: '省着花，马上找工作', hint: '每月少花约¥800，马上找工作：一般4个月左右（2–9个月）', riskLevel: 'mid',
+      { id: 'cut', label: '省着花，马上找工作', hint: '每月少花约 ¥800，马上找工作：一般 4 个月左右能找到（2–9 个月）', riskLevel: 'mid',
         effects: [{ kind: 'expense', monthlyDelta: n(-800), months: 9, category: 'living' }, { kind: 'job', action: 'search', ...searchStd }, { kind: 'moodShock', value: -1 }] },
       { id: 'room', label: '租出去一间房', hint: '两年里每月多一笔房租收入（约整套房租的30%），但家里住进了陌生人', riskLevel: 'high',
         effects: [{ kind: 'rentOutRoom', share: 0.3, months: 24 }, { kind: 'job', action: 'search', ...searchStd },
-          { kind: 'emotionItem', tag: 'comfort_space', name: '隐私', score: n(-1), months: 24 }] },
+          { kind: 'emotionItem', tag: 'comfort_space', name: '合租缺隐私', score: n(-1), months: 24 }] },
       { id: 'sell', label: '卖房', hint: '按现价卖掉（扣3%税费），还清贷款，回去租房，然后找工作', riskLevel: 'low', tags: ['sold_home'],
         effects: [{ kind: 'sellHome' }, { kind: 'job', action: 'search', ...searchStd }, { kind: 'moodShock', value: -2 }] },
     ],
@@ -86,10 +86,10 @@ export const HOUSING_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     },
   },
   H6: {
-    id: 'H6', pack: 'housing', title: '利率大变', icon: 'percent', priority: 2,
-    story: '新年第一天，银行短信：你的商贷利率随LPR调整了。', trigger: { kind: 'housing', event: 'rate_move' }, requires: ['has_loan'], allowCustom: true,
+    id: 'H6', pack: 'housing', title: '房贷利率变了', icon: 'percent', priority: 2,
+    story: '新年第一天收到银行短信：你的商贷利率随最新房贷基准利率（LPR）调整了。', trigger: { kind: 'housing', event: 'rate_move' }, requires: ['has_loan'], allowCustom: true,
     options: [
-      { id: 'prepay', label: '提前还一点', hint: '提前还掉约10%的贷款（钱够的话；手头留3个月开销），月供变小', riskLevel: 'low',
+      { id: 'prepay', label: '提前还一点', hint: '提前还掉约 10% 的贷款（钱够且手头留足 3 个月开销），月供能少还点', riskLevel: 'low',
         effects: [{ kind: 'prepay', balanceFactor: 0.1, mode: 'reduce_payment' }] },
       { id: 'keep', label: '照常还', hint: '什么都不变', riskLevel: 'mid', effects: [] },
     ],
@@ -103,11 +103,11 @@ export const HOUSING_KEY_MOMENTS: Record<string, KeyMomentDef> = {
         effects: [
           { kind: 'cash', amount: n(200000, 100000, 400000), category: 'other_income' },
           { kind: 'buyHome', noMoveOnFail: true, onSuccess: [{ kind: 'commute', deltaMinutesOneWay: n(20) }, { kind: 'tag', tag: 'bought_home' }] },
-          { kind: 'emotionItem', tag: 'family_proximity', name: '人情', score: n(-1), residual: 0.6 },
+          { kind: 'emotionItem', tag: 'family_proximity', name: '欠父母人情', score: n(-1), residual: 0.6 },
         ] },
       { id: 'accept_save', label: '接受，先存着观望', hint: '钱先存着不急着买；但逢年过节难免被催买房，人情负担有点重', riskLevel: 'mid',
         effects: [{ kind: 'cash', amount: n(200000, 100000, 400000), category: 'other_income' },
-          { kind: 'emotionItem', tag: 'family_proximity', name: '人情', score: n(-1), residual: 0.6 }] },
+          { kind: 'emotionItem', tag: 'family_proximity', name: '欠父母人情', score: n(-1), residual: 0.6 }] },
       { id: 'decline', label: '婉拒', hint: '自己的事自己扛，心里轻松', riskLevel: 'low', effects: [{ kind: 'moodShock', value: 1 }] },
     ],
     auto: { cautious: [{ pick: 'accept_save' }], balanced: [{ pick: 'accept_save' }], bold: [{ pick: 'decline' }] },
@@ -118,9 +118,9 @@ export const HOUSING_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     options: [
       { id: 'stay', label: '续租', hint: '房租按市价调整，一切照旧', riskLevel: 'mid', effects: [] },
       { id: 'cheaper', label: '搬去便宜点的', hint: '房租约省15%，但单程通勤多15分钟，搬家花几千块', riskLevel: 'low',
-        effects: [{ kind: 'move', rentFactor: n(0.85, 0.8, 0.9) }, { kind: 'commute', deltaMinutesOneWay: n(15) }, { kind: 'emotionItem', tag: 'comfort_space', name: '小了点', score: n(-1), months: 24 }] },
+        effects: [{ kind: 'move', rentFactor: n(0.85, 0.8, 0.9) }, { kind: 'commute', deltaMinutesOneWay: n(15) }, { kind: 'emotionItem', tag: 'comfort_space', name: '房子换小了', score: n(-1), months: 24 }] },
       { id: 'save', label: '开始攒首付', hint: '两年里每月少花¥1000，日子紧一点', riskLevel: 'high',
-        effects: [{ kind: 'expense', monthlyDelta: n(-1000), months: 24, category: 'living' }, { kind: 'emotionItem', tag: 'other', name: '抠门', score: n(-1), months: 24 }] },
+        effects: [{ kind: 'expense', monthlyDelta: n(-1000), months: 24, category: 'living' }, { kind: 'emotionItem', tag: 'other', name: '紧巴攒首付', score: n(-1), months: 24 }] },
     ],
     auto: { cautious: [{ pick: 'save' }], balanced: [{ pick: 'stay' }], bold: [{ pick: 'stay' }] },
   },
@@ -130,7 +130,7 @@ export const HOUSING_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     options: [
       { id: 'stay', label: '就这样过', hint: '什么都不变', riskLevel: 'mid', effects: [] },
       { id: 'room', label: '出租一间房', hint: '两年里每月多一笔房租（约整套房租的30%），但少点隐私', riskLevel: 'low',
-        effects: [{ kind: 'rentOutRoom', share: 0.3, months: 24 }, { kind: 'emotionItem', tag: 'comfort_space', name: '隐私', score: n(-1), months: 24 }] },
+        effects: [{ kind: 'rentOutRoom', share: 0.3, months: 24 }, { kind: 'emotionItem', tag: 'comfort_space', name: '合租缺隐私', score: n(-1), months: 24 }] },
       { id: 'improve', label: '再好好布置一下', hint: '花¥3万添置家具家电，住得更舒服', riskLevel: 'high',
         effects: [{ kind: 'cash', amount: n(-30000), category: 'renovation' }, { kind: 'emotionItem', tag: 'comfort_space', name: '温馨小家', score: n(2), months: 24 }] },
     ],
@@ -148,22 +148,22 @@ export function housingRisks(): Risk[] {
   const keep = new Set(['layoff', 'health', 'family_need', 'minor_illness']);
   const base = jobRisks(['other'], false, 0).filter((r) => keep.has(r.id)).map((r) => (r.id === 'layoff' ? { ...r, keyMomentIfMortgaged: 'H5' } : r));
   const housing: Risk[] = [
-    { id: 'market_shock', catalogId: 'market_shock', name: '房价下挫', probPerYear: n(0.08), cooldownMonths: 6,
-      effects: [{ kind: 'marketShock', pct: n(-0.08) }], severity: {}, card: { title: '房价下挫', kind: 'risk' },
-      baseRate: assumption('8%/年，每次−8% (假设，参考统计局2026年房价同比下跌)') },
+    { id: 'market_shock', catalogId: 'market_shock', name: '房价大跌', probPerYear: n(0.08), cooldownMonths: 6,
+      effects: [{ kind: 'marketShock', pct: n(-0.08) }], severity: {}, card: { title: '房价大跌', kind: 'risk' },
+      baseRate: assumption('约 8%，每次跌 8%（估算）') },
     { id: 'landlord_sells', catalogId: 'landlord_sells', name: '房东卖房', probPerYear: n(0.08), requiresHousing: 'rent', cooldownMonths: 12,
       effects: [{ kind: 'hours', timeKind: 'other', deltaPerWeek: n(10), months: 1 }, { kind: 'moodShock', value: -2 }], keyMoment: 'H2', major: true,
-      severity: { lossCash: 8000 }, card: { title: '房东要卖房', kind: 'risk' }, baseRate: assumption('8%/年 (假设)') },
+      severity: { lossCash: 8000 }, card: { title: '房东要卖房', kind: 'risk' }, baseRate: assumption('约 8%（估算）') },
     { id: 'major_repair', catalogId: 'major_repair', name: '大修', probPerYear: n(0.1), requiresHousing: 'own', fromMonth: 12, amount: n(20000, 5000, 50000),
       effects: [{ kind: 'cash', eventFactor: -1, category: 'housing_costs' }, { kind: 'moodShock', value: -1 }], severity: { lossCash: 25000 },
-      card: { title: '水管爆了要大修', kind: 'risk' }, baseRate: assumption('10%/年 (假设)') },
+      card: { title: '水管爆了要大修', kind: 'risk' }, baseRate: assumption('约 10%（估算）') },
     { id: 'appliance', catalogId: 'appliance', name: '家电坏了', probPerYear: n(0.15), requiresHousing: 'own', amount: n(4000, 2000, 8000),
       effects: [{ kind: 'cash', eventFactor: -1, category: 'housing_costs' }], severity: { lossCash: 4500 },
-      card: { title: '热水器罢工了', kind: 'risk' }, baseRate: assumption('15%/年 (假设)') },
+      card: { title: '热水器罢工了', kind: 'risk' }, baseRate: assumption('约 15%（估算）') },
     { id: 'noise', catalogId: 'noise', name: '邻居装修', probPerYear: n(0.1), durationMonths: 2,
-      effects: [{ kind: 'moodShock', value: -1 }], severity: {}, card: { title: '楼上在装修', kind: 'neutral' }, baseRate: assumption('10%/年 (假设)') },
+      effects: [{ kind: 'moodShock', value: -1 }], severity: {}, card: { title: '楼上在装修', kind: 'neutral' }, baseRate: assumption('约 10%（估算）') },
     { id: 'parents_offer', catalogId: 'parents_offer', name: '父母出钱', probPerYear: n(0.06), requiresHousing: 'rent', maxOccurrences: 1,
-      effects: [], keyMoment: 'H8', severity: {}, card: { title: '爸妈要出钱', kind: 'boost' }, baseRate: assumption('6%/年 (假设)') },
+      effects: [], keyMoment: 'H8', severity: {}, card: { title: '爸妈要出钱', kind: 'boost' }, baseRate: assumption('约 6%（估算）') },
   ];
   return [...base, ...housing];
 }
@@ -221,7 +221,7 @@ export function housingConfig(city: string, price: Num, mode: 'rent' | 'own', la
     marketRent: tt(Math.round(c.rentPerSqm * area / 100) * 100, undefined, undefined, `${area}㎡ × ¥${c.rentPerSqm}/㎡; ${c.note}`),
     rentGrowth: fromRate(RENT_GROWTH),
     downPaymentPct: { value: p('downPaymentPct'), source: 'template', note: HOUSING_DEFAULTS.downPaymentPct.note },
-    providentMax: tt(c.providentMax, undefined, undefined, `假设：${c.name}家庭公积金贷款上限`), providentRate: p('providentRate'), lpr5y: p('lpr5y'), commercialSpreadBp: p('commercialSpreadBp'),
+    providentMax: tt(c.providentMax, undefined, undefined, `${c.name}家庭公积金贷款上限（参考）`), providentRate: p('providentRate'), lpr5y: p('lpr5y'), commercialSpreadBp: p('commercialSpreadBp'),
     lprSteps: LPR_STEPS, lprBounds: LPR_BOUNDS, termMonths: p('termMonths'), method: 'equal_payment',
     deedTaxPct: area > 140 ? 0.015 : p('deedTaxPct'), buyAgentPct: p('buyAgentPct'), sellingCostPct: p('sellingCostPct'),
     renovation: fromRow(RENOVATION[c.tier]), movingCost: fromRow(MOVING_COST), moveInMonths: MOVE_IN_MONTHS,
@@ -268,7 +268,7 @@ export function buildHousingScenario(inp: HousingScenarioInput): Scenario {
     },
     incomes: inp.couple
       ? [{ id: 'partner', name: '另一半的收入', amount: { value: partner, min: Math.round(partner * 0.75), max: Math.round(partner * 1.4), source: 'derived',
-          note: '同城典型月薪扣五险一金与个税推算（暂未建另一半失业风险）' },
+          note: '按同城常见月薪扣完五险一金和个税推算（暂未算另一半失业的情况）' },
           frequency: 'monthly', start: 1, growthPctPerYear: tt(0.02, 0, 0.05), category: 'other_income' }]
       : [],
     expenses: [
@@ -290,7 +290,7 @@ export function buildHousingScenario(inp: HousingScenarioInput): Scenario {
     profile: { ageBand: age, cityTier: tier, hasPartner: inp.couple },
     baseline: {
       savings, sleepHoursPerWeek: 56, choreHoursPerWeek: 14, moodBaseline: 0,
-      cashYield: { value: 0.015, source: 'research_default', note: '现金理财年化估算（待核实）' }, debtRate: 0.18,
+      cashYield: { value: 0.015, source: 'research_default', note: '活期/稳健理财年化估算' }, debtRate: 0.18,
     },
     weights: { money: 0.25, time: 0.25, risk: 0.25, emotion: 0.25 },
     plannedEvents: [],

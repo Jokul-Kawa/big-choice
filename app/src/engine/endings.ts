@@ -80,7 +80,7 @@ export const ENDINGS: EndingDef[] = [
   { id: 'tightrope', zh: '走钢丝', en: 'Tightrope Walker', group: 'shared', rule: (e) => e.runwayLt1Months >= 3 },
   { id: 'comeback', zh: '逆风翻盘', en: 'Comeback', group: 'shared', rule: (e) => e.firstHalfMeanL <= 40 && e.lastYearMeanL >= 60 },
   { id: 'hair_alert', zh: '发量告急', en: 'Hair Alert', group: 'shared', rule: (e) => e.work55Share >= 0.5 },
-  { id: 'running_on_empty', zh: '耗尽', en: 'Running on Empty', group: 'shared', rule: (e) => e.endWealth >= 65 && (e.meanMood <= 40 || e.meanTime <= 30) },
+  { id: 'running_on_empty', zh: '精力透支', en: 'Running on Empty', group: 'shared', rule: (e) => e.endWealth >= 65 && (e.meanMood <= 40 || e.meanTime <= 30) },
   { id: 'early_freedom', zh: '财务自由预备役', en: 'Early Freedom', group: 'shared', rule: (e) => e.endWealth >= 80 && e.meanMood >= 45 },
   { id: 'lying_flat', zh: '躺平大师', en: 'Master of Lying Flat', group: 'shared', rule: (e) => e.meanTime >= 70 && e.meanMood >= 50 && e.endWealth < 55 },
   { id: 'small_joys', zh: '小确幸', en: 'Small Joys', group: 'shared', rule: (e) => e.meanTime >= 55 && e.meanMood >= 55 && e.endWealth >= 45 && e.endWealth <= 80 },

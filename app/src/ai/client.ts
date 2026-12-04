@@ -15,15 +15,19 @@ export class AiValidationError extends Error {}
 
 const ERR_TEXT: Record<AiErrorCode, string> = {
   off: 'AI 没有开启',
-  timeout: 'AI 太慢了，超时',
+  timeout: 'AI 半天没响应，超时了',
   aborted: '已取消',
-  http: 'AI 服务返回了错误',
+  http: 'AI 服务出错了',
   quota: '今日免费试用次数已用完',
   network: '连不上 AI 服务',
-  invalid: 'AI 的回答看不懂',
+  invalid: 'AI 这次回复格式乱了，再试一次吧',
 };
-export const aiErrorText = (e: unknown): string =>
-  e instanceof AiError ? `${ERR_TEXT[e.code]}${e.message && e.code !== 'aborted' ? `（${e.message}）` : ''}` : String(e);
+export const aiErrorText = (e: unknown): string => {
+  if (!(e instanceof AiError)) return String(e);
+  if (e.code === 'aborted' || e.code === 'invalid' || !e.message) return ERR_TEXT[e.code];
+  if (e.code === 'http' || e.code === 'network' || e.code === 'quota') return e.message;
+  return `${ERR_TEXT[e.code]}（${e.message}）`;
+};
 
 /** Removes phone numbers, landlines, ID-card numbers, bank-card numbers and emails before anything is sent (8.6). */
 export function scrubPii(text: string): string {
@@ -43,16 +47,16 @@ const CRISIS_GUARD = /自杀|轻生|不想活|活不下去|结束生命|自残|�
 
 function friendlyHttpError(e: ProviderHttpError, s: AiSettings): string {
   if (isBuiltinAi(s) && e.detail) return e.detail;
-  if (e.status === 401 || e.status === 403) return '密钥无效或没有权限（HTTP ' + e.status + '），请检查密钥';
-  if (e.status === 402) return '账户余额不足（HTTP 402），请先充值或换免费模型';
-  if (e.status === 404) return '接口地址或模型名不对（HTTP 404），请核对设置';
-  if (e.status === 429) return '请求太频繁或免费额度用完了（HTTP 429），稍后再试';
+  if (e.status === 401 || e.status === 403) return '密钥不对或没有权限，请检查一下';
+  if (e.status === 402) return '这个 AI 账号余额不足了，请充值或换个免费模型试试';
+  if (e.status === 404) return '接口地址或模型名填错了，请核对设置';
+  if (e.status === 429) return '点太快或免费额度用完了，过会儿再试';
   return e.message;
 }
 
 function friendlyNetworkError(e: unknown): string {
   const msg = e instanceof Error ? e.message : String(e);
-  if (/failed to fetch|load failed|networkerror/i.test(msg)) return '网络连不上或该服务不支持网页直连（CORS 限制）';
+  if (/failed to fetch|load failed|networkerror/i.test(msg)) return '连不上网，或者这个平台不支持在浏览器里直接访问';
   return msg;
 }
 
@@ -89,7 +93,7 @@ export async function completeJson<T>(s: AiSettings, call: JsonCall<T>, outer?: 
   const messages: Msg[] = [{ role: 'system', content: call.system }, { role: 'user', content: user }];
   let jsonMode = true;
   const stopped = (): AiError | null =>
-    timedOut ? new AiError('timeout', `${timeoutSec} 秒`) : ctl.signal.aborted ? new AiError('aborted', '') : null;
+    timedOut ? new AiError('timeout', `等了 ${timeoutSec} 秒`) : ctl.signal.aborted ? new AiError('aborted', '') : null;
   try {
     for (let attempt = 0; attempt < 2; attempt++) {
       let reply = '';
@@ -157,7 +161,7 @@ export async function pingAi(s: AiSettings, f?: FetchLike, signal?: AbortSignal)
   const t0 = Date.now();
   await completeJson({ ...s, enabled: true, consented: true }, {
     system: '只输出 JSON：{"ok":true}', user: 'ping', maxTokens: 256,
-    validate: (j) => { if (j.ok !== true) throw new AiValidationError('ok 应为 true'); return true; },
+    validate: (j) => { if (j.ok !== true) throw new AiValidationError('这个模型没按要求回复，可能不太兼容'); return true; },
   }, signal, f);
   return Date.now() - t0;
 }

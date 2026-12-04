@@ -43,12 +43,12 @@ export async function posterPng(svg: SVGSVGElement, opts?: { scale?: number }): 
     img.decoding = 'async';
     await new Promise<void>((resolve, reject) => {
       img.onload = () => resolve();
-      img.onerror = () => reject(new Error('海报渲染失败'));
+      img.onerror = () => reject(new Error('图片没生成成功，请再试一次'));
       img.src = url;
     });
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('浏览器不支持画布渲染');
+    if (!ctx) throw new Error('当前浏览器不支持生成图片，换个浏览器试试');
     ctx.drawImage(img, 0, 0, W, H);
     return await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('图片导出失败'))), 'image/png'));

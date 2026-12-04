@@ -33,7 +33,7 @@ export const SLOT_OF: Partial<Record<ItemKind, CosmeticSlot>> = { theme: 'theme'
 
 /** Shop sections in display order. */
 export const SECTIONS: { id: string; title: string; kinds: ItemKind[]; lead: string }[] = [
-  { id: 'keepsake', title: '纪念品', kinds: ['keepsake'], lead: '给你已经走完的人生留个纪念。只能做你自己玩出来的那些。' },
+  { id: 'keepsake', title: '纪念品', kinds: ['keepsake'], lead: '给你走完的这趟人生留个念想，只能用你自己亲手玩出的结局来做。' },
   { id: 'decor', title: '装扮', kinds: ['theme', 'outfit', 'cardBack'], lead: '只换样子，不改任何数字：同样多的钱，金币堆还是一样高。' },
   { id: 'physical', title: '实物', kinds: ['physical'], lead: '现在还不能下单。先看看有没有人想要。' },
   { id: 'support', title: '支持开发者', kinds: ['support'], lead: '这是一个人做的业余小游戏。' },
@@ -44,6 +44,6 @@ export const SECTIONS: { id: string; title: string; kinds: ItemKind[]; lead: str
 export function priceLabel(item: CatalogItem, beta: boolean): string {
   if (item.priceCny <= 0) return beta ? '内测免费' : '免费';
   if (item.kind === 'physical') return `预计 ¥${item.priceCny} · 还不能下单`;
-  if (item.kind === 'support') return beta ? `一杯约 ¥${item.priceCny} · 内测不收钱` : `一杯约 ¥${item.priceCny}`;
+  if (item.kind === 'support') return beta ? `¥${item.priceCny} 一杯 · 内测不收钱` : `¥${item.priceCny} 一杯`;
   return beta ? `正式版 ¥${item.priceCny} · 内测免费` : `¥${item.priceCny}`;
 }

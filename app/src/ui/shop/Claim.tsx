@@ -47,10 +47,10 @@ export function PaidBadge({ itemId, label, ctx }: { itemId: string; label?: stri
   return <button className="chip paid-badge" onClick={() => openPaywall(itemId, ctx)}>{label ?? lockLabel(item)}</button>;
 }
 
-export function WantButton({ id, label = '想要' }: { id: string; label?: string }) {
+export function WantButton({ id, label = '想要', doneLabel = '已记下' }: { id: string; label?: string; doneLabel?: string }) {
   const on = useFeedback((s) => !!s.wants[id]);
   const toggle = useFeedback((s) => s.toggleWant);
-  return <button className={`chip want${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggle(id)}>{on ? `✓ 已${label}` : `🙋 ${label}`}</button>;
+  return <button className={`chip want${on ? ' on' : ''}`} aria-pressed={on} onClick={() => toggle(id)}>{on ? `✓ ${doneLabel}` : `🙋 ${label}`}</button>;
 }
 
 export function Price({ item }: { item: CatalogItem }) {

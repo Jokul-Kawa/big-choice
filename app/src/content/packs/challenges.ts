@@ -43,11 +43,11 @@ function livedOf(paths: RunResult[], clocks: number[]): MonthRecord[][] {
 
 function moneyProgress(paths: RunResult[], clocks: number[], target: number): string {
   const lived = livedOf(paths, clocks);
-  if (lived.every((m) => m.length === 0)) return '点击开始，开启这场挑战';
+  if (lived.every((m) => m.length === 0)) return '点播放，开始这场挑战';
   const latest = lived.map((m, i) => (m.length ? m[m.length - 1].liquidationNetWorth : paths[i].series.lnw[0]));
   const best = Math.max(...latest);
   const anyClean = lived.some((m) => m.every((r) => r.cash >= 0));
-  const debtTag = anyClean ? '✅ 暂未全线负债' : '⚠️ 全部曾负债';
+  const debtTag = anyClean ? '✅ 还有路线没欠债' : '⚠️ 所有路线都欠过债';
   return `${debtTag} · 最高净资产 ${yenShort(best)} / 目标 ${yenShort(target)}`;
 }
 
@@ -55,10 +55,10 @@ export const LIFE_CHALLENGES: LifeChallenge[] = [
   {
     id: 'crisis35',
     icon: '🔥',
-    badge: '高能 3 世界',
+    badge: '三路突围',
     title: '35岁职场突围战',
     tagline: '有伴侣有压力，卷高薪、进稳岗还是转身做自媒体？',
-    goalText: '5 年内不负债，且至少 1 条路最终净资产 ≥ 30万、心情平稳',
+    goalText: '5 年内不欠债，至少 1 条路净资产满 30 万且心情平稳',
     build: (seed = randSeed()) => buildCustomScenario({
       id: chalId('crisis35'),
       title: '🔥 35岁职场突围战',
@@ -76,8 +76,8 @@ export const LIFE_CHALLENGES: LifeChallenge[] = [
       now: nowIso(),
       worlds: [
         { spec: { name: '硬扛高薪岗', tier: 1, income: 30000, hours: 58, commute: 50, stability: 'normal', feeling: 'stressed', notes: { income: '一线资深岗高薪，但工时与波动并存' } }, user: {} },
-        { spec: { name: '降薪进稳岗', tier: 1, income: 18500, hours: 40, commute: 30, stability: 'stable', feeling: 'neutral', newJob: true, notes: { stability: '节奏规律、极少裁员，收入较平缓' } }, user: {} },
-        { spec: { name: '转型自媒体', tier: 1, oneOff: -25000, startAfter: 3, startKind: 'start', outKind: 'build', income: 24000, hours: 46, commute: 0, stability: 'unstable', feeling: 'happy', notes: { stability: '居家0通勤，收入大起大落' } }, user: {} },
+        { spec: { name: '降薪进稳岗', tier: 1, income: 18500, hours: 40, commute: 30, stability: 'stable', feeling: 'neutral', newJob: true, notes: { stability: '节奏规律、极少裁员，收入涨得慢' } }, user: {} },
+        { spec: { name: '转型自媒体', tier: 1, oneOff: -25000, startAfter: 3, startKind: 'start', outKind: 'build', income: 24000, hours: 46, commute: 0, stability: 'unstable', feeling: 'happy', notes: { stability: '居家 0 通勤，收入大起大落' } }, user: {} },
       ],
     }),
     liveProgress: (paths, clocks) => moneyProgress(paths, clocks, 300_000),
@@ -85,8 +85,8 @@ export const LIFE_CHALLENGES: LifeChallenge[] = [
       const ss = okSummary(paths);
       const win = ss.some((s) => !s.anyDebt && s.endLnw >= 300_000 && s.meanMood >= 45);
       return win
-        ? { passed: true, label: '🏆 突围成功', detail: '你在高压周期里守住了现金流，也没把身心熬垮。' }
-        : { passed: false, label: '💪 差一点突围', detail: '可以试试「临时行动」或换个关键抉择再来一次！' };
+        ? { passed: true, label: '🏆 突围成功', detail: '在高压几年里既守住了存款，也没把身心熬垮。' }
+        : { passed: false, label: '💪 差一点突围', detail: '可以试试用「锦囊」或换个关键选择再来一次！' };
     },
   },
   {
@@ -94,8 +94,8 @@ export const LIFE_CHALLENGES: LifeChallenge[] = [
     icon: '🏝️',
     badge: '灵魂拷问',
     title: '逃离大厂去大理',
-    tagline: '一线卷到快耗尽：继续卷、去大理开小馆还是换新一线？',
-    goalText: '5 年内不负债、不耗尽，且至少 1 条路平均心情开心',
+    tagline: '一线卷到快熬不住了：继续拼、去大理开小馆，还是搬去新一线？',
+    goalText: '5 年内不欠债、不累垮，且至少 1 条路整体过得开心',
     build: (seed = randSeed()) => buildCustomScenario({
       id: chalId('dali'),
       title: '🏝️ 逃离大厂去大理',
@@ -114,21 +114,21 @@ export const LIFE_CHALLENGES: LifeChallenge[] = [
       worlds: [
         { spec: { name: '留一线大厂', tier: 1, income: 28000, hours: 58, commute: 55, stability: 'normal', feeling: 'stressed' }, user: {} },
         { spec: { name: '大理开小馆', tier: 4, oneOff: -120000, startAfter: 4, startKind: 'start', outKind: 'build', income: 15000, hours: 52, commute: 10, housing: 1800, stability: 'unstable', feeling: 'happy' }, user: {} },
-        { spec: { name: '换新一线过', tier: 2, oneOff: -8000, newJob: true, income: 17500, hours: 42, commute: 25, stability: 'normal', feeling: 'happy' }, user: {} },
+        { spec: { name: '去新一线生活', tier: 2, oneOff: -8000, newJob: true, income: 17500, hours: 42, commute: 25, stability: 'normal', feeling: 'happy' }, user: {} },
       ],
     }),
     liveProgress: (paths, clocks) => {
       const lived = livedOf(paths, clocks);
-      if (lived.every((m) => m.length === 0)) return '点击开始，寻找不耗尽的旷野人生';
+      if (lived.every((m) => m.length === 0)) return '点播放，找一条不把自己熬垮的路';
       const okWorlds = lived.filter((m) => m.length > 0 && m.every((r) => r.cash >= 0 && !r.flags.includes('burnout'))).length;
       const bestMood = Math.max(...lived.map((m) => (m.length ? m.reduce((s, r) => s + r.stats.mood, 0) / m.length : 0)));
-      return `${okWorlds > 0 ? `✅ ${okWorlds} 条路无负债无耗尽` : '⚠️ 全部触发风险'} · 最高均心情 ${Math.round(bestMood)}/52`;
+      return `${okWorlds > 0 ? `✅ ${okWorlds} 条路没欠债没累垮` : '⚠️ 全都欠过债或累垮了'} · 最高平均心情 ${Math.round(bestMood)} 分（目标 52）`;
     },
     evaluate: (paths) => {
       const ss = okSummary(paths);
       const win = ss.some((s) => !s.anyDebt && s.burnoutMonths === 0 && s.meanMood >= 52);
       return win
-        ? { passed: true, label: '🏆 找到旷野', detail: '你既没陷入财务危机，又真正保住了生活的松弛感。' }
+        ? { passed: true, label: '🏆 找到旷野', detail: '既没为钱发愁，又真正保住了生活的松弛感。' }
         : { passed: false, label: '💪 还在找平衡', detail: '快节奏和慢生活各有代价，换个选法再试一局！' };
     },
   },
@@ -136,13 +136,13 @@ export const LIFE_CHALLENGES: LifeChallenge[] = [
     id: 'grad3',
     icon: '🎓',
     badge: '经典三岔口',
-    title: '大三命运三岔口',
+    title: '大四命运三岔口',
     tagline: '考研、考公还是直接工作？7 年后谁最先站稳脚跟？',
-    goalText: '7 年后至少 1 条路不负债且净资产 ≥ 18万',
+    goalText: '7 年后至少 1 条路不欠债且净资产满 18 万',
     build: (seed = randSeed()) => buildStudyScenario({
       id: chalId('grad3'),
-      title: '🎓 大三命运三岔口',
-      sentence: '大三，考研还是考公还是直接工作？',
+      title: '🎓 大四命运三岔口',
+      sentence: '大四了，考研、考公还是直接工作？',
       stage: 'senior',
       family: Object.keys(FAMILY_SUPPORT)[1] as FamilySupport,
       cityTier: 2,
@@ -158,7 +158,7 @@ export const LIFE_CHALLENGES: LifeChallenge[] = [
       const ss = okSummary(paths);
       const win = ss.some((s) => !s.anyDebt && s.endLnw >= 180_000);
       return win
-        ? { passed: true, label: '🏆 稳稳上岸', detail: '7 年长跑里你走出了一条财务扎实、节奏稳健的路。' }
+        ? { passed: true, label: '🏆 稳稳上岸', detail: '7 年长跑下来，你走出了一条手头宽裕、节奏也稳当的路。' }
         : { passed: false, label: '💪 再拼一把', detail: '备考与起步期资金紧张，换个备考策略再试一次！' };
     },
   },
@@ -168,7 +168,7 @@ export const LIFE_CHALLENGES: LifeChallenge[] = [
     badge: '10年硬核',
     title: '掏空钱包上车吗？',
     tagline: '新一线夫妻攒齐 80 万：咬牙买房还是租好房留现金？',
-    goalText: '10 年不负债，且至少 1 条路净资产突破 160 万',
+    goalText: '10 年不欠债，且至少 1 条路净资产突破 160 万',
     build: (seed = randSeed()) => buildHousingScenario({
       id: chalId('sixwallets'),
       title: '🏠 掏空钱包上车吗？',
@@ -187,8 +187,8 @@ export const LIFE_CHALLENGES: LifeChallenge[] = [
       const ss = okSummary(paths);
       const win = ss.some((s) => !s.anyDebt && s.endLnw >= 1_600_000);
       return win
-        ? { passed: true, label: '🏆 穿越周期', detail: '10 年楼市起伏里你守住了家庭资产安全线！' }
-        : { passed: false, label: '💪 周期考验', detail: '试试结局页「换个房价假设」，看看哪种行情会翻盘。' };
+        ? { passed: true, label: '🏆 穿越周期', detail: '10 年楼市起伏里，你稳稳守住了家底！' }
+        : { passed: false, label: '💪 周期考验', detail: '试试结局页「换个假设」，看看哪种房价行情会翻盘。' };
     },
   },
   {
@@ -196,15 +196,15 @@ export const LIFE_CHALLENGES: LifeChallenge[] = [
     icon: '👶',
     badge: '10年人生观',
     title: '要娃还是提前退休？',
-    tagline: '有伴侣有积蓄：现在迎接新生命，还是极简攒钱奔向自由？',
-    goalText: '10 年内不负债，且至少 1 条路净资产 ≥ 100 万',
+    tagline: '有伴侣有积蓄：现在迎接新生命，还是狠心攒钱奔向自由？',
+    goalText: '10 年内不欠债，且至少 1 条路净资产满 100 万',
     build: (seed = randSeed()) => {
       const babyW = CUSTOM_TEMPLATE_BY_ID.baby.worlds[1];
       const fireW = CUSTOM_TEMPLATE_BY_ID.fire.worlds[1];
       return buildCustomScenario({
         id: chalId('fire_baby'),
         title: '👶 要娃还是提前退休？',
-        sentence: '现在要孩子，还是极简攒钱争取提前退休？',
+        sentence: '现在要孩子，还是狠心攒钱争取提前退休？',
         templateId: 'baby',
         ageBand: '30-34',
         cityTier: 2,
@@ -224,7 +224,7 @@ export const LIFE_CHALLENGES: LifeChallenge[] = [
       const ss = okSummary(paths);
       const win = ss.some((s) => !s.anyDebt && s.endLnw >= 1_000_000);
       return win
-        ? { passed: true, label: '🏆 十年圆梦', detail: '10 年复利与人生取舍之后，你守住了百万底气。' }
+        ? { passed: true, label: '🏆 十年圆梦', detail: '十年光阴与取舍之后，你稳稳攒下了百万家底。' }
         : { passed: false, label: '💪 温暖与账本', detail: '两种人生的幸福不在同一张账单上，换个策略再玩一局！' };
     },
   },
@@ -234,7 +234,7 @@ export const LIFE_CHALLENGES: LifeChallenge[] = [
     badge: '海归博弈',
     title: '留学镀金值不值？',
     tagline: '手握 30 万积蓄：出国读一年、留一线先赚钱，还是回老家稳着过？',
-    goalText: '5 年内不负债，且至少 1 条路最终净资产 ≥ 35 万',
+    goalText: '5 年内不欠债，且至少 1 条路净资产满 35 万',
     build: (seed = randSeed()) => buildCustomScenario({
       id: chalId('abroad_bet'),
       title: '✈️ 留学镀金值不值？',
@@ -252,7 +252,7 @@ export const LIFE_CHALLENGES: LifeChallenge[] = [
       now: nowIso(),
       worlds: [
         { spec: { name: '出国读一年', tier: 1, oneOff: -240000, startAfter: 12, startKind: 'search', outKind: 'study', income: 26000, hours: 48, commute: 30, stability: 'normal', feeling: 'happy', focus: 'abroad_go', notes: { oneOff: '一年学费加海外生活费约 24 万', income: '回一线后起薪略高，但要先扛一年空窗' } }, user: {} },
-        { spec: { name: '留一线先赚钱', tier: 1, income: 18000, hours: 52, commute: 45, stability: 'normal', feeling: 'neutral', notes: { income: '省下学费直接攒工作经验与现金流' } }, user: {} },
+        { spec: { name: '留一线先赚钱', tier: 1, income: 18000, hours: 52, commute: 45, stability: 'normal', feeling: 'neutral', notes: { income: '省下学费直接攒工作经验和存款' } }, user: {} },
         { spec: { name: '回老家稳着过', tier: 4, oneOff: -6000, housing: 0, commute: 15, income: 9500, hours: 40, newJob: true, stability: 'stable', feeling: 'happy', focus: 'hometown_back', notes: { housing: '住家里省下房租，节奏规律轻松' } }, user: {} },
       ],
     }),
@@ -261,8 +261,8 @@ export const LIFE_CHALLENGES: LifeChallenge[] = [
       const ss = okSummary(paths);
       const win = ss.some((s) => !s.anyDebt && s.endLnw >= 350_000);
       return win
-        ? { passed: true, label: '🏆 漂亮回本', detail: '你看清了学费成本与时间复利，稳稳守住了 5 年后的底气。' }
-        : { passed: false, label: '💪 账还没算平', detail: '前期大笔投入最怕现金流断档，试试锦囊或换个节奏再来一局！' };
+        ? { passed: true, label: '🏆 漂亮回本', detail: '算清了学费和时间的这笔账，5 年后手头依然有底气。' }
+        : { passed: false, label: '💪 账还没算平', detail: '前期花一大笔最怕手头断钱，试试「锦囊」或换个节奏再来一局！' };
     },
   },
 ];
@@ -357,7 +357,7 @@ const RAND_PAIRS: Array<{ title: string; worlds: CustomWorldSpec[]; horizon: 3 |
     ],
   },
   {
-    title: '🎲 合伙做独立开发 vs 接外企 Offer vs 躺平一年',
+    title: '🎲 合伙做独立开发 vs 接外企双休岗 vs 躺平歇半年',
     horizon: 3,
     worlds: [
       { name: '外企双休岗', hours: 40, incomeFactor: 1.15, stability: 'normal', feeling: 'happy' },
@@ -366,7 +366,7 @@ const RAND_PAIRS: Array<{ title: string; worlds: CustomWorldSpec[]; horizon: 3 |
     ],
   },
   {
-    title: '🎲 接手家里小店 vs 留一线打拼 vs 新一线买房',
+    title: '🎲 接手家里小店 vs 留一线打拼 vs 搬去新一线',
     horizon: 5,
     worlds: [
       { name: '留一线打拼', tier: 1, incomeFactor: 1.25, hours: 54, feeling: 'stressed' },
@@ -411,8 +411,8 @@ export const RANDOM_CHALLENGE: LifeChallenge = {
   icon: '🎲',
   badge: '120种剧本',
   title: '今日随机人生盲盒',
-  tagline: '10 种身份背景 × 12 组高能岔路，每次抽都不重样！',
-  goalText: '不负债且跑出一条让自己开心体面的人生',
+  tagline: '10 种身份背景 × 12 组人生岔路，每次抽都不重样！',
+  goalText: '不欠债，且跑出一条让自己开心体面的人生',
   build: (seed = randSeed()) => {
     const pair = RAND_PAIRS[pickNonRepeatingPairIndex(seed)];
     const rolePool = pair.requirePartner ? RAND_ROLES.filter((r) => r.partner) : RAND_ROLES;
@@ -437,10 +437,10 @@ export const RANDOM_CHALLENGE: LifeChallenge = {
   },
   liveProgress: (paths, clocks) => {
     const lived = livedOf(paths, clocks);
-    if (lived.every((m) => m.length === 0)) return '点击开始，开启今日盲盒人生！';
+    if (lived.every((m) => m.length === 0)) return '点播放，开启今日盲盒人生！';
     const clean = lived.filter((m) => m.length > 0 && m.every((r) => r.cash >= 0)).length;
     const bestMood = Math.max(...lived.map((m) => (m.length ? m.reduce((s, r) => s + r.stats.mood, 0) / m.length : 0)));
-    return `${clean > 0 ? `✅ ${clean} 条路暂未负债` : '⚠️ 全部曾负债'} · 当前最高均心情 ${Math.round(bestMood)}/48`;
+    return `${clean > 0 ? `✅ ${clean} 条路暂未欠债` : '⚠️ 所有路线都欠过债'} · 最高平均心情 ${Math.round(bestMood)} 分（目标 48）`;
   },
   evaluate: (paths) => {
     const ss = okSummary(paths);

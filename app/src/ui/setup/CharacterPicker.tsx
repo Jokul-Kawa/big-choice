@@ -49,15 +49,15 @@ export function CharacterPicker() {
   const me = resolveCharacter(id, custom);
   const hasCustom = Boolean(custom.hair || custom.top || custom.accessory);
   const outfitLabel = OUTFIT_NAME[outfit];
-  const mirrorTag = [hasCustom ? '自定义配色' : '原版造型', outfitLabel].filter(Boolean).join(' · ');
+  const mirrorTag = [hasCustom ? '已微调造型' : '默认造型', outfitLabel].filter(Boolean).join(' · ');
   const activeTop = outfit === 'street' ? '#C4583B' : outfit === 'formal' ? '#1E273B' : outfit === 'cozy' ? '#B87B4B' : me.top;
 
   return (
     <details className="panel char-picker">
       <summary className="char-sum">
         <span className="char-sum-art"><Portrait look={me} size={38} outfit={outfit} animate={false} /></span>
-        <span>替你过这几年的形象：<b>{me.name}</b>{(hasCustom || outfit !== 'default') && <span className="muted"> · {outfitLabel || '已定制'}</span>}</span>
-        <span className="link char-sum-more">切换 / 定制</span>
+        <span>代表你的形象：<b>{me.name}</b>{(hasCustom || outfit !== 'default') && <span className="muted"> · {outfitLabel || '已微调'}</span>}</span>
+        <span className="link char-sum-more">切换 / 装扮</span>
       </summary>
       <div className="char-grid" role="radiogroup" aria-label="角色">
         {CHARACTER_IDS.map((cid) => {
@@ -81,8 +81,8 @@ export function CharacterPicker() {
       {/* Obsidian editorial wardrobe studio */}
       <div className="char-custom">
         <div className="char-custom-head">
-          <span><UiIcon name="spark" size={14} /> 形象工作台 · 外观微调 <span className="muted small">3D 沙盘与海报同步生效</span></span>
-          {hasCustom && <button type="button" className="link small" onClick={resetCustom}><UiIcon name="refresh" size={13} /> 恢复原色</button>}
+          <span><UiIcon name="spark" size={14} /> 改改样子 <span className="muted small">沙盘和海报里会一起变</span></span>
+          {hasCustom && <button type="button" className="link small" onClick={resetCustom}><UiIcon name="refresh" size={13} /> 恢复默认</button>}
         </div>
         <div className="char-studio">
           <div className="char-mirror" style={{ '--mirror-accent': activeTop } as CSSProperties} aria-hidden="true">

@@ -57,8 +57,8 @@ export const FoilCardSvg = forwardRef<SVGSVGElement, { d: FoilData; className?: 
       {line.map((l, i) => <text key={i} x={W / 2} y={1100 + i * 70} fontSize={50} fill="#2B2440" textAnchor="middle" fontFamily={KAI}>{l}</text>)}
       <line x1={160} x2={W - 160} y1={1390} y2={1390} stroke="#2B2440" strokeWidth={2} opacity={0.3} />
       <text x={W / 2} y={1450} fontSize={30} fill="#3A3355" textAnchor="middle">{clip(d.title, 30)}</text>
-      <text x={W / 2} y={1500} fontSize={28} fill="#3A3355" textAnchor="middle">第一次走到：{date.getFullYear()}.{date.getMonth() + 1}.{date.getDate()} · 共 {d.count} 次{d.code ? ` · 验证码 ${d.code}` : ''}</text>
-      <text x={W / 2} y={1570} fontSize={24} fill="#3A3355" textAnchor="middle" opacity={0.8}>亲手玩出来的结局 · 模拟推演，不是预测</text>
+      <text x={W / 2} y={1500} fontSize={28} fill="#3A3355" textAnchor="middle">第一次走到：{date.getFullYear()}.{date.getMonth() + 1}.{date.getDate()} · 共 {d.count} 次{d.code ? ` · 核验码 ${d.code}` : ''}</text>
+      <text x={W / 2} y={1570} fontSize={24} fill="#3A3355" textAnchor="middle" opacity={0.8}>亲手玩出来的结局 · 仅供推演参考，不是预测</text>
     </svg>
   );
 });
@@ -91,7 +91,7 @@ export function FoilCard({ d }: { d: FoilData }) {
           <div className="foil-icon" aria-hidden="true">{c.icon}</div>
           <h3>{name}</h3>
           <p className="foil-line">{d.line ? `「${d.line}」` : c.line}</p>
-          <p className="foil-meta">{d.title}<br />共走到 {d.count} 次{d.code ? ` · 验证码 ${d.code}` : ''}</p>
+          <p className="foil-meta">{d.title}<br />共走到 {d.count} 次{d.code ? ` · 核验码 ${d.code}` : ''}</p>
         </div>
       </div>
     </div>

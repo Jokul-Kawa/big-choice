@@ -25,7 +25,10 @@ export function Setup() {
   const r = d.reading;
   const stated: string[] = [];
   if (r.b.commuteMinutesOneWay) stated.push(`新工作单程通勤 ${r.b.commuteMinutesOneWay.value} 分钟`);
-  if (r.b.grossRatio) stated.push(`新工作工资 ×${r.b.grossRatio.ratio}`);
+  if (r.b.grossRatio) {
+    const diff = Math.round((r.b.grossRatio.ratio - 1) * 100);
+    stated.push(diff > 0 ? `新工作涨薪约 ${diff}%` : diff < 0 ? `新工作降薪约 ${Math.abs(diff)}%` : '新工作薪资持平');
+  }
   if (r.a.grossMonthly) stated.push(`现在月薪 ¥${r.a.grossMonthly.value.toLocaleString()}`);
   if (r.b.grossMonthly) stated.push(`新工作月薪 ¥${r.b.grossMonthly.value.toLocaleString()}`);
   if (r.b.workHoursPerWeek) stated.push(`新工作每周 ${r.b.workHoursPerWeek.value} 小时`);
@@ -51,7 +54,7 @@ export function Setup() {
         {d.sentence && <p className="quote">「{d.sentence}」</p>}
         {d.sentence && <AiReadNote />}
         {stated.length ? <ul className="stated">{stated.map((s) => <li key={s}>✓ {s}</li>)}</ul>
-          : <p className="muted">没读到具体数字也没关系，先用你所在城市和年龄的典型值，玩的时候点「?」就能改。</p>}
+          : <p className="muted">没写具体数字也没关系，先按同城同龄的常见水平估算，玩的时候点「填真实情况」就能改。</p>}
         <div className="worlds-edit">
           {d.worlds.map((w, i) => (
             <div key={i} className={`w-edit w${i}`}>
@@ -73,11 +76,11 @@ export function Setup() {
         <Chips label="年龄段" value={d.ageBand} guess={GUESS.ageBand} options={AGES.map((a) => [a, `${a}岁`])} onPick={(v) => d.patch({ ageBand: v, picks: tap(d.picks, 'ageBand') })} />
         <Q state={pickState(d.savings, 'savings', d.picks)}>现在大概有多少存款？</Q>
         <Chips label="存款" value={d.savings} guess="skip"
-          options={[...(Object.keys(SAVINGS_BANDS) as SavingsBand[]).map((k) => [k, SAVINGS_BANDS[k].label] as [SavingsBand | 'skip', string]), ['skip', `不想说（按${age}岁常见的约${yenShort(SAVINGS_BY_AGE[age].value)}）`]]}
+          options={[...(Object.keys(SAVINGS_BANDS) as SavingsBand[]).map((k) => [k, SAVINGS_BANDS[k].label] as [SavingsBand | 'skip', string]), ['skip', `先不填（按${age}岁常见水平约${yenShort(SAVINGS_BY_AGE[age].value)}估算）`]]}
           onPick={(v) => d.patch({ savings: v, picks: tap(d.picks, 'savings') })} />
         <Q state={pickState(d.style, 'style', d.picks)}>你通常是…</Q>
         <Chips label="风格" value={d.style} guess={GUESS.style} options={(Object.keys(STYLE_LABEL) as Style[]).map((s) => [s, STYLE_LABEL[s]])} onPick={(v) => d.patch({ style: v, picks: tap(d.picks, 'style') })} />
-        <p className="muted">{STYLE_RULE_HINT[d.style ?? GUESS.style]}。后台的 500 种未来会按这个风格自动做选择。</p>
+        <p className="muted">{STYLE_RULE_HINT[d.style ?? GUESS.style]}。自动推演的 500 种未来，都会按这个习惯帮你做选择。</p>
         <JobMore />
       </section>
 

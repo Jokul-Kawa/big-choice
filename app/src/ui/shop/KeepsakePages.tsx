@@ -149,7 +149,7 @@ function MapsAndTurns({ m }: { m: KeepsakeModel }) {
             {turns.length === 0 && <Lines lines={wrap('这条路上没有特别大的转折，日子是慢慢过出来的。', Math.max(10, Math.floor(tw / 24)), 3)} x={tx} y={y0 + 100} size={24} fill={MUTED} />}
             {turns.map((t, k) => {
               const ty = y0 + 92 + k * 76;
-              const what = t.decision && t.picked ? `${t.title} → ${t.auto ? '交给自动选择：' : '你选了'}「${t.picked}」` : t.title;
+              const what = t.decision && t.picked ? `${t.title} → ${t.auto ? '自动选了' : '你选了'}「${t.picked}」` : t.title;
               return (
                 <g key={k}>
                   <circle cx={tx + 10} cy={ty - 8} r={8} fill={t.level === 3 ? '#D9A441' : t.decision ? wc(w.wi) : '#B9A78C'} />
@@ -194,7 +194,7 @@ function EndingsAndNotes({ m }: { m: KeepsakeModel }) {
     out.push(<text key="nh" x={90} y={y} fontSize={34} fontWeight={800} fill={INK}>你在关键时刻写下的话</text>);
     y += 52;
     if (m.notes.length === 0) {
-      out.push(<text key="nn" x={90} y={y} fontSize={24} fill={MUTED}>这一局你没在关键时刻留下话。下次可以写一句给未来的自己。</text>);
+      out.push(<text key="nn" x={90} y={y} fontSize={24} fill={MUTED}>这一局关键时刻没留话，下次可以写一句给未来的自己。</text>);
       y += 46;
     }
     let shown = 0;

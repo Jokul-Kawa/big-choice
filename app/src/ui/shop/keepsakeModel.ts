@@ -14,7 +14,7 @@ import { turningPoints } from '../../lib/debrief.ts';
 import { buildPoster, DEFAULT_POSTER, type PosterStat } from '../poster/posterModel.ts';
 
 /** Page names (captions, file names, page headings). */
-export const PAGE_TITLES = ['封面', '几个世界', '人生地图', '结局和你的话'];
+export const PAGE_TITLES = ['封面', '世界对比', '人生地图', '结局和你的话'];
 
 export interface KeepsakeOptions { hideAmounts: boolean; showSentence: boolean }
 export const DEFAULT_KEEPSAKE: KeepsakeOptions = { hideAmounts: true, showSentence: true };
@@ -86,7 +86,7 @@ export function buildKeepsake(scn: Scenario, ens: Ensemble, paths: KsPath[], wei
     worlds,
     notes,
     reflection: reflection.trim() || undefined,
-    footer: '人生沙盘 · 模拟推演，不是预测',
+    footer: '人生沙盘 · 仅供推演参考，不是预测',
   };
 }
 

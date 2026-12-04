@@ -200,8 +200,8 @@ export const EVENT_TITLE_VARIANTS: { id: string; when: TextWhen; title: string }
   { id: 'side_income', when: { states: [...OUT_STATES] }, title: '兼职机会' },
   { id: 'reemployed', when: { kinds: ['study.civil'], jobKinds: ['civil'] }, title: '正式报到上班' },
   { id: 'job_start', when: { kinds: ['study.civil'], jobKinds: ['civil'] }, title: '正式报到上班' },
-  { id: 'job_start', when: { jobKinds: ['contract'] }, title: '编外岗位上岗' },
-  { id: 'reemployed', when: { jobKinds: ['contract'] }, title: '编外岗位上岗' },
+  { id: 'job_start', when: { jobKinds: ['contract'] }, title: '开始做编外' },
+  { id: 'reemployed', when: { jobKinds: ['contract'] }, title: '开始做编外' },
   { id: 'reemployed', when: { packs: ['study'] }, title: '找到工作了' },
   { id: 'reemployed', when: { kinds: ['custom.abroad.1', 'custom.reskill.1', 'custom.gap.1'] }, title: '找到工作了' },
 ];
@@ -222,14 +222,14 @@ export function eventTitle(ev: Pick<EventCard, 'id' | 'title'>, s: Situation | u
 /** Short status under the world's name. */
 export const STATE_LABEL: Record<LifeState, string> = {
   working: '在职', searching: '找工作中', resting: '休息中·没收入', building: '起步中·还没收入',
-  undergrad: '上大学', prep_postgrad: '考研备考中', sitting_postgrad: '考研·上考场', wait_postgrad: '考研·等出分', retest_postgrad: '考研·准备复试',
+  undergrad: '在读本科', prep_postgrad: '考研备考中', sitting_postgrad: '考研·上考场', wait_postgrad: '考研·等出分', retest_postgrad: '考研·准备复试',
   prep_civil: '考公备考中', wait_civil: '考公·等成绩', interview_civil: '考公·准备面试', admitted: '已上岸·等开学', onboarding: '已上岸·等报到',
-  enrolled: '读研中', studying: '学习中·没收入', waiting: '等下一步',
+  enrolled: '读研中', studying: '学习中·没收入', waiting: '空窗过渡中',
 };
 export const STATE_LABEL_VARIANTS: { when: TextWhen; label: string }[] = [
-  { when: { kinds: ['custom.abroad.1'], states: ['studying'] }, label: '在国外读书' },
+  { when: { kinds: ['custom.abroad.1'], states: ['studying'] }, label: '海外留学中' },
   { when: { kinds: ['custom.reskill.1'], states: ['studying'] }, label: '脱产学习中' },
-  { when: { kinds: ['custom.startup.1'], states: ['working'] }, label: '在经营' },
+  { when: { kinds: ['custom.startup.1'], states: ['working'] }, label: '自己创业中' },
 ];
 export function stateLabel(s: Situation): string {
   return STATE_LABEL_VARIANTS.find((v) => matches(v.when, s))?.label ?? STATE_LABEL[s.state];

@@ -66,15 +66,15 @@ export function PosterStudio() {
           <fieldset><legend>尺寸</legend>
             {(['3:4', '9:16'] as const).map((s) => <button key={s} className={`chip${opt.size === s ? ' on' : ''}`} aria-pressed={opt.size === s} onClick={() => set({ size: s })}>{s === '3:4' ? '3:4 朋友圈' : '9:16 手机壁纸'}</button>)}
           </fieldset>
-          <label className="ps-toggle"><input type="checkbox" checked={opt.hideAmounts} onChange={(e) => set({ hideAmounts: e.target.checked })} /> 隐藏金额（只显示变化百分比）</label>
+          <label className="ps-toggle"><input type="checkbox" checked={opt.hideAmounts} onChange={(e) => set({ hideAmounts: e.target.checked })} /> 隐藏具体金额（只看变化幅度）</label>
           <label className="ps-toggle"><input type="checkbox" checked={opt.showLifeMap} onChange={(e) => set({ showLifeMap: e.target.checked })} /> 放上人生地图</label>
           <label className="ps-toggle"><input type="checkbox" checked={opt.showSentence} onChange={(e) => set({ showSentence: e.target.checked })} /> 写上我当初纠结的那句话</label>
-          <p className="muted small">海报上每个数字都来自这次推演。图片只在你的设备上生成，不会上传。</p>
-          <button className="btn primary" onClick={() => void download()}>保存海报图片 PNG</button>
+          <p className="muted small">海报里的数字都来自你这一局，图片在本地生成，不会上传。</p>
+          <button className="btn primary" onClick={() => void download()}>保存结局海报</button>
           {status && <p className="muted" role="status">{status}</p>}
           {/* D56: the share poster stays free; the print-resolution set is part of 人生纪念册. */}
           {FEATURES.shop && (
-            <p className="muted small ps-print">打印清晰度（A4、300 dpi）的版本在「人生纪念册」里。
+            <p className="muted small ps-print">想要能直接打印的高清 A4 版？都在「人生纪念册」里。
               {ownBook ? <button className="link" onClick={openKeepsake}>打开纪念册</button> : <PaidBadge itemId="keepsake_book" />}</p>
           )}
         </div>

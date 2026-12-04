@@ -7,8 +7,8 @@ export const ENDING_COPY: Record<string, { icon: string; line: string }> = {
   thrice_declined: { icon: '🙅', line: '机会敲了三次门，你都礼貌地说了不。' },
   restless: { icon: '🎒', line: '行李箱比衣柜用得勤。' },
   autopilot: { icon: '🤖', line: '方向盘交给了命运，它开得还行。' },
-  career_rocket: { icon: '🚀', line: '工牌上的头衔换得比手机还快。' },
-  big_company_cog: { icon: '⚙️', line: '你是大机器里很重要的一颗螺丝。' },
+  career_rocket: { icon: '🚀', line: '职级升得比换手机还快。' },
+  big_company_cog: { icon: '⚙️', line: '你是大机器里不可或缺的一颗螺丝钉。' },
   came_back_home: { icon: '🏡', line: '绕了一圈，心情回来了。' },
   storm_survivor: { icon: '⛈️', line: '风雨都来过，你还站着。' },
   tightrope: { icon: '🎪', line: '每个月底都在走钢丝，好在没掉下去。' },
@@ -44,33 +44,33 @@ export const ENDING_COPY_FALLBACK = { icon: '✨', line: '' };
  */
 export const ENDING_WHY: Record<string, string> = {
   in_the_red: '到最后还欠着钱：存款花光了，变成了负数。',
-  unconventional: '你至少两次用了自己想的办法，走出了一条没人设计过的路。',
-  thrice_declined: '你拒绝了三次升职、跳槽或工作邀请。',
+  unconventional: '你至少两次没按现成选项走，按自己的办法闯出了一条新路。',
+  thrice_declined: '升职、跳槽或录用机会来了三次，你都拒了。',
   restless: '换工作、换城市加起来三次以上。',
-  autopilot: '每个关键时刻都交给了自动选择。',
+  autopilot: '每个关键时刻，你都交给系统替你决定。',
   career_rocket: '升职两次或成功跳槽，工资涨到了开始时的1.6倍以上。',
   big_company_cog: '在大公司，平均每周工作50小时以上，一直没升职，但钱攒得不少。',
-  came_back_home: '离开了高压的工作，心情从最低点明显回升。',
-  iron_rice_bowl: '考上了公务员，到最后工作稳定，抗风险很强。',
+  came_back_home: '离开了高压工作，心情慢慢缓过来了。',
+  iron_rice_bowl: '考上了公务员，工作稳定，手里也经得起风浪。',
   second_try: '第一次没考上，再考一次上岸了。',
   made_it_in: '第一次就考上研究生，并且读完了。',
-  eternal_candidate: '考了三次以上都没考上。',
-  early_bird: '直接工作，到最后一直有工作，钱也攒得不错。',
-  bought_at_peak: '买了房，但房价跌到了买入价的85%以下。',
-  mortgage_slave: '房贷压得很重的月份有两年以上，心情也一直偏低。',
+  eternal_candidate: '连考三次都没上岸。',
+  early_bird: '毕业直接工作，一路稳稳在职，钱也攒得不错。',
+  bought_at_peak: '买了房，结果房价跌了超过 15%。',
+  mortgage_slave: '有两年以上被房贷压得喘不过气，心情也一直不好。',
   finally_bought: '先租房，后来买了房，最后住进了自己的房子。',
-  cashed_out: '买过房，后来卖掉了，最后手里没有房。',
-  home_confident: '有自己的房子，存款也经得起意外，钱够用。',
+  cashed_out: '买过房，后来又卖掉了，最后名下没留房。',
+  home_confident: '有自己的房，存款也扛得住意外，手头宽裕。',
   free_renter: '一直租房、没被迫搬家，空闲多，钱也没少攒。',
-  storm_survivor: '遇到了三次以上大的坏事（裁员、生病、家里用钱等），最后还有存款。',
-  tightrope: '至少有3个月，存款连1个月都撑不住。',
+  storm_survivor: '遇上三次以上大坎（裁员、生病、家里急用钱等），最后手里还留着存款。',
+  tightrope: '至少有 3 个月，存款连下个月开销都不够。',
   comeback: '前半段过得不好，最后一年明显好了起来。',
-  hair_alert: '一半以上的月份每周工作55小时以上。',
-  running_on_empty: '钱攒得多，但心情或空闲长期偏低。',
+  hair_alert: '一多半时间都在拼命加班，每周工作超过 55 小时。',
+  running_on_empty: '钱没少攒，但长期心情低落，或者忙得没空喘气。',
   early_freedom: '钱攒得很多，心情也不差。',
   lying_flat: '空闲很多、心情不错，钱攒得不多。',
-  small_joys: '空闲和心情都不错，钱也在慢慢变多。',
-  steady: '钱、空闲、心情、抗风险都还可以，从来没掉到危险线下。',
+  small_joys: '时间宽裕、心情不错，存款也在慢慢涨。',
+  steady: '钱、时间、心情和抗风险都稳稳的，一路没踩过红线。',
   treading_water: '没有哪一样特别突出，也没出大问题。',
 };
 
@@ -83,10 +83,10 @@ export const STAT_LABEL = { wealth: '钱', time: '时间', mood: '心情', secur
  * savings would last without income, plus how exposed the world is to bad events in the next year).
  */
 export const STAT_META = {
-  wealth: { icon: '💰', label: '钱', css: 'money', explain: '存款和净资产。分数 50 = 和决定那天一样多，越高说明攒得越多。' },
-  time: { icon: '⏰', label: '时间', css: 'time', explain: '每周扣掉工作或学习、通勤、睡觉、家务后还剩的空闲小时。50 小时/周 = 满分。' },
-  mood: { icon: '😊', label: '心情', css: 'mood', explain: '这个月过得开心还是累：通勤、加班、钱紧、新鲜感、大事件都会影响它。' },
-  security: { icon: '🛡️', label: '抗风险', css: 'safe', explain: '万一突然没了收入，存款能撑几个月（撑 12 个月以上最稳），再算上未来一年遇到裁员、生病这类坏事的可能。越高越不怕意外。' },
+  wealth: { icon: '💰', label: '钱', css: 'money', explain: '看手头的存款和净资产。50 分代表和出发那天持平，分数越高说明攒得越多。' },
+  time: { icon: '⏰', label: '时间', css: 'time', explain: '每周扣掉上班/学习、通勤、睡觉和家务后，真正属于自己的时间。每周满 50 小时就是满分。' },
+  mood: { icon: '😊', label: '心情', css: 'mood', explain: '这个月过得舒不舒心：通勤长短、加不加班、手头紧不紧、新鲜感和突发大事都会影响它。' },
+  security: { icon: '🛡️', label: '抗风险', css: 'safe', explain: '万一突然断了收入，存款能撑几个月（撑满 1 年以上最稳），再算上未来一年碰上裁员、生病等意外的风险。越高越经得起折腾。' },
 } as const;
 export type StatKey = keyof typeof STAT_META;
 
@@ -110,14 +110,14 @@ export const MOOD_PART_LABEL: Record<string, string> = {
 export const moodPartLabel = (id: string): string => MOOD_PART_LABEL[id] ?? id;
 
 export const SOURCE_LABEL: Record<string, string> = {
-  user: '你说的', ai_assumed: 'AI猜的', typical_table: '典型值', template: '模板默认', derived: '推算', research_default: '研究默认',
+  user: '自己填的', ai_assumed: 'AI 估算', typical_table: '参考均值', template: '默认估算', derived: '自动推算', research_default: '参考数据',
 };
 
 export const STYLE_LABEL = { cautious: '稳妥', balanced: '平衡', bold: '敢闯' } as const;
 export const STYLE_RULE_HINT = {
   cautious: '优先保住存款和稳定',
-  balanced: '取中间、看情况',
-  bold: '愿意为更大的收益冒险',
+  balanced: '折中一点，看情况来',
+  bold: '愿意冒点险，博更高的回报',
 } as const;
 
 /** Main inputs of the job pack with impact weights (manual 6.22). `object` = where the "?" tag sits. */
@@ -125,7 +125,7 @@ export type GuessObject = 'coins' | 'office' | 'route' | 'house';
 export interface MainInput { key: string; label: string; unit: string; weight: 1 | 2 | 3; object: GuessObject; perWorld: boolean; scale?: number }
 export const JOB_MAIN_INPUTS: MainInput[] = [
   { key: 'savings', label: '现在的存款', unit: '¥', weight: 3, object: 'coins', perWorld: false },
-  { key: 'gross', label: '月薪(税前)', unit: '¥/月', weight: 3, object: 'office', perWorld: true },
+  { key: 'gross', label: '月薪（税前）', unit: '¥/月', weight: 3, object: 'office', perWorld: true },
   { key: 'hours', label: '每周工时', unit: '小时/周', weight: 3, object: 'office', perWorld: true },
   { key: 'commute', label: '单程通勤', unit: '分钟', weight: 3, object: 'route', perWorld: true },
   { key: 'rent', label: '房租', unit: '¥/月', weight: 2, object: 'house', perWorld: true },
@@ -138,11 +138,11 @@ export const JOB_MAIN_INPUTS: MainInput[] = [
 /** Main inputs of the study pack (manual 7.5). Exam chances are per attempt; pay is the job you'd get after this path. */
 export const STUDY_MAIN_INPUTS: MainInput[] = [
   { key: 'savings', label: '现在的存款', unit: '¥', weight: 2, object: 'coins', perWorld: false },
-  { key: 'pass1', label: '第一关通过机会（笔试）', unit: '%', weight: 3, object: 'office', perWorld: true, scale: 100 },
-  { key: 'pass2', label: '第二关通过机会（面试）', unit: '%', weight: 3, object: 'office', perWorld: true, scale: 100 },
+  { key: 'pass1', label: '初试/笔试通过率', unit: '%', weight: 3, object: 'office', perWorld: true, scale: 100 },
+  { key: 'pass2', label: '复试/面试通过率', unit: '%', weight: 3, object: 'office', perWorld: true, scale: 100 },
   { key: 'grad', label: '毕业起薪', unit: '¥/月', weight: 3, object: 'office', perWorld: true },
   { key: 'civilPay', label: '公务员月薪', unit: '¥/月', weight: 2, object: 'office', perWorld: true },
-  { key: 'allowance', label: '家里每月给', unit: '¥/月', weight: 3, object: 'coins', perWorld: true },
+  { key: 'allowance', label: '家里每月补贴', unit: '¥/月', weight: 3, object: 'coins', perWorld: true },
   { key: 'rent', label: '房租', unit: '¥/月', weight: 2, object: 'house', perWorld: true },
   { key: 'living', label: '生活费', unit: '¥/月', weight: 2, object: 'house', perWorld: true },
   { key: 'layoff', label: '每年被裁概率', unit: '%/年', weight: 1, object: 'office', perWorld: true, scale: 100 },
@@ -151,12 +151,12 @@ export const STUDY_MAIN_INPUTS: MainInput[] = [
 /** Main inputs of the custom pack (manual 7.8): the plain values of the builder, per option. */
 export const CUSTOM_MAIN_INPUTS: MainInput[] = [
   { key: 'savings', label: '现在的存款', unit: '¥', weight: 3, object: 'coins', perWorld: false },
-  { key: 'gross', label: '月收入(税前)', unit: '¥/月', weight: 3, object: 'office', perWorld: true },
+  { key: 'gross', label: '月收入（税前）', unit: '¥/月', weight: 3, object: 'office', perWorld: true },
   { key: 'hours', label: '每周工作', unit: '小时/周', weight: 2, object: 'office', perWorld: true },
   { key: 'commute', label: '单程通勤', unit: '分钟', weight: 2, object: 'route', perWorld: true },
-  { key: 'rent', label: '每月住房', unit: '¥/月', weight: 2, object: 'house', perWorld: true },
+  { key: 'rent', label: '每月房租/房贷', unit: '¥/月', weight: 2, object: 'house', perWorld: true },
   { key: 'living', label: '每月生活费', unit: '¥/月', weight: 2, object: 'house', perWorld: true },
-  { key: 'layoff', label: '每年收入断掉的概率', unit: '%/年', weight: 2, object: 'office', perWorld: true, scale: 100 },
+  { key: 'layoff', label: '每年断收入的风险', unit: '%/年', weight: 2, object: 'office', perWorld: true, scale: 100 },
 ];
 
 export const HELP_LINE = '需要聊聊？全国心理援助热线 12356（请以官方信息为准）';
@@ -166,8 +166,8 @@ export const HOUSING_MAIN_INPUTS: MainInput[] = [
   { key: 'savings', label: '家里的存款', unit: '¥', weight: 3, object: 'coins', perWorld: false },
   { key: 'price', label: '房子总价', unit: '¥', weight: 3, object: 'house', perWorld: false },
   { key: 'dp', label: '首付比例', unit: '%', weight: 3, object: 'house', perWorld: false, scale: 100 },
-  { key: 'marketRent', label: '同样房子的月租', unit: '¥/月', weight: 3, object: 'house', perWorld: false },
-  { key: 'gross', label: '你的月薪(税前)', unit: '¥/月', weight: 3, object: 'office', perWorld: false },
+  { key: 'marketRent', label: '租同类房子的月租', unit: '¥/月', weight: 3, object: 'house', perWorld: false },
+  { key: 'gross', label: '你的月薪（税前）', unit: '¥/月', weight: 3, object: 'office', perWorld: false },
   { key: 'partner', label: '另一半到手收入', unit: '¥/月', weight: 3, object: 'office', perWorld: false },
   { key: 'providentMax', label: '公积金能贷多少', unit: '¥', weight: 3, object: 'house', perWorld: false },
   { key: 'renovation', label: '装修花费', unit: '¥', weight: 2, object: 'house', perWorld: false },

@@ -27,12 +27,12 @@ export function FoilSheet({ d, onClose }: { d: FoilData; onClose: () => void }) 
       <div className="sheet foil-sheet" onClick={(e) => e.stopPropagation()}>
         <button className="link sheet-close" onClick={onClose} aria-label="关闭">✕</button>
         <FoilCard d={data} />
-        <label className="foil-edit">卡上写的话（默认是你在这个结局里写给自己的最后一句）
+        <label className="foil-edit">印在卡上的话（默认用你在这个结局留给自己的那句）
           <input value={line} maxLength={40} onChange={(e) => setLine(e.target.value)} placeholder="写一句给自己的话，或者留空用结局原句" />
         </label>
         <div className="foil-actions">
-          <button className="btn primary" onClick={() => void save()}>保存成图片 PNG</button>
-          <span className="muted small">{status || '移动鼠标或手指，卡面会反光。图片只在你的设备上生成。'}</span>
+          <button className="btn primary" onClick={() => void save()}>保存闪卡图片</button>
+          <span className="muted small">{status || '划动屏幕或鼠标，卡面会反光。图片在本地生成，不会上传。'}</span>
         </div>
         <div className="offscreen" aria-hidden="true"><FoilCardSvg ref={svg} d={data} /></div>
       </div>

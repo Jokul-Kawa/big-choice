@@ -358,8 +358,8 @@ export function Results() {
           <div className="wi-result">
             <p className="wi-verdict">
               {cmp.tooClose
-                ? '按这套假设，几条路难分高下（中位综合分差不到 3 分）。决定权在你。'
-                : <>按这套假设：<b>{scn!.options.find((w) => w.id === ranked[0].worldId)!.name}</b> 综合分更高。决定权在你。</>}
+                ? '按目前这套条件，几条路难分高下（综合分差不到 3 分）。决定权在你。'
+                : <>按目前这套条件：<b>{scn!.options.find((w) => w.id === ranked[0].worldId)!.name}</b> 综合分更高。决定权在你。</>}
             </p>
             <div className={`wi-cards n${cmp.scores.length}`}>
               {cmp.scores.map((s, i) => {
@@ -372,7 +372,7 @@ export function Results() {
                     <span className="wi-meta">
                       {winVsOther !== null ? `100 种未来里领先 ${winVsOther} 种` : `100 种里后悔 ${Math.round(s.regret * 100)} 种`}
                     </span>
-                    {medLnw !== null && <span className="wi-meta">{years}年后中位净资产 {yenShort(medLnw)}</span>}
+                    {medLnw !== null && <span className="wi-meta">{years}年后常见净资产 {yenShort(medLnw)}</span>}
                   </div>
                 );
               })}
@@ -385,7 +385,7 @@ export function Results() {
         <button className="btn primary" onClick={() => replay('same')}>换个选择再玩一次</button>
         <button className="btn" onClick={() => replay('another')}>换一种运气</button>
         <button className="btn" onClick={() => replay('hard')}>看看运气差的未来</button>
-        <button className="btn ghost" onClick={() => setEditGuesses(true)}>让世界更真实（改猜测值）</button>
+        <button className="btn ghost" onClick={() => setEditGuesses(true)}>改真实情况重新算</button>
       </section>
       {FEATURES.shop && (
         <ResultsShopLinks />
@@ -475,7 +475,7 @@ export function Results() {
               <section className="panel">
                 <h2>如果已经选了，你会更轻松还是更后悔？</h2>
                 <textarea value={note} onChange={(e) => { setNote(e.target.value); try { localStorage.setItem(`note:${scn!.id}`, e.target.value); } catch { /* private mode */ } }}
-                  placeholder="只保存在这台设备上" rows={3} />
+                  placeholder="写点此刻的想法，只保存在当前设备" rows={3} />
               </section>
 
               <BranchPanel />
@@ -488,7 +488,7 @@ export function Results() {
 
       {editGuesses && <Suspense fallback={null}><GuessEditor worldIndex={null} object="all" onClose={() => setEditGuesses(false)} /></Suspense>}
 
-      <p className="disclaimer">模拟推演，非投资建议。结果基于你的输入和公开参数（截至2026年11月），概率多为假设值。</p>
+      <p className="disclaimer">仅供推演参考，不构成投资建议。结果基于你的输入和公开参考数据（截至2026年11月），概率多为估算值。</p>
     </div>
   );
 }

@@ -41,7 +41,7 @@ function Row({ gref, onDone }: { gref: GuessRef; onDone: () => void }) {
         <span className={`chip small src-${num.source}`}>{SOURCE_LABEL[num.source]}</span>
       </div>
       {num.min !== undefined && num.max !== undefined && (
-        <p className="gr-note">现在按范围 {+(num.min * scale).toFixed(1)} – {+(num.max * scale).toFixed(1)} 随机抽取，最可能 {+(num.value * scale).toFixed(1)}</p>
+        <p className="gr-note">目前按 {+(num.min * scale).toFixed(1)}–{+(num.max * scale).toFixed(1)} 估算，常见约 {+(num.value * scale).toFixed(1)}</p>
       )}
       <div className="gr-edit">
         <input inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} aria-label={gref.input.label} />
@@ -53,7 +53,7 @@ function Row({ gref, onDone }: { gref: GuessRef; onDone: () => void }) {
       </div>
       {delta && (
         <div className="gr-delta" aria-live="polite">
-          {Math.round(scn.horizonMonths / 12)}年后（中位数）：{(Object.keys(STAT_LABEL) as (keyof typeof STAT_LABEL)[]).map((k) => {
+          {Math.round(scn.horizonMonths / 12)}年后预计变化：{(Object.keys(STAT_LABEL) as (keyof typeof STAT_LABEL)[]).map((k) => {
             const d = Math.round(delta[k]);
             return <span key={k} className={`ptag ${d > 0 ? 'up' : d < 0 ? 'down' : ''}`}>{STAT_LABEL[k].split(' ')[0]} {d > 0 ? '+' : ''}{d}</span>;
           })}
@@ -83,13 +83,13 @@ export function WorldGuessPanel({ worldIndex, object, onClose, onAll }: { worldI
   const refs = useRefs(worldIndex, object);
   const scrollMore = useScrollMore<HTMLElement>();
   return (
-    <section ref={scrollMore} className="guess-panel" aria-label="改成你自己的数">
+    <section ref={scrollMore} className="guess-panel" aria-label="改成你的真实情况">
       <div className="gp-head">
-        <h3>✏️ 改成你自己的数{object !== 'all' && OBJECT_WORD[object] ? ` · ${OBJECT_WORD[object]}` : ''}</h3>
+        <h3>✏️ 改成你的真实情况{object !== 'all' && OBJECT_WORD[object] ? ` · ${OBJECT_WORD[object]}` : ''}</h3>
         <button className="link" onClick={onClose}>收起，继续</button>
       </div>
-      <p className="gp-lead">标着「典型值」「推算」的是按你的城市、年龄猜的。改成你自己的，这个世界会从头重演（已做的决定保留）。这个世界先暂停。</p>
-      {refs.length ? refs.map((r) => <Row key={`${r.input.key}-${r.worldIndex}`} gref={r} onDone={() => undefined} />) : <p className="muted">这里没有猜的数。</p>}
+      <p className="gp-lead">标着「参考均值」「自动推算」的是先按你的城市、年龄大概估的。改成你自己的，这个世界会从头重演（做过的决定会保留），现在先暂停一下。</p>
+      {refs.length ? refs.map((r) => <Row key={`${r.input.key}-${r.worldIndex}`} gref={r} onDone={() => undefined} />) : <p className="muted">这一块已经都是你填的真实数啦。</p>}
       {object !== 'all' && <button className="link gp-all" onClick={onAll}>看这个世界所有的数 →</button>}
     </section>
   );
@@ -103,13 +103,13 @@ export function GuessEditor({ worldIndex, object, onClose }: Props) {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   return (
-    <div className="sheet-overlay" role="dialog" aria-modal="true" aria-label="让世界更真实" onClick={onClose}>
+    <div className="sheet-overlay" role="dialog" aria-modal="true" aria-label="改成你的真实情况" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
-          <h2>让世界更真实</h2>
+          <h2>改成你的真实情况</h2>
           <button className="link" onClick={onClose}>关闭</button>
         </div>
-        <p className="muted">标着「典型值」的是按你的城市、年龄估的数，改成你自己的，世界会马上重演。</p>
+        <p className="muted">标着「参考均值」「自动推算」的是先按你的城市、年龄大概估的，改成你自己的，沙盘会马上重演。</p>
         {refs.map((r) => <Row key={`${r.input.key}-${r.worldIndex}`} gref={r} onDone={() => undefined} />)}
       </div>
     </div>

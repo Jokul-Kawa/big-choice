@@ -1,7 +1,7 @@
 {
   "version": 1,
   "items": [
-    { "id": "keepsake_book", "kind": "keepsake", "icon": "📖", "name": "人生纪念册", "blurb": "把一个做完的决定印成一本小册子：封面、几个世界并排、人生地图和转折、结局，还有你在关键时刻写下的话。A4 打印清晰度。", "priceCny": 12, "requires": "finished" },
+    { "id": "keepsake_book", "kind": "keepsake", "icon": "📖", "name": "人生纪念册", "blurb": "把你玩完的一局印成一本小册子：封面、世界对比、人生地图和转折、结局，还有你在关键时刻写下的话，标准 A4 高清画质。", "priceCny": 12, "requires": "finished" },
     { "id": "foil_card", "kind": "keepsake", "icon": "✨", "name": "典藏结局卡", "blurb": "你亲手走到过的结局，做成会反光的闪卡，印上你自己写的一句话，可以存成图片。没走到过的结局买不到。", "priceCny": 6, "requires": "ending" },
 
     { "id": "theme_sakura", "kind": "theme", "cosmetic": "sakura", "icon": "🌸", "name": "樱花季", "blurb": "沙盘换上春天的粉色，树上开花，地上落花瓣。", "priceCny": 6 },
@@ -18,10 +18,10 @@
     { "id": "cardback_ink", "kind": "cardBack", "cosmetic": "ink", "icon": "🖌️", "name": "水墨", "blurb": "关键时刻卡片的背面换成水墨山水。", "priceCny": 3 },
     { "id": "cardback_laser", "kind": "cardBack", "cosmetic": "laser", "icon": "💿", "name": "镭射", "blurb": "关键时刻卡片的背面换成彩虹镭射。", "priceCny": 3 },
 
-    { "id": "medal_pin", "kind": "physical", "icon": "🎖️", "name": "实体勋章", "blurb": "把你走到过的一个结局做成金属徽章。每枚都带验证码，能用你那一局重新推演一遍来核对。", "priceCny": 39, "requires": "ending" },
-    { "id": "poster_print", "kind": "physical", "icon": "🖼️", "name": "打印海报", "blurb": "把一个做完的决定的结局海报印出来，A3 哑光纸。", "priceCny": 29, "requires": "finished" },
+    { "id": "medal_pin", "kind": "physical", "icon": "🎖️", "name": "实体勋章", "blurb": "把你走到过的一个结局做成金属徽章。每枚都带专属核验码，可对应回你亲手玩出的那一局。", "priceCny": 39, "requires": "ending" },
+    { "id": "poster_print", "kind": "physical", "icon": "🖼️", "name": "打印海报", "blurb": "把你玩完一局的结局海报印出来，A3 哑光纸。", "priceCny": 29, "requires": "finished" },
 
-    { "id": "tip_milktea", "kind": "support", "icon": "🧋", "name": "请开发者喝杯奶茶", "blurb": "喜欢这个小游戏，就请做它的人喝一杯。会送你一个结局图鉴里的感谢徽章框。", "priceCny": 15, "grants": "tip_frame" },
+    { "id": "tip_milktea", "kind": "support", "icon": "🧋", "name": "请开发者喝杯奶茶", "blurb": "喜欢这个小游戏，就请作者喝杯奶茶吧。会送你一个结局图鉴里的感谢徽章框。", "priceCny": 15, "grants": "tip_frame" },
     { "id": "tip_frame", "kind": "badgeFrame", "icon": "🧋", "name": "感谢徽章框", "blurb": "结局图鉴里徽章那一栏的感谢边框。", "priceCny": 0, "hidden": true },
 
     { "id": "soon_abroad", "kind": "soon", "icon": "✈️", "name": "出国定居", "blurb": "出去还是留在国内：签证、语言、身份、父母。", "priceCny": 0 },

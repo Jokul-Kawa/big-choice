@@ -84,8 +84,8 @@ export function buildPoster(scn: Scenario, ens: Ensemble, wi: number, path: RunR
   const lnw0 = s.lnw0;
   const [n10, n90] = band(sorted((x) => x.endLnw));
   const netWorth: PosterStat = opt.hideAmounts
-    ? { label: `${years}年后净资产（比起点）`, value: pctChange(s.endLnw, lnw0), range: `${pctChange(n10, lnw0)} ~ ${pctChange(n90, lnw0)}` }
-    : { label: `${years}年后净资产`, value: yenShort(s.endLnw), range: `${yenShort(n10)} ~ ${yenShort(n90)}` };
+    ? { label: `${years}年后身家变化`, value: pctChange(s.endLnw, lnw0), range: `${pctChange(n10, lnw0)} ~ ${pctChange(n90, lnw0)}` }
+    : { label: `${years}年后净身家`, value: yenShort(s.endLnw), range: `${yenShort(n10)} ~ ${yenShort(n90)}` };
   // 2. free hours per week (Time stat = free / 50 × 100)
   const free = months.length ? months.reduce((t, m) => t + m.freeHours, 0) / months.length : 0;
   const [f10, f90] = band(sorted((x) => x.meanTime / 2));
@@ -95,13 +95,13 @@ export function buildPoster(scn: Scenario, ens: Ensemble, wi: number, path: RunR
   const stats: PosterStat[] = [
     netWorth,
     { label: '每周空闲', value: `${Math.round(free)}小时`, range: `${Math.round(f10)} ~ ${Math.round(f90)} 小时` },
-    { label: '平均心情', value: moodWord(mood), sub: `${signed(mood)} / 10`, range: `${signed(m10)} ~ ${signed(m90)}` },
+    { label: '平均心情', value: moodWord(mood), sub: `心情指数 ${signed(mood)}`, range: `${signed(m10)} ~ ${signed(m90)}` },
   ];
 
   const per100 = Math.round(a.endingShare * 100);
   const futuresLine = a.rarity === 'hidden'
     ? '隐藏结局：只有你的选择能走到这里'
-    : per100 === 0 ? '100种未来里一种都没有：是你的选择走出来的' : `100种未来里，有 ${per100} 种走到这个结局`;
+    : per100 === 0 ? '百里挑一的走势：全靠你的选择走出来的' : `100种未来里，有 ${per100} 种走到这个结局`;
   const last = months[months.length - 1];
   return {
     endingId: a.endingId,
@@ -115,7 +115,7 @@ export function buildPoster(scn: Scenario, ens: Ensemble, wi: number, path: RunR
     worldIndex: wi,
     years,
     futuresLine,
-    betterLine: `我的这条路比 ${Math.round(a.betterThan * 100)}/100 种未来过得好`,
+    betterLine: `这条路跑赢了 100 种未来里的 ${Math.round(a.betterThan * 100)} 种`,
     luck: a.luck,
     choices: a.choices,
     luckLine: `运气 ${signed(a.luck)} 分 · 选择 ${signed(a.choices)} 分`,
@@ -125,7 +125,7 @@ export function buildPoster(scn: Scenario, ens: Ensemble, wi: number, path: RunR
     endMood: last?.mood ?? 0,
     employed: last?.employed ?? false,
     sentence: opt.showSentence && scn.sentence ? scn.sentence : undefined,
-    footer: `人生沙盘 · 模拟推演，不是预测 · ${createdAt.getFullYear()}.${createdAt.getMonth() + 1}`,
+    footer: `人生沙盘 · 仅供推演参考，不是预测 · ${createdAt.getFullYear()}.${createdAt.getMonth() + 1}`,
   };
 }
 

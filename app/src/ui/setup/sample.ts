@@ -55,7 +55,7 @@ export function scenarioFromDraft(d: SetupDraft): Scenario {
       value: Math.round(a.value * r.b.grossRatio.ratio),
       min: a.min !== undefined ? Math.round(a.min * r.b.grossRatio.ratio) : undefined,
       max: a.max !== undefined ? Math.round(a.max * r.b.grossRatio.ratio) : undefined,
-      source: a.source === 'user' ? 'user' : 'derived', quote: r.b.grossRatio.quote, note: `= 世界A × ${r.b.grossRatio.ratio}（你说的比例）`,
+      source: a.source === 'user' ? 'user' : 'derived', quote: r.b.grossRatio.quote, note: `按世界A的 ${r.b.grossRatio.ratio} 倍估算（你刚才说的比例）`,
     };
   }
   return scn;

@@ -60,7 +60,7 @@ function AddPlan({ onDone }: { onDone: () => void }) {
       const cl = clampSimple(t.blocks, limits);
       setBlocks(cl.blocks); setNotes(cl.notes); setUsedAi(true);
       if (t.nearest) setMsg(t.nearest);
-    }).catch((e) => { setMsg(`${aiErrorText(e)}。用模板或积木自己拼也可以。`); setMsgErr(true); })
+    }).catch((e) => { setMsg(`${aiErrorText(e)}。直接选下面模板或手动加影响也行。`); setMsgErr(true); })
       .finally(() => { if (ctl.current === c) { ctl.current = null; setAiBusy(false); } });
   };
 
@@ -89,7 +89,7 @@ function AddPlan({ onDone }: { onDone: () => void }) {
         <div><span className="muted small">你的句子里提到：</span>{suggestions.map((s) => <button key={s} className="chip small" onClick={() => { setText(s); setMonthFromText(s); }}>{s}</button>)}</div>
       )}
       <div>
-        <span className="muted small">快捷模板（数字是假设值，可以改）：</span>
+        <span className="muted small">常用计划（数字都能改）：</span>
         {PLAN_TEMPLATES.map((t) => (
           <button key={t.id} className="chip small" onClick={() => {
             const cl = clampSimple(t.blocks(limits), limits);
@@ -101,11 +101,11 @@ function AddPlan({ onDone }: { onDone: () => void }) {
       {ai && !crisis && (
         <div className="custom-actions">
           {aiBusy
-            ? <><span className="muted" role="status">AI 正在翻译…</span><button className="btn ghost" onClick={() => ctl.current?.abort()}>取消</button></>
-            : <button className="btn" disabled={!text.trim()} onClick={translate}>🤖 让 AI 翻译</button>}
+            ? <><span className="muted" role="status">AI 正在帮你换算…</span><button className="btn ghost" onClick={() => ctl.current?.abort()}>取消</button></>
+            : <button className="btn" disabled={!text.trim()} onClick={translate}>🤖 让 AI 帮我换算</button>}
         </div>
       )}
-      {!ai && <p className="muted small">AI 没开：用模板或下面的积木。<AiSettingsLink label="开启 AI" /></p>}
+      {!ai && <p className="muted small">AI 没开，可以直接选常用计划或在下面手动加影响。<AiSettingsLink label="开启 AI" /></p>}
       {msg && <p className="realism small" role="status">{msg}{msgErr && <> <AiSettingsLink label="查看 AI 额度 / 更换密钥" /></>}</p>}
 
       <div className="plan-when">
@@ -122,7 +122,7 @@ function AddPlan({ onDone }: { onDone: () => void }) {
 
       <BlockEditor blocks={blocks} view={limits} notes={[...notes, ...final.notes]} onChange={(b) => { setBlocks(b); setNotes([]); setUsedAi(usedAi && b.length > 0); }} />
       {effects.length > 0 && <p className="preview-line">之后 12 个月：<PreviewArrows effects={effects} view={view} /></p>}
-      <p className="muted small">计划不是选择：它会用在所选世界的每一种未来里（包括后台 500 种），所以加了之后会重新推演。</p>
+      <p className="muted small">这是你定好的必经安排，加上后所选路线都会按它重新推演。</p>
       <div className="custom-actions">
         <button className="btn primary" disabled={busy || crisis || effects.length === 0 || chosen.length === 0} onClick={save}>{busy ? '推演中…' : '加入计划'}</button>
       </div>
@@ -149,7 +149,7 @@ export function PlannedEventsSheet({ onClose }: { onClose: () => void }) {
           <ul className="plan-list">
             {scn.plannedEvents.map((pe) => (
               <li key={pe.id}>
-                <span><b>{monthLabel(pe.month, scn)}</b> · {pe.text} <span className="muted small">（{worldNames(pe)}{pe.source === 'ai_assumed' ? ' · AI 翻译' : ''}）</span></span>
+                <span><b>{monthLabel(pe.month, scn)}</b> · {pe.text} <span className="muted small">（{worldNames(pe)}{pe.source === 'ai_assumed' ? ' · AI 换算' : ''}）</span></span>
                 <button className="link danger" disabled={busy} onClick={() => remove(pe.id)} aria-label={`删除计划 ${pe.text}`}>删除</button>
               </li>
             ))}

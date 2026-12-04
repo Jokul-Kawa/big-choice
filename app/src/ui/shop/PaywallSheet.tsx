@@ -61,7 +61,7 @@ function Unlocked({ item }: { item: CatalogItem }) {
   const screen = useGame((s) => s.screen);
   return (
     <div className="pw-actions">
-      <p className="pos pw-done" role="status">已解锁 ✓ 只存在这台设备上。</p>
+      <p className="pos pw-done" role="status">已解锁 ✓（仅保存在当前设备）</p>
       {slot && (equipped === item.cosmetic
         ? <span className="owned-tag">正在用</span>
         : <button className="btn primary" onClick={() => equip(slot, item.cosmetic as Equipped[typeof slot] as never)}>换上</button>)}
@@ -90,7 +90,7 @@ function Digital({ item, ctx }: { item: CatalogItem; ctx: PaywallContext }) {
   };
   return (
     <>
-      <p className="pw-line">{live ? '这个需要付费解锁。付款后马上就能用，只存在这台设备上。' : '这个需要付费解锁。支付功能正在接入，开通后可以在这里直接购买。'}</p>
+      <p className="pw-line">{live ? '付费解锁后马上就能用（仅保存在当前设备）。' : '支付功能还在接入中，开通后就能在这里直接解锁。'}</p>
       {ctx.blocked && <p className="pw-blocked">{ctx.blocked}</p>}
       <div className="pw-actions">
         {live && <button className="btn primary" disabled={!!ctx.blocked || pay === 'busy'} onClick={() => void buy()}>
@@ -110,13 +110,13 @@ function Physical({ item, ctx }: { item: CatalogItem; ctx: PaywallContext }) {
   const ending = ctx.endingId ? ENDING_BY_ID[ctx.endingId] : undefined;
   return (
     <>
-      <p className="pw-line"><b>实物定制即将开放。</b>现在还不能下单；点「我想要实物」告诉开发者，想要的人多了就先做。</p>
+      <p className="pw-line"><b>实物定制即将开放。</b>现在还不能下单；点下面「想要实物」告诉作者，想要的人多了就先做。</p>
       {item.id === 'medal_pin' && (ending ? (
-        <p className="pw-code">这枚勋章做的是「{ending.zh}」，你亲手走到过的结局。
-          {ctx.code ? <> 验证码 <code title="用这一局重新推演就能核对">{ctx.code}</code></> : <span className="muted"> 再走到一次就会生成验证码。</span>}</p>
+        <p className="pw-code">这枚勋章刻的是你亲手玩出的「{ending.zh}」结局。
+          {ctx.code ? <> 专属核验码 <code title="可对应回你亲手玩出的那一局">{ctx.code}</code></> : <span className="muted"> 再玩出一次就会生成核验码。</span>}</p>
       ) : <p className="muted small">只能做你走到过的结局：在结局图鉴里点那个结局上的「🏅 定制实体勋章」。</p>)}
       <div className="pw-actions">
-        <WantButton id={item.id} label="想要实物" />
+        <WantButton id={item.id} label="想要实物" doneLabel="已记下，我也想要" />
         <button className="btn ghost" onClick={closePaywall}>以后再说</button>
       </div>
     </>
@@ -160,7 +160,7 @@ export function PaywallSheet() {
         </div>
         <p className="muted small pw-blurb">{item.blurb}</p>
         {physical ? <Physical key={item.id} item={item} ctx={ctx} /> : <Digital key={item.id} item={item} ctx={ctx} />}
-        <p className="muted small pw-rules">只卖纪念品和装扮，不卖结局、勋章、运气或更准的结果；不买也能玩完整个游戏。</p>
+        <p className="muted small pw-rules">只卖纪念品和装扮，不影响概率和结果，不花钱也能免费玩全部内容。</p>
       </div>
     </div>
   );

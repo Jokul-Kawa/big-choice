@@ -84,10 +84,10 @@ function Keepsakes({ album, finished, onFoil }: { album: Album | null; finished:
       <article className="si">
         <ItemHead item={book} />
         <p className="muted small">{book.blurb}</p>
-        <div className="ks-mini" aria-hidden="true"><span>封面</span><span>几个世界</span><span>人生地图</span><span>结局和你的话</span></div>
+        <div className="ks-mini" aria-hidden="true"><span>封面</span><span>世界对比</span><span>人生地图</span><span>结局和你的话</span></div>
         <div className="si-actions">
           {ownBook ? <button className="btn primary small-btn" onClick={openKeepsake}>打开纪念册</button>
-            : <BuyButton item={book} blocked={finished ? undefined : '先玩完一个决定才能做纪念册'} />}
+            : <BuyButton item={book} blocked={finished ? undefined : '先玩完一局才能做纪念册'} />}
         </div>
         <WtpQuestion item={book} />
       </article>
@@ -107,7 +107,7 @@ function Keepsakes({ album, finished, onFoil }: { album: Album | null; finished:
           </div>
         )}
         <p className="muted small">已解锁 {earned.length}/{ENDINGS.length} 个结局；只有走到过的才能做成闪卡。</p>
-        <div className="si-actions"><BuyButton item={foil} blocked={earned.length ? undefined : '先走到一个结局'} /></div>
+        <div className="si-actions"><BuyButton item={foil} blocked={earned.length ? undefined : '先玩出一个结局再解锁'} /></div>
         <WtpQuestion item={foil} />
       </article>
     </div>
@@ -122,21 +122,21 @@ function Physical({ album, finished }: { album: Album | null; finished: number }
       <article className="si">
         <ItemHead item={medal} />
         <p className="muted small">{medal.blurb}</p>
-        {earned.length === 0 ? <p className="muted small">先走到一个结局，这里会出现它的验证码。</p> : (
+        {earned.length === 0 ? <p className="muted small">先玩出一个结局，这里会出现它的专属核验码。</p> : (
           <ul className="codes">
             {earned.map((e) => (
               <li key={e.endingId}><span>{ENDING_COPY[e.endingId]?.icon} {ENDING_BY_ID[e.endingId]?.zh ?? e.endingId}</span>
-                {e.proof ? <code title="用这一局重新推演就能核对">{e.proof.code}</code> : <span className="muted small">再走到一次就会生成验证码</span>}</li>
+                {e.proof ? <code title="可对应回你亲手玩出的那一局">{e.proof.code}</code> : <span className="muted small">再玩出一次就会生成核验码</span>}</li>
             ))}
           </ul>
         )}
-        <div className="si-actions"><BuyButton item={medal} /><WantButton id={medal.id} label="想要实物" /></div>
+        <div className="si-actions"><BuyButton item={medal} /><WantButton id={medal.id} label="想要实物" doneLabel="已记下" /></div>
       </article>
       <article className="si">
         <ItemHead item={print} />
         <p className="muted small">{print.blurb}</p>
-        <p className="muted small">{finished ? `你已经玩完 ${finished} 个决定，结局海报在结果页最下面「更多分析」里。` : '先玩完一个决定，就有自己的结局海报了。'}</p>
-        <div className="si-actions"><BuyButton item={print} /><WantButton id={print.id} label="想要实物" /></div>
+        <p className="muted small">{finished ? `你已经玩完 ${finished} 局了，结局海报在结果页最下面「更多分析」里。` : '先玩完一局，就有自己的结局海报了。'}</p>
+        <div className="si-actions"><BuyButton item={print} /><WantButton id={print.id} label="想要实物" doneLabel="已记下" /></div>
       </article>
     </div>
   );
@@ -164,7 +164,7 @@ function TipJar() {
         ) : qr ? (
           <button className="btn primary small-btn" onClick={() => { addTip(); claimItem(tip, 'gift'); }}>🧋 我已扫码支持</button>
         ) : (
-          <WantButton id={tip.id} label="想支持" />
+          <WantButton id={tip.id} label="想支持" doneLabel="收到心意" />
         )}
         {tips > 0 && <span className="muted small">你已经请了 {tips} 杯，谢谢！</span>}
       </div>
@@ -239,10 +239,10 @@ export function Shop() {
       {FEATURES.shopBeta && (
         <section className="beta-banner">
           <b>内测期间，这里的东西全部免费。</b>
-          <span>领一样，回答一个问题：正式版你会不会买。回答只存在这台设备上，最下面可以一键复制发给开发者。</span>
+          <span>领一样，回答一个问题：正式版你会不会买。回答只保存在本地，滑到最下面可以一键复制发给作者。</span>
         </section>
       )}
-      <p className="shop-rules muted small">这里只有纪念品、装扮和心意。不卖结局、勋章、更好的运气或更准的结果，不买也能玩完整个游戏。</p>
+      <p className="shop-rules muted small">这里只有纪念品、外观装扮和小小心意，绝不影响概率、结局和准度；一分不花也能完整玩全部内容。</p>
 
       {SECTIONS.map((sec) => (
         <section key={sec.id} className="panel shop-sec" id={`shop-${sec.id}`}>

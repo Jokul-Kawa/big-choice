@@ -63,7 +63,7 @@ export const useHousingSetup = create<HousingSetupState>((set) => ({
 export function draftPrice(d: HousingDraft): Num {
   if (d.priceFactor !== null) return { value: Math.round((typicalPrice(d.city) * d.priceFactor) / 10000) * 10000, source: 'user', note: '点选的总价' };
   if (d.reading.price) return d.reading.price;
-  return { value: typicalPrice(d.city), source: 'typical_table', note: `${d.city} 89㎡ 典型总价` };
+  return { value: typicalPrice(d.city), source: 'typical_table', note: `${d.city} 89㎡ 常见总价` };
 }
 
 export function housingScenarioFromDraft(d: HousingDraft): Scenario {

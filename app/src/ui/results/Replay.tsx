@@ -25,7 +25,7 @@ const optNameAt = (scn: Scenario, wi: number, months: MonthRecord[], kmId: strin
   if (d.kind === 'custom') return '自己的办法';
   const km = CONTENT.keyMoments[kmId];
   const label = km ? shortTitle(kmTextAt(km, scn, wi, months, t).label(d.optionId)) : d.optionId;
-  return label + (d.kind === 'auto' ? '（交给风格）' : '');
+  return label + (d.kind === 'auto' ? '（自动选的）' : '');
 };
 
 interface Row { meta: BranchMeta; current: boolean; decisions: Decision[]; result: RunResult; a: PathAnalysis }
@@ -78,7 +78,7 @@ function BranchCard({ wi, row, base, n }: { wi: number; row: Row; base: Row; n: 
         <div><dt>{scn!.horizonMonths / 12}年后净资产</dt><dd>{yenShort(last.netWorth)}{diff(last.netWorth, baseLast.netWorth, yenShort)}</dd></div>
         <div><dt>平均空闲</dt><dd>{Math.round(avgFree)} 小时/周{diff(avgFree, baseFree, (x) => `${Math.round(x)}`)}</dd></div>
         <div><dt>平均心情</dt><dd>{moodWord(avgMood)}</dd></div>
-        <div><dt>比几种未来好</dt><dd><b>{Math.round(row.a.betterThan * 100)}</b>/100</dd></div>
+        <div><dt>跑赢多少种未来</dt><dd><b>{Math.round(row.a.betterThan * 100)}</b>/100</dd></div>
       </dl>
       {!row.current && (
         <div className="br-actions">
@@ -113,7 +113,7 @@ function WorldBranches({ wi }: { wi: number }) {
             );
           })}
         </ol>
-      ) : <p className="muted">这个世界没有停下来让你选过（或都交给了自动风格）。</p>}
+      ) : <p className="muted">这条路没有停下来让你选过（或全都由系统自动选了）。</p>}
       {rows.length > 1 && base && (
         <div className="br-row" role="list">
           {rows.map((r, k) => <BranchCard key={r.meta.id} wi={wi} row={r} base={base} n={k + 1} />)}

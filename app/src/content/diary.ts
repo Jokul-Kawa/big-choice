@@ -21,11 +21,11 @@ export const DIARY = {
   firstDayOut: ['新的生活开始了，闹钟先关掉。', '第一天不用早起，有点不习惯。', '日历翻开新的一页，先给自己列个计划。'],
   firstDayBuild: ['第一天当老板，先把桌子椅子搬进来。', '营业执照还没下来，事情已经一大堆了。', '自己干的第一天，没人催，也没人发工资。'],
   firstDayStay: ['又是普通的周一。另一个你今天出发了。', '老地方，老工位，老同事。', '决定留下的第一天，咖啡还是那个味道。'],
-  risk: ['{t}。人生总是突然来一下。', '{t}……先深呼吸。', '{t}。今天不太顺。'],
+  risk: ['{t}，生活总爱搞突然袭击。', '{t}……先深呼吸。', '{t}，这个月真不太顺。'],
   boost: ['{t}！今晚加个鸡腿。', '{t}，好事来敲门了。', '{t}，嘴角压不住了。'],
   milestone: ['{t}，存款终于有点样子了。', '{t}！截图留念。', '{t}。打工人的小确幸。', '{t}，离自由又近了一小步。', '{t}，奖励自己一杯奶茶。'],
   warn: ['电量只剩 1%，需要充电。', '身体在报警：该歇歇了。', '早上起不来，晚上睡不着。'],
-  neutral: ['{t}。', '{t}，生活又起了点波澜。'],
+  neutral: ['{t}。', '{t}，日子又添了点插曲。'],
   choice: ['决定了：{t}。', '就这么定了：{t}。'],
   bonus: ['年终奖到账 {t}！先截图发给自己。', '年终奖 {t} 到账，钱包鼓起来了。'],
   searching: ['投了 20 份简历，收到 1 个已读。', '面试官说：回去等通知。', '在家煮面，研究招聘软件。'],
@@ -36,7 +36,7 @@ export const DIARY = {
   overtime: ['又加班到十点，发量 -1。', '周报写到怀疑人生。', '工位上的绿萝都比你先下班。', '外卖又是那家黄焖鸡。'],
   commute: ['通勤路上读完了一本书（其实是刷手机）。', '地铁上站着睡着了。', '早高峰被挤成了一张照片。'],
   low: ['周日晚上就开始焦虑周一。', '最近有点累，什么都不想做。', '深夜刷手机到两点。'],
-  high: ['下班看到晚霞，觉得值了。', '这个月心情不错，像开了美颜。', '和朋友吃了顿火锅，快乐 +1。'],
+  high: ['下班看到晚霞，觉得值了。', '这个月心情不错，看什么都顺眼。', '和朋友吃了顿火锅，快乐 +1。'],
   freeTime: ['周末去爬山了。', '学了一首吉他曲（只会前奏）。', '终于有时间自己做饭了。'],
   spending: ['这个月花得比赚得多，钱包在哭。', '看了眼余额，默默关掉了购物车。'],
 } as const;
@@ -55,8 +55,8 @@ export const DIARY_STUDY: Record<Exclude<LifeState, 'working' | 'searching' | 'r
   admitted: ['上岸了，终于睡了个好觉。', '拿到拟录取通知，先截图发家族群。', '等开学的日子，先把作息调回来。', '提前翻了翻研究生要读的书，看了两页又放下了。'],
   onboarding: ['体检、政审，一项一项过。', '公示期，每天刷一遍名单。', '等报到的日子，先把作息调回来。'],
   enrolled: ['组会前一晚，PPT 做到两点。', '导师说"再改改"，这是第五版了。', '数据又跑崩了，从头再来。', '食堂的麻辣烫吃到第37次。', '看文献看到怀疑人生。', '和师兄师姐聊了聊，又燃起来了。'],
-  studying: ['这个月在学东西，没有收入。', '笔记记了一大本。', '学累了，出门走了一圈。', '今天学会了一个新东西，有点得意。'],
-  waiting: ['等下一步的日子，作息有点乱。', '这段时间不上学也不上班，有点不习惯。', '在家等消息，手机不敢静音。'],
+  studying: ['这个月在埋头进修，还没进账。', '笔记记了一大本。', '学累了，出门走了一圈。', '啃下了一个一直卡壳的难点，有点得意。'],
+  waiting: ['空窗过渡的日子，作息都有点乱了。', '这段时间不上学也不上班，有点不习惯。', '在家等消息，手机不敢静音。'],
 };
 
 /** First-day lines while studying or preparing (month 1). */
@@ -77,12 +77,12 @@ export const DIARY_VARIANTS: { pool: DiaryPool | 'study' | 'firstStudy'; when: T
   // 出国读研 and 转行 (custom templates): their own study months.
   { pool: 'study', when: { kinds: ['custom.abroad.1'] }, lines: ['第一次用英文做汇报，手一直在抖。', '小组作业，组员来自四个国家。', '作业赶完，天已经亮了。', '跟家里视频，先算一下时差。', '自己做饭，厨艺突飞猛进。', '周末坐火车去了隔壁城市。'] },
   { pool: 'firstStudy', when: { kinds: ['custom.abroad.1'] }, lines: ['落地了，先办电话卡和银行卡。', '宿舍很小，窗外的天很蓝。', '第一顿饭，在超市研究了半小时调料。'] },
-  { pool: 'study', when: { kinds: ['custom.reskill.1'] }, lines: ['课上讲的东西，晚上回来再练一遍。', '作业卡住了，在论坛上找到了答案。', '同班同学有比我小的，也有比我大的。', '做了第一个小作品，自己看了好几遍。'] },
+  { pool: 'study', when: { kinds: ['custom.reskill.1'] }, lines: ['课上讲的东西，晚上回来再练一遍。', '作业卡住了，在网上搜半天终于找到解法。', '同班同学有比我小的，也有比我大的。', '做了第一个小作品，自己看了好几遍。'] },
   { pool: 'firstStudy', when: { kinds: ['custom.reskill.1'] }, lines: ['报的课今天开课，换了个新笔记本。', '第一节课，坐在了第一排。'] },
   // Template worlds whose first day isn't "staying" or "a new job".
   { pool: 'firstDayStay', when: { kinds: ['custom.abroad.0'] }, lines: ['上班的日子照常过。另一个你在收拾去留学的行李。', '老地方，熟悉的早高峰。'] },
   { pool: 'firstDayStay', when: { kinds: ['custom.baby.0'] }, lines: ['日子照旧。另一个你在准备迎接一个小家伙。', '先不急，把手头的事情理一理。'] },
-  { pool: 'firstDayStay', when: { kinds: ['custom.baby.1'] }, lines: ['决定要孩子了，先去做了个体检。', '和另一半一起列了一张"要准备的东西"清单。'] },
+  { pool: 'firstDayStay', when: { kinds: ['custom.baby.1'] }, lines: ['决定要孩子了，先去做了个体检。', '和另一半一起列了张备孕和待产清单。'] },
   { pool: 'firstDayStay', when: { kinds: ['custom.sidejob.0'] }, lines: ['下班就是下班，今晚早点睡。', '决定好好休息，先把周末留给自己。'] },
   { pool: 'firstDayStay', when: { kinds: ['custom.sidejob.1'] }, lines: ['下班后打开电脑，副业第一天。', '副业的准备清单列了一长串。'] },
   { pool: 'firstDayStay', when: { kinds: ['custom.car.0'] }, lines: ['继续坐地铁，打车软件又更新了。', '不买车，先把钱留在卡里。'] },
@@ -106,7 +106,7 @@ export const DIARY_VARIANTS: { pool: DiaryPool | 'study' | 'firstStudy'; when: T
   { pool: 'freeTime', when: { kinds: ['custom.baby.1'], fromMonth: 10 }, lines: ['周末一家人去公园。', '学会了单手冲奶粉。'] },
   { pool: 'springFestival', when: { kinds: ['custom.baby.1'], fromMonth: 10 }, lines: ['第一次带孩子回家过年，行李一半是尿不湿。', '年夜饭吃到一半，孩子哭了。'] },
   // A side job after work.
-  { pool: 'high', when: { kinds: ['custom.sidejob.1'], fromMonth: 3 }, lines: ['副业这个月又有进账，心里踏实。', '有人夸你的副业做得好，开心了一整天。'] },
+  { pool: 'high', when: { kinds: ['custom.sidejob.1'], fromMonth: 3 }, lines: ['副业这个月又有进账，心里踏实。', '收到客户夸你做得专业，开心了一整天。'] },
   { pool: 'low', when: { kinds: ['custom.sidejob.1'] }, lines: ['下班还要干活，有点撑不住。', '最近有点累，什么都不想做。'] },
 ];
 

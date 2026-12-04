@@ -102,10 +102,10 @@ export const COMMUTE_MIN: Record<Tier, Ranged> = {
 // ---------- D. Savings ----------
 /** Savings tap-question bands → value with range (the band is the player's own answer). */
 export const SAVINGS_BANDS = {
-  lt50k: { label: '<5万', value: 25000, min: 2000, max: 50000 },
+  lt50k: { label: '5万以内', value: 25000, min: 2000, max: 50000 },
   '50to200k': { label: '5–20万', value: 110000, min: 50000, max: 200000 },
   '200to500k': { label: '20–50万', value: 320000, min: 200000, max: 500000 },
-  gt500k: { label: '>50万', value: 700000, min: 500000, max: 1200000 },
+  gt500k: { label: '50万以上', value: 700000, min: 500000, max: 1200000 },
 } as const;
 export type SavingsBand = keyof typeof SAVINGS_BANDS;
 /** Used only when the player skips the savings question. */
@@ -180,7 +180,7 @@ export const STUDENT_LIVING: Record<Tier, Ranged> = {
 /** Family-support tap answer → monthly allowance while studying or preparing (the band is the player's answer; the amounts are assumptions). */
 export const FAMILY_SUPPORT = {
   none: { label: '靠自己', factor: 0 },
-  some: { label: '有一点', factor: 0.8 },
+  some: { label: '帮补一点', factor: 0.8 },
   yes: { label: '家里能支持', factor: 1.4 },
 } as const; // allowance = factor × student living costs for the city tier (assumption)
 export type FamilySupport = keyof typeof FAMILY_SUPPORT;
@@ -227,11 +227,11 @@ export const TYPICAL_AREA_SQM = 89;
 
 /** Household savings bands for the housing pack (the band is the player's own answer). */
 export const HOUSING_SAVINGS_BANDS = {
-  lt300k: { label: '<30万', value: 200000, min: 80000, max: 300000 },
+  lt300k: { label: '30万以内', value: 200000, min: 80000, max: 300000 },
   '300to600k': { label: '30–60万', value: 450000, min: 300000, max: 600000 },
   '600kto1m': { label: '60–100万', value: 800000, min: 600000, max: 1000000 },
   '1to2m': { label: '100–200万', value: 1400000, min: 1000000, max: 2000000 },
-  gt2m: { label: '>200万', value: 2600000, min: 2000000, max: 3500000 },
+  gt2m: { label: '200万以上', value: 2600000, min: 2000000, max: 3500000 },
 } as const;
 export type HousingSavingsBand = keyof typeof HOUSING_SAVINGS_BANDS;
 

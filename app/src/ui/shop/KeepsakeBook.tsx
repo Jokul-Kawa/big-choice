@@ -27,8 +27,8 @@ function PickGame() {
   const go = useGame((s) => s.go);
   const [games, setGames] = useState<SavedGame[] | null>(null);
   useEffect(() => { void listGames().then((g) => setGames(g.filter((x) => x.finished))); }, []);
-  if (!games) return <p className="muted">正在找你玩完的决定…</p>;
-  if (!games.length) return <p className="muted">还没有玩完的决定。先去玩一局，看到结局以后就能做成纪念册。</p>;
+  if (!games) return <p className="muted">正在读取你玩过的记录…</p>;
+  if (!games.length) return <p className="muted">还没有走到结局的记录。先去玩完一局，就能做成纪念册啦。</p>;
   return (
     <ul className="ks-pick">
       {games.map((g) => (
@@ -62,7 +62,7 @@ export function KeepsakeBook() {
       setStatus('手机 / 微信不支持一次存多张图，请点下面每一页的「存这一页」逐页长按保存。');
       return;
     }
-    setStatus(lite ? '正在生成图片（每页 1240×1754）…' : '正在生成高清图片（每页 2480×3508）…');
+    setStatus(lite ? '正在生成纪念册图片…' : '正在生成高清打印版图片…');
     try {
       for (let i = 0; i < 4; i++) {
         const svg = refs.current[i];
@@ -102,25 +102,25 @@ export function KeepsakeBook() {
           <h2>{ITEM.name}</h2>
           <p className="muted">{ITEM.blurb}</p>
           <Price item={ITEM} />
-          <BuyButton item={ITEM} blocked={ready ? undefined : '先玩完一个决定'} />
+          <BuyButton item={ITEM} blocked={ready ? undefined : '先玩完一局'} />
         </section>
       ) : !ready || !model ? (
         <section className="panel no-print">
-          <h2>选一个玩完的决定</h2>
+          <h2>选一局做成纪念册</h2>
           <PickGame />
         </section>
       ) : (
         <>
           <WtpQuestionBlock />
           <section className="panel ks-controls no-print">
-            <label className="ps-toggle"><input type="checkbox" checked={opt.hideAmounts} onChange={(e) => setOpt({ ...opt, hideAmounts: e.target.checked })} /> 隐藏金额（只显示变化百分比）</label>
+            <label className="ps-toggle"><input type="checkbox" checked={opt.hideAmounts} onChange={(e) => setOpt({ ...opt, hideAmounts: e.target.checked })} /> 隐藏具体金额（只看变化幅度）</label>
             <label className="ps-toggle"><input type="checkbox" checked={opt.showSentence} onChange={(e) => setOpt({ ...opt, showSentence: e.target.checked })} /> 封面写上我当初纠结的那句话</label>
-            <label className="ps-toggle"><input type="checkbox" checked={lite} onChange={(e) => setLite(e.target.checked)} /> 手机轻量尺寸（1240×1754，更快且防闪退；取消勾选为 300 dpi 打印尺寸）</label>
+            <label className="ps-toggle"><input type="checkbox" checked={lite} onChange={(e) => setLite(e.target.checked)} /> 手机省流版（生成更快、不易闪退；取消勾选导出高清打印版）</label>
             <div className="ks-actions">
               {!mobile && <button className="btn primary" onClick={() => void saveAll()}>保存 4 页{lite ? '图片' : '高清图片'}</button>}
               <button className={mobile ? 'btn primary' : 'btn'} onClick={printBook}>打印 / 存成 PDF</button>
             </div>
-            <p className="muted small">{mobile ? '点每一页下面的「存这一页」，弹出大图后长按即可存到相册。' : 'A4 大小，每页最高 300 dpi，打印出来也清楚。'}图片只在你的设备上生成，不会上传。打印时选「A4、无边距」效果最好。</p>
+            <p className="muted small">{mobile ? '点每一页下面的「存这一页」，弹出大图后长按即可存到相册。' : '标准 A4 高清画质，打印出来也清楚。'}图片在本地生成，不会上传。打印时选「A4、无边距」效果最好。</p>
             {status && <p className="muted" role="status">{status}</p>}
           </section>
           <section className="ks-pages">

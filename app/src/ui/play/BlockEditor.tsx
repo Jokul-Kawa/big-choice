@@ -22,8 +22,8 @@ function Line({ b, view, onChange, onRemove }: { b: SimpleBlock; view: LimitView
   const g = limitsFor(b.kind, view);
   const set = (p: Partial<SimpleBlock>) => onChange({ ...b, ...p, src: 'user' });
   const valueLabel: Partial<Record<SimpleKind, string>> = {
-    salary: '工资倍数', cash: '金额（负数=花钱）', expense: '每月（负数=省钱）', income: '每月收入', hours: '每周小时',
-    mood: '心情', feeling: '感受', risk: '机会倍数', job: '找工作月数',
+    salary: '工资变成几倍', cash: '一次性金额（负数=花钱）', expense: '每月开销变化（负数=省钱）', income: '每月新收入', hours: '每周小时数',
+    mood: '心情变化', feeling: '长期感受', risk: '发生概率倍数', job: '找工作月数',
   };
   const show = (x: number) => (b.kind === 'salary' || b.kind === 'risk' ? `×${x.toFixed(2)}` : ['cash', 'expense', 'income'].includes(b.kind) ? `¥${Math.round(x).toLocaleString()}` : String(x));
   return (

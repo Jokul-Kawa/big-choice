@@ -42,7 +42,7 @@ export function ActionDeckButton({ wi, clock, disabled }: { wi: number; clock: n
               <button type="button" className="link" onClick={() => setOpen(false)}>关闭</button>
             </div>
             <p className="muted small">
-              将在下个月（第 <b>{targetMonth}</b> 个月）立刻生效，直接改写这个世界的现金、时间或心情。每个世界每局最多可用 {TACTIC_LIMIT} 次（剩余 <b>{left}</b> 次）。
+              将在下个月（第 <b>{targetMonth}</b> 个月）立刻生效，直接影响这条路的存款、时间或心情。每条路每局最多可用 {TACTIC_LIMIT} 次（剩余 <b>{left}</b> 次）。
             </p>
             <div className="tac-grid">
               {TACTICS.map((t) => {

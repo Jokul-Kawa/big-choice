@@ -137,12 +137,12 @@ export function KeyMomentCard({ wi: pendingWorld, turn }: { wi: number; turn?: s
         ) : (
           <div className="km-back">
             <p>{km.trigger.kind === 'risk' && risk
-              ? <>这件事每年发生的机会：<b>{risk.baseRate.label}</b>。</>
-              : p.roll ? <>考试结果：这一关通过的机会约 <b>{Math.round(p.roll.prob * 100)}%</b>（{world.exams?.find((x) => x.id === p.roll!.trackId)?.baseRate.label ?? '假设'}），这次掷出来没过。</>
-              : km.trigger.kind === 'scheduled' || km.trigger.kind === 'exam' ? <>这是你之前的选择安排好的时刻（{monthLabel(p.t, scn!)}）。</>
-              : km.trigger.kind === 'checkin' ? <>这是固定的回顾时刻（{monthLabel(p.t, scn!)}）。</>
-                : km.trigger.kind === 'age' ? <>你在这个时间点满 {km.trigger.age} 岁。</> : <>你的心情连续几个月很低，触发了这个时刻。</>}</p>
-            <p>在 100 种可能的未来里，大约 <b>{Math.round(share * 100)}</b> 种会遇到它。</p>
+              ? <>这件事每年发生的可能：<b>{risk.baseRate.label}</b>。</>
+              : p.roll ? <>考试结果：这一关通过率约 <b>{Math.round(p.roll.prob * 100)}%</b>（{world.exams?.find((x) => x.id === p.roll!.trackId)?.baseRate.label ?? '估算'}），这次运气差了点，没过。</>
+              : km.trigger.kind === 'scheduled' || km.trigger.kind === 'exam' ? <>按你之前的选择，自然走到了这一步（{monthLabel(p.t, scn!)}）。</>
+              : km.trigger.kind === 'checkin' ? <>过了一整年，停下来回头看看（{monthLabel(p.t, scn!)}）。</>
+                : km.trigger.kind === 'age' ? <>你在这个时间点满 {km.trigger.age} 岁。</> : <>你的心情连续几个月偏低，触发了这个时刻。</>}</p>
+            <p>按统计，大约有 <b>{Math.round(share * 100)}%</b> 的可能遇到这件事。</p>
             <ul className="km-why-opts">
               {p.options.map((o) => (
                 <li key={o.id}><b>{txt.label(o.id)}</b>：<Tags t={o.tags} />
@@ -150,7 +150,7 @@ export function KeyMomentCard({ wi: pendingWorld, turn }: { wi: number; turn?: s
                 </li>
               ))}
             </ul>
-            <p className="muted">箭头 = 未来12个月相对"什么都不改、照现在这样过"的变化，一个箭头≥10%，两个≥30%。概率是假设值，可在设置里看来源。</p>
+            <p className="muted">箭头表示未来一年的大致影响（1 个箭头影响一般，2 个影响较大）；发生概率按常见情况估算，仅供参考。</p>
           </div>
         )}
     </div>

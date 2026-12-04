@@ -158,7 +158,7 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
         setQuickInput(isBuiltinAi(res.settings) ? '' : res.settings.apiKey);
         setFeedback({
           ok: true,
-          text: `${res.fromShareCode ? '已导入体验配置' : `已自动识别为「${res.presetLabel.split('（')[0]}」`}并开启 AI（用时 ${(res.ms / 1000).toFixed(1)} 秒）`,
+          text: `${res.fromShareCode ? '已用好友体验码' : `已自动识别为「${res.presetLabel.split('（')[0]}」`}并开启 AI（用时 ${(res.ms / 1000).toFixed(1)} 秒）`,
         });
       })
       .catch((e) => {
@@ -185,7 +185,7 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
       setCopiedShare(true);
       setTimeout(() => setCopiedShare(false), 2600);
     } catch {
-      setFeedback({ ok: false, text: '当前浏览器不支持自动复制，请在高级设置里查看配置' });
+      setFeedback({ ok: false, text: '当前浏览器不支持自动复制，请展开下方「手动选平台、本机模型与隐私说明」查看' });
     }
   };
 
@@ -193,7 +193,7 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
     pingAbort.current?.abort();
     setAiExplicitOff(true);
     save({ ...settings, enabled: false });
-    setFeedback({ ok: true, text: '已关闭 AI，游戏继续用本地智能规则运行' });
+    setFeedback({ ok: true, text: '已关闭 AI，照常可以正常玩' });
   };
 
   const quickPlatforms = presets.filter((p) => ['siliconflow', 'deepseek', 'bailian', 'kimi', 'openai'].includes(p.id));
@@ -201,9 +201,9 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
     <div className="ai-card">
       <div className="ai-card-head">
         <h3>⚡ 1 步快速开启</h3>
-        <span className="ai-badge">直连目标平台 · 不跨厂泄露密钥</span>
+        <span className="ai-badge">直连你选的平台 · 密钥不发给别人</span>
       </div>
-      <p className="muted small">先选密钥所属平台再粘贴密钥（特殊前缀密钥或好友体验码可直接粘贴）；密钥只发往你选中的唯一平台。</p>
+      <p className="muted small">先选你领密钥的平台，再粘贴密钥（好友体验码直接贴就行）；密钥只会发给你选的这一家。</p>
       <div className="ai-presets" role="group" aria-label="选择密钥所属平台">
         {quickPlatforms.map((p) => (
           <button key={p.id} type="button" className={`chip${preset?.id === p.id ? ' on' : ''}`}
@@ -225,7 +225,7 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
       </div>
       <label className="ai-row check">
         <input type="checkbox" checked={!!s.sessionOnly} onChange={(e) => upd({ sessionOnly: e.target.checked })} />
-        仅本次会话保存密钥（关闭标签页后自动清除，更安全）
+        关掉页面后自动清除密钥（更安全）
       </label>
       <button type="button" className="btn primary ai-cta" disabled={busyText !== null} onClick={enableQuick}>
         {busyText ?? '✨ 验证并开启 AI'}
@@ -238,7 +238,7 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
           </a>
         ))}
       </div>
-      <p className="muted small">不想折腾密钥也没关系：游戏本地已经内置智能识别；自定义页面里还支持「零密钥·复制给豆包/DeepSeek 帮填」。</p>
+      <p className="muted small">不想折腾密钥也没关系，不开 AI 也能正常玩；自定义决定时还能直接复制给手机里的豆包 / DeepSeek / Kimi 帮填。</p>
     </div>
   );
 
@@ -252,7 +252,7 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
             <span>✅ AI 已开启 · 当前：<b>{currentLabel(settings, presets, status)}</b></span>
             <span className="ai-status-acts">
               <button type="button" className="link" onClick={() => void copyShareLink()}>
-                {copiedShare ? '✓ 已复制好友链接' : '🔗 复制好友免配置链接'}
+                {copiedShare ? '✓ 已复制分享链接' : '🔗 复制分享链接给朋友'}
               </button>
               <button type="button" className="link danger" onClick={turnOff}>关闭</button>
             </span>
@@ -260,9 +260,9 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
         )}
         {copiedShare && <p className="muted small">发给信任的亲友，点开即可一键开启同样的 AI（链接含当前密钥/口令，请勿发公开群）。</p>}
 
-        <p className="muted small">不开 AI 也能直接玩全部模板和自定义；开了 AI 后会自动估算更细的参数。<b>所有结局数字仍由本机引擎算出</b>，AI 不替你做决定。</p>
+        <p className="muted small">不开 AI 也能玩全部场景；开了 AI 只是帮你把开头估得更细。<b>所有账目和结局都按真实规则算出</b>，AI 不瞎编，也不替你做决定。</p>
 
-        {status === null && <p className="muted small">正在检查内置免费通道…</p>}
+        {status === null && <p className="muted small">正在检查免费 AI 额度…</p>}
 
         {status?.available && (
           <div className={`ai-card ai-card-builtin${livePro ? ' pro' : liveRem === 0 ? ' exhausted' : ''}`}>
@@ -274,12 +274,12 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
             </div>
             {livePro ? (
               <p className="muted small">
-                尊享每日 {proDaily} 次内置高速 AI（无需密钥，打开即用）{expiresAt ? ` · 有效期：${expiresAt}` : ''}。
+                每天可用 {proDaily} 次内置 AI，不用填密钥，打开就能用{expiresAt ? ` · 有效期：${expiresAt}` : ''}。
               </p>
             ) : (
               <>
                 <p className="muted small">
-                  每人每天免费试用 <b>{status.dailyLimit} 次</b>（不用注册和密钥，打开即用），次日 08:00 自动重置；超出后需开通付费畅玩卡继续使用。
+                  每人每天免费试用 <b>{status.dailyLimit} 次</b>（不用注册和密钥，打开就能用），第二天早 8 点刷新；用完可开畅玩卡，或贴自己的密钥继续。
                 </p>
                 {status.needsPasscode && (
                   <input
@@ -310,7 +310,7 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
                         立即开通（¥{proPrice}/月）↗
                       </a>
                     ) : (
-                      <p className="muted small">线上自动收款通道接入中；现支持购买后输入专属解锁码直接生效。</p>
+                      <p className="muted small">在线支付还在接入中，拿到解锁码后直接在下面输入就能激活。</p>
                     )}
                   </div>
                   <div className="ai-key-row">
@@ -362,7 +362,7 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
               <input type="password" value={s.apiKey} onChange={(e) => upd({ apiKey: e.target.value })} placeholder={preset && !preset.needsKey ? '本机模型无需密钥' : 'sk-...'} autoComplete="off" aria-label="手动密钥" /></label>
             <label className="ai-row check">
               <input type="checkbox" checked={!!s.sessionOnly} onChange={(e) => upd({ sessionOnly: e.target.checked })} />
-              仅本次会话保存密钥（关闭页面后自动清除）
+              关掉页面后自动清除密钥（更安全）
             </label>
             <label className="ai-row"><span>最多等 {s.timeoutSec} 秒</span>
               <input type="range" min={5} max={180} step={5} value={s.timeoutSec} onChange={(e) => upd({ timeoutSec: Number(e.target.value) })} aria-label="超时秒数" /></label>
@@ -370,7 +370,7 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
               <b>会发出去什么？</b>
               <ul>
                 <li>只发你写的那句话和选项概况（手机号、身份证号、银行卡号、邮箱会先被抹掉），绝不发存款、真实工资和存档。</li>
-                <li>发往：<code>{active && isBuiltinAi(settings) ? '本站内置转发（/api/ai）' : host || '（未填地址）'}</code>。</li>
+                <li>发往：<code>{active && isBuiltinAi(settings) ? '本站自带的 AI 服务' : host || '（未填地址）'}</code>。</li>
               </ul>
             </div>
             <div className="ai-actions">

@@ -126,7 +126,7 @@ export const useCustomSetup = create<CustomSetupState>((set, get) => ({
     set({
       worlds: nextWorlds,
       preAiWorlds: base,
-      aiDraftSummary: draft.summary || 'AI 已按你的描述填好参考参数（灰字可改）',
+      aiDraftSummary: draft.summary || 'AI 已按你的描述估好参考数字（灰字随时可改）',
       autoDraftPending: false,
       ...(draft.horizonYears ? { horizonYears: draft.horizonYears } : {}),
       ...(draft.cityTier && !s.picks.tapped.includes('cityTier') ? { cityTier: draft.cityTier } : {}),

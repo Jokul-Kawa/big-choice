@@ -227,10 +227,10 @@ function DioramaImpl({ world, rec, initialCash, tags, onTag, reducedMotion }: Di
       <Person x={person[0]} y={person[1]} mood={mood} suitcase={!employed} burnout={burnout} />
       {milestone && !reducedMotion && <g className="sparkle">{[0, 1, 2, 3].map((i) => <text key={i} x={140 + i * 18} y={150 - (i % 2) * 12}>✦</text>)}</g>}
 
-      {tags.house ? <Tag x={P(hu, hv, 58)[0]} y={P(hu, hv, 58)[1]} label={`房子：${tags.house}个猜测值`} onClick={() => onTag('house')} /> : null}
-      {tags.office ? <Tag x={ft[0] + 16} y={ft[1] - 4} label={`公司：${tags.office}个猜测值`} onClick={() => onTag('office')} /> : null}
-      {tags.route ? <Tag x={routeMid[0]} y={routeMid[1] - 12} label="通勤：猜测值" onClick={() => onTag('route')} /> : null}
-      {tags.coins ? <Tag x={P(0.4, 0.84, 44)[0]} y={P(0.4, 0.84, 44)[1]} label="存款：猜测值" onClick={() => onTag('coins')} /> : null}
+      {tags.house ? <Tag x={P(hu, hv, 58)[0]} y={P(hu, hv, 58)[1]} label={`房子：${tags.house}项估算`} onClick={() => onTag('house')} /> : null}
+      {tags.office ? <Tag x={ft[0] + 16} y={ft[1] - 4} label={`公司：${tags.office}项估算`} onClick={() => onTag('office')} /> : null}
+      {tags.route ? <Tag x={routeMid[0]} y={routeMid[1] - 12} label="通勤：系统估算" onClick={() => onTag('route')} /> : null}
+      {tags.coins ? <Tag x={P(0.4, 0.84, 44)[0]} y={P(0.4, 0.84, 44)[1]} label="存款：系统估算" onClick={() => onTag('coins')} /> : null}
     </svg>
   );
 }

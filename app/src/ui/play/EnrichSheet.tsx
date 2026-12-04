@@ -16,7 +16,7 @@ import type { AiLineWhen, Num, Scenario } from '../../engine/types.ts';
 import { AiSettingsLink } from '../ai/AiSettings.tsx';
 import '../ai/ai.css';
 
-const SRC_SHORT: Record<string, string> = { typical_table: '典型', template: '模板', derived: '推算', research_default: '研究默认', ai_assumed: 'AI 估', user: '你填的' };
+const SRC_SHORT: Record<string, string> = { typical_table: '参考均值', template: '默认', derived: '推算', research_default: '参考', ai_assumed: 'AI 估', user: '自己填' };
 const WHEN_LABEL: Record<AiLineWhen, string> = { working: '上班时', resting: '休息时', searching: '找工作时', studying: '读书备考时', building: '起步时', any: '任何时候' };
 
 function fmt(input: Pick<EnrichGuess['input'], 'unit' | 'scale'>, v: number): string {
@@ -85,12 +85,12 @@ export function EnrichSheet({ onClose }: { onClose: () => void }) {
   let body: React.ReactNode;
   if (crisis) body = <p className="help-line" role="alert">{HELP_LINE}</p>;
   else if (!ready) {
-    body = <p className="muted">AI 没开：不开也能完整地玩。开了以后，AI 会按你的选择把猜的数字、可能遇到的事和日记写得更贴近每个选项。<AiSettingsLink label="去开启 AI" /></p>;
+    body = <p className="muted">AI 没开：不开也能完整地玩。开了以后，AI 会按你的选择把估算的数字、可能遇到的事和日记写得更贴近每个选项。<AiSettingsLink label="去开启 AI" /></p>;
   } else if (phase === 'running') {
     body = (
       <div className="enrich-run" role="status">
         <p><span className="spinner-s" aria-hidden="true" /> AI 正在细化每个选项…已等 {secs} 秒（最多 {enrichTimeoutSec(settings)} 秒）</p>
-        <p className="muted small">发出去的只有：你的那句话、选项名、年龄段、城市级别、有没有伴侣、还是猜的那些典型值。你自己填的数字不会发。</p>
+        <p className="muted small">发出去的只有：你的那句话、选项名、年龄段、城市级别、有没有伴侣，以及还没改的那些估算参考值。你自己填的数字不会发。</p>
         <div className="custom-actions"><button className="btn ghost" onClick={() => { cancel(); setPhase('idle'); }}>取消</button></div>
       </div>
     );
@@ -117,7 +117,7 @@ export function EnrichSheet({ onClose }: { onClose: () => void }) {
     <div className="sheet-overlay" role="dialog" aria-modal="true" aria-label="让 AI 细化选项" onClick={onClose}>
       <div className="sheet enrich-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head"><h2>🤖 让 AI 细化选项</h2><button className="link" onClick={onClose}>关闭</button></div>
-        <p className="muted small">AI 只能动「猜的」数字（还在典型范围内）、加几件这个选项特有的事和几句日记；结果仍由本机的 500 种未来算出，AI 不给结论，也不改你填的数。</p>
+        <p className="muted small">AI 只能微调还没改的估算数字（还在合理范围内）、加几件这个选项特有的事和几句日记；结果仍由本机的 500 种未来算出，AI 不给结论，也不改你填的数。</p>
         {body}
         {phase === 'review' && result && (
           <div className="custom-actions">
@@ -159,13 +159,13 @@ function Review({ scn, r, ticked, toggle }: { scn: Scenario; r: Enrichment; tick
               <label key={v.id} className="enrich-item">
                 <input type="checkbox" checked={ticked.has(v.id)} onChange={() => toggle(v.id)} />
                 <span>
-                  <span><b>{v.guess.input.label}</b>：{SRC_SHORT[v.guess.current.source] ?? '猜的'} {fmt(v.guess.input, v.guess.current.value)} → <b className="ai-val">AI 估 {fmt(v.guess.input, v.value)}</b></span>
+                  <span><b>{v.guess.input.label}</b>：{SRC_SHORT[v.guess.current.source] ?? '估算'} {fmt(v.guess.input, v.guess.current.value)} → <b className="ai-val">AI 估 {fmt(v.guess.input, v.value)}</b></span>
                   {v.clamped && <span className="muted small">（AI 原来的数超出范围 {fmt(v.guess.input, v.guess.min)}–{fmt(v.guess.input, v.guess.max)}，已拉回）</span>}
                   {v.reason && <span className="enrich-why">{v.reason}</span>}
                 </span>
               </label>
             ))}
-            {evs.length > 0 && <h4>可能遇到的事（也会进后台 500 种未来）</h4>}
+            {evs.length > 0 && <h4>可能遇到的事（也会计入随机推演）</h4>}
             {evs.map((e) => (
               <label key={e.id} className="enrich-item">
                 <input type="checkbox" checked={ticked.has(e.id)} onChange={() => toggle(e.id)} />
@@ -187,7 +187,7 @@ function Review({ scn, r, ticked, toggle }: { scn: Scenario; r: Enrichment; tick
           </section>
         );
       })}
-      {r.dropped.length > 0 && <p className="muted small">另有 {r.dropped.length} 条不合规矩（不在列表里、超出数量或写了数字和建议），已丢掉。</p>}
+      {r.dropped.length > 0 && <p className="muted small">另有 {r.dropped.length} 条超范围或不太合适的建议，已自动跳过。</p>}
     </div>
   );
 }
@@ -204,7 +204,7 @@ function Applied({ scn }: { scn: Scenario }) {
     <div className="enrich-review">
       <p>已应用 AI 细化（{new Date(ai.appliedAt).toLocaleDateString('zh-CN')}）：</p>
       <ul className="enrich-applied">
-        {ai.values.map((v) => <li key={`${v.worldIndex}-${v.key}`}>{worldName(scn, v.worldIndex)} · {v.label}：{SRC_SHORT[v.before.source] ?? '猜的'} {shown(scn, v.key, v.before)} → AI 估 {shown(scn, v.key, v.after)}</li>)}
+        {ai.values.map((v) => <li key={`${v.worldIndex}-${v.key}`}>{worldName(scn, v.worldIndex)} · {v.label}：{SRC_SHORT[v.before.source] ?? '估算'} {shown(scn, v.key, v.before)} → AI 估 {shown(scn, v.key, v.after)}</li>)}
         {ai.events.map((e) => <li key={`${e.worldIndex}-${e.riskId}`}>{worldName(scn, e.worldIndex)} · 🤖{e.title}</li>)}
         {ai.lines.length > 0 && <li>{ai.lines.length} 句日记（日记里带 🤖 的就是）</li>}
       </ul>

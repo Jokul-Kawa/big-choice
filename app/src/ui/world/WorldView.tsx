@@ -163,7 +163,7 @@ export function WorldView({ world, wi, rec, initialCash, tags, onTag, reducedMot
       </div>
       {!focus && TAGS.map(([o, a]) => (tags[o] ? (
         <button key={o} className="qtag3" style={{ left: `var(--a-${a}-x, -99px)`, top: `var(--a-${a}-y, -99px)` }}
-          aria-label={`${TAG_LABEL[o]}：${tags[o]}个猜测值`} title={`${TAG_LABEL[o]}有 ${tags[o]} 个数是猜的，点一下改成你自己的`} onClick={() => onTag(o)}>?</button>
+          aria-label={`${TAG_LABEL[o]}：${tags[o]}项估算`} title={`${TAG_LABEL[o]}有 ${tags[o]} 项是先估的，点一下改成你的真实情况`} onClick={() => onTag(o)}>?</button>
       ) : null))}
       {cinemaStage}
       {children}

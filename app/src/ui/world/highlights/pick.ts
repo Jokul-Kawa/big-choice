@@ -172,7 +172,7 @@ function priceDropFrom(months: MonthRecord[], t: number, linked: boolean): Highl
   if (!rec.housing?.owns || !prev?.housing?.owns || !prev.housing.homeValue) return null;
   const drop = 1 - rec.housing.homeValue / prev.housing.homeValue;
   if (drop <= 0) return null;
-  return make('pricedrop', { dropPct: drop, bookLoss: prev.housing.homeValue - rec.housing.homeValue, history: recent(months, t), sinceBuy: false }, t, { title: '房价下挫', priority: 80 });
+  return make('pricedrop', { dropPct: drop, bookLoss: prev.housing.homeValue - rec.housing.homeValue, history: recent(months, t), sinceBuy: false }, t, { title: '房价跌了', priority: 80 });
 }
 
 function bonusFrom(rec: MonthRecord, t: number, linked: boolean): Highlight | null {

@@ -24,9 +24,9 @@ function SaveImageBody({ item, close }: { item: ImagePreview; close: () => void 
     try {
       const f = new File([item.blob], item.filename, { type: 'image/png' });
       await navigator.share({ files: [f], title: item.title });
-      setMsg('已调起系统分享 ✓');
+      setMsg('已打开分享菜单 ✓');
     } catch (e) {
-      if ((e as { name?: string })?.name !== 'AbortError') setMsg('没能调起分享，请直接长按上方图片保存。');
+      if ((e as { name?: string })?.name !== 'AbortError') setMsg('分享没打开，直接长按上面的图片保存就行。');
     }
   };
 
@@ -42,8 +42,8 @@ function SaveImageBody({ item, close }: { item: ImagePreview; close: () => void 
           <img src={item.url} alt={item.title} className="img-save-preview" />
         </div>
         <div className="img-save-actions">
-          {canShare && <button className="btn primary" onClick={() => void share()}>系统分享 / 存到相册</button>}
-          {!wx && <a className="btn ghost" href={item.url} download={item.filename}>下载原图文件</a>}
+          {canShare && <button className="btn primary" onClick={() => void share()}>分享或存到相册</button>}
+          {!wx && <a className="btn ghost" href={item.url} download={item.filename}>直接下载图片</a>}
           <button className="btn ghost" onClick={close}>完成</button>
         </div>
         {msg && <p className="muted small" role="status">{msg}</p>}

@@ -28,7 +28,7 @@ describe('poster model', () => {
   it('uses the engine numbers: ending, share, percentile, luck and choices, life map', () => {
     const m = buildPoster(scn, ens, wi, result, a, DEFAULT_POSTER);
     expect(m.endingId).toBe(result.summary!.endingId);
-    expect(m.betterLine).toContain(`${Math.round(a.betterThan * 100)}/100`);
+    expect(m.betterLine).toContain(String(Math.round(a.betterThan * 100)));
     expect(m.luck).toBe(a.luck);
     expect(m.choices).toBe(a.choices);
     expect(m.moodBands).toHaveLength(scn.horizonMonths);

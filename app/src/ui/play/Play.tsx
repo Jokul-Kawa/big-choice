@@ -54,9 +54,13 @@ function Meter() {
   const scn = useGame((s) => s.scn)!;
   const r = realness(scn);
   return (
-    <div className="meter" title="真实度：你提供的数字占比（按重要程度加权）">
+    <div className="meter" title="真实度：你自己填的真实情况占比（按重要程度加权）">
       <span className="meter-bar"><span style={{ width: `${Math.round(r.ratio * 100)}%` }} /></span>
-      <span className="meter-text">真实度：你给了 <b>{r.mine}</b> 个数字，<b>{r.guesses}</b> 个是猜的</span>
+      <span className="meter-text">
+        {r.guesses === 0
+          ? '真实度：已全按你的实际情况算'
+          : <>真实度：已填 <b>{r.mine}</b> 项，<b>{r.guesses}</b> 项是估算的</>}
+      </span>
     </div>
   );
 }
@@ -227,7 +231,13 @@ function WorldPanel({ wi, phone = false, visible = true, turn }: { wi: number; p
           <span className="w-status">{busy ? '高光时刻' : deciding ? '⏸ 等你做决定' : finished ? '已走完' : on ? '▶ 推演中' : status}</span>
           <span className="w-head-btns">
             {started && !finished && <ActionDeckButton wi={wi} clock={clock} disabled={deciding || busy} />}
-            {guesses > 0 && <button className={`w-tune${tune ? ' on' : ''}`} onClick={() => (tune ? setTune(null) : openTune('all'))} title="这个世界里有些数是按你的城市、年龄猜的，可以改成你自己的"><UiIcon name="edit" size={12} /> 改数字 <b>{guesses}</b><span className="w-tune-more"> 个是猜的</span></button>}
+            {guesses > 0 && (
+              <button className={`w-tune${tune ? ' on' : ''}`} onClick={() => (tune ? setTune(null) : openTune('all'))} title={`有 ${guesses} 项是先按你的城市和年龄大概估的，点这里可以改成你的真实情况`}>
+                <UiIcon name="edit" size={12} />
+                <span>填真实情况</span>
+                <span className="w-tune-more">· <b>{guesses}</b> 项估算</span>
+              </button>
+            )}
           </span>
         </div>
       </header>
@@ -321,7 +331,7 @@ function CompareBoard() {
     <section className="compare" aria-label="同一时间对比">
       <div className="cmp-title">
         <b>{month === 0 ? '决定那天' : `第 ${month} 个月`}</b>
-        <span className="muted">{month === 0 ? '还没开始，大家起点一样' : '（每个世界都走到了这里）谁更好'}</span>
+        <span className="muted">{month === 0 ? '还没开始，大家起点一样' : '同期对比 · 眼下谁占优'}</span>
       </div>
       <div className="cmp-grid">
         {rows.map((row) => {
@@ -404,13 +414,13 @@ function TuneMenu({ onGuesses, onPlans, onEnrich, meter = false }: { onGuesses: 
       {open && (
         <div className="tune-pop" role="menu">
           {meter && <div className="tune-meter"><Meter /></div>}
-          <button className="tune-item" onClick={() => { setOpen(false); onGuesses(); }}>❓ 改猜测的数字<span className="muted">让世界更像你</span></button>
+          <button className="tune-item" onClick={() => { setOpen(false); onGuesses(); }}>✏️ 填真实情况<span className="muted">把估算的数改成你自己的</span></button>
           <button className="tune-item" onClick={() => { setOpen(false); onPlans(); }}>📌 加一个计划{scn.plannedEvents.length ? `（已有 ${scn.plannedEvents.length}）` : ''}<span className="muted">比如第2年结婚</span></button>
-          <button className="tune-item" onClick={() => { setOpen(false); onEnrich(); }}>🤖 让 AI 细化选项{scn.ai ? '（已用）' : ''}<span className="muted">{scn.ai ? enrichedText(scn) : '每个选项的数字、意外和日记更贴近它'}</span></button>
+          <button className="tune-item" onClick={() => { setOpen(false); onEnrich(); }}>🤖 AI 细化剧情{scn.ai ? '（已用）' : ''}<span className="muted">{scn.ai ? enrichedText(scn) : '细化数字、意外和日记'}</span></button>
           <HighlightToggles />
           <SfxToggle />
           <label className="tune-item">
-            <span>🎲 后台风格<span className="muted">500 种未来自动怎么选</span></span>
+            <span>🎲 自动决策风格<span className="muted">遇到岔路时默认怎么替你选</span></span>
             <select value={scn.style} onChange={(e) => void changeStyle(e.target.value as Style)}>
               {(Object.keys(STYLE_LABEL) as Style[]).map((s) => <option key={s} value={s}>{STYLE_LABEL[s]}</option>)}
             </select>
@@ -464,8 +474,8 @@ function CompareStrip({ onOpen }: { onOpen: () => void }) {
   const rows = compareRows(scn, paths, month);
   return (
     <button className="ph-cmp" onClick={onOpen} aria-haspopup="dialog"
-      aria-label={`谁更好（${month === 0 ? '决定那天' : `第 ${month} 个月`}）：${rows.map((r) => `${STAT_META[r.k].label}${leaderOf(r) < 0 ? '差不多' : `${letter(leaderOf(r))} 更${r.better}`}`).join('，')}。点开看详细对比`}>
-      <span className="ph-cmp-t">谁更好<small>{month === 0 ? '决定那天' : `第${month}月`}</small></span>
+      aria-label={`眼下谁占优（${month === 0 ? '决定那天' : `第 ${month} 个月`}）：${rows.map((r) => `${STAT_META[r.k].label}${leaderOf(r) < 0 ? '差不多' : `${letter(leaderOf(r))} 更${r.better}`}`).join('，')}。点开看详细对比`}>
+      <span className="ph-cmp-t">谁占优<small>{month === 0 ? '决定那天' : `第${month}月`}</small></span>
       <span className="ph-cmp-items" aria-hidden="true">
         {rows.map((r) => {
           const m = STAT_META[r.k], l = leaderOf(r);
@@ -625,7 +635,7 @@ export function Play() {
           )}
         </div>
         {dock}
-        {cmpOpen && <PhoneSheet title="谁更好" onClose={closeCmp}><CompareBoard /></PhoneSheet>}
+        {cmpOpen && <PhoneSheet title="眼下谁占优" onClose={closeCmp}><CompareBoard /></PhoneSheet>}
         {sheets}
         <PhoneCoach worldName={scn.options[cur].name} n={n} />
       </div>

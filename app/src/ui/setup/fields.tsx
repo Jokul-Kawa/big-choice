@@ -37,8 +37,8 @@ export function Chips<T extends string | number>({ value, options, onPick, label
         const on = value === v || isGuess(v);
         return (
           <button key={String(v)} role="radio" aria-checked={on} className={isGuess(v) ? 'chip guess' : on ? 'chip on' : 'chip'} onClick={() => onPick(v)}
-            title={isGuess(v) ? '先猜的，点一下就算你选的' : undefined}>
-            {isGuess(v) && <span className="q" aria-label="猜的">?</span>}{l}
+            title={isGuess(v) ? '系统先帮你估了一个，点一下就能改' : undefined}>
+            {isGuess(v) && <span className="q" aria-label="系统估算">?</span>}{l}
           </button>
         );
       })}
@@ -49,7 +49,7 @@ export function Chips<T extends string | number>({ value, options, onPick, label
 /** Where a question's answer comes from, next to its heading: a guess, last game's answer, or nothing (tapped now). */
 export function PickTag({ state }: { state: 'guess' | 'remembered' | 'stated' | 'mine' }) {
   if (state === 'mine') return null;
-  const text = state === 'guess' ? '? 先猜的，点一下就改' : state === 'remembered' ? '上次你选的' : '你说的';
+  const text = state === 'guess' ? '? 先估的，不对就改' : state === 'remembered' ? '上次选的' : '你刚才说的';
   return <span className={`pick-tag ${state}`}>{text}</span>;
 }
 
@@ -65,15 +65,15 @@ export function StartRow({ session, onSession, onStart, disabled, guesses }: {
   return (
     <>
       <div className="session-row">
-        <span className="muted">中途停下来让你选：</span>
+        <span className="muted">中途遇到关键选择：</span>
         <div className="seg small" role="group" aria-label="时长">
-          <button className={session === 'quick' ? 'on' : ''} aria-pressed={session === 'quick'} onClick={() => onSession('quick')}>快速（最多停3次）</button>
-          <button className={session === 'normal' ? 'on' : ''} aria-pressed={session === 'normal'} onClick={() => onSession('normal')}>正常（最多停6次）</button>
+          <button className={session === 'quick' ? 'on' : ''} aria-pressed={session === 'quick'} onClick={() => onSession('quick')}>快速（最多选3次）</button>
+          <button className={session === 'normal' ? 'on' : ''} aria-pressed={session === 'normal'} onClick={() => onSession('normal')}>正常（最多选6次）</button>
         </div>
       </div>
       <div className="start-row quick-start">
         <button className="btn primary big qs-go" disabled={disabled} onClick={onStart}>直接开始推演 →</button>
-        <span className="qs-hint">{guesses > 0 ? `${guesses} 项先按猜的算，` : ''}数字都可以在推演里改</span>
+        <span className="qs-hint">{guesses > 0 ? `有 ${guesses} 项先帮你估着，` : ''}玩的时候随时能改成真实情况</span>
       </div>
     </>
   );

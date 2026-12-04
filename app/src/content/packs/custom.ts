@@ -24,15 +24,15 @@ const assumption = (label: string) => ({ kind: 'assumption' as const, label });
 export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
   C1: {
     id: 'C1', pack: 'custom', title: '收入断了', icon: 'box', heavy: true, priority: 10,
-    story: '这条路的收入突然停了：生意做不下去，或者活儿没了。', trigger: { kind: 'risk', riskId: 'layoff' }, allowCustom: true,
+    story: '收入突然断了：生意周转不开，或者手头彻底没了单子。', trigger: { kind: 'risk', riskId: 'layoff' }, allowCustom: true,
     options: [
-      { id: 'back_to_work', label: '回去上班', hint: '开始找一份普通工作：一般3个月左右（2–6个月），工资按你这个年龄的典型水平', riskLevel: 'low', tags: ['job_change'],
+      { id: 'back_to_work', label: '回去上班', hint: '开始找份普通工作：一般 3 个月左右（2–6 个月），工资按同龄人常见水平算', riskLevel: 'low', tags: ['job_change'],
         effects: [{ kind: 'job', action: 'search', salaryRef: 'fallback', months: n(3, 2, 6), salaryMultiplier: n(1, 0.85, 1.1) }, { kind: 'moodShock', value: -1 }] },
       { id: 'retry', label: '歇3个月再来一次', hint: '3个月没收入，然后重新开始，收入约为之前的50%–110%', riskLevel: 'high',
         effects: [{ kind: 'job', action: 'start', startDelay: 3, salaryMultiplier: n(0.8, 0.5, 1.1), startCard: '重新开张' }, { kind: 'moodShock', value: -1 }] },
-      { id: 'odd_jobs', label: '先接点零活', hint: '1个月内有收入，但只有典型工资的60%–80%', riskLevel: 'mid',
+      { id: 'odd_jobs', label: '先接点零活', hint: '1 个月内能有进账，但只有普通上班工资的 60%–80%', riskLevel: 'mid',
         effects: [{ kind: 'job', action: 'search', salaryRef: 'fallback', months: n(1), salaryMultiplier: n(0.7, 0.6, 0.8) },
-          { kind: 'emotionItem', tag: 'other', name: '将就', score: n(-1.5), residual: 0.5, halfLifeMonths: 6 }] },
+          { kind: 'emotionItem', tag: 'other', name: '打零工将就', score: n(-1.5), residual: 0.5, halfLifeMonths: 6 }] },
     ],
     auto: {
       cautious: [{ pick: 'back_to_work' }],
@@ -42,9 +42,9 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
   },
   C3: {
     id: 'C3', pack: 'custom', title: '该开始赚钱了', icon: 'calendar', priority: 8,
-    story: '按计划，没有收入的日子到头了。', trigger: { kind: 'checkin', month: 7 }, allowCustom: true,
+    story: '按计划，没收入的起步期总算熬过去了。', trigger: { kind: 'checkin', month: 7 }, allowCustom: true,
     options: [
-      { id: 'go', label: '按计划开始', hint: '从这个月起开始有收入，按这条路设定的月收入算', riskLevel: 'mid', effects: [{ kind: 'job', action: 'start', startCard: '开始有收入' }] },
+      { id: 'go', label: '按计划开始', hint: '从这个月起按预期开始进账', riskLevel: 'mid', effects: [{ kind: 'job', action: 'start', startCard: '开始有收入' }] },
       { id: 'wait', label: '再等3个月', hint: '再晚3个月才有收入，这期间照样花钱；心情好一点', riskLevel: 'high',
         effects: [{ kind: 'keyMoment', id: 'C3', delay: 3 }, { kind: 'moodShock', value: 1 }] },
       { id: 'smaller', label: '先少赚点也行', hint: '马上开始，但收入只有计划的50%–90%', riskLevel: 'low',
@@ -58,13 +58,13 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     id: 'C4', pack: 'custom', title: '该找工作了', icon: 'calendar', priority: 8,
     story: '按计划，休息或读书的日子结束了，要开始找工作。', trigger: { kind: 'checkin', month: 7 }, allowCustom: true,
     options: [
-      { id: 'search', label: '开始找工作', hint: '一般3个月左右找到（1–6个月），工资约为这条路月收入的85%–105%', riskLevel: 'mid',
+      { id: 'search', label: '开始找工作', hint: '一般 3 个月左右能找到（1–6 个月），薪资大概在预期月薪的 85%–105%', riskLevel: 'mid',
         effects: [{ kind: 'job', action: 'search', months: n(3, 1, 6), salaryMultiplier: n(0.95, 0.85, 1.05) }] },
       { id: 'wait', label: '再歇3个月', hint: '再晚3个月才开始找，这期间照样花钱；心情好一点', riskLevel: 'high',
         effects: [{ kind: 'keyMoment', id: 'C4', delay: 3 }, { kind: 'moodShock', value: 1 }] },
-      { id: 'quick', label: '降点要求快点上岗', hint: '1个月内上岗，工资只有这条路月收入的75%–90%', riskLevel: 'low',
+      { id: 'quick', label: '降点要求快点上岗', hint: '1 个月内就能上班，但薪资只有预期月薪的 75%–90%', riskLevel: 'low',
         effects: [{ kind: 'job', action: 'search', months: n(1), salaryMultiplier: n(0.85, 0.75, 0.9) },
-          { kind: 'emotionItem', tag: 'other', name: '将就', score: n(-1), residual: 0.5, halfLifeMonths: 6 }] },
+          { kind: 'emotionItem', tag: 'other', name: '降薪将就', score: n(-1), residual: 0.5, halfLifeMonths: 6 }] },
     ],
     auto: { cautious: [{ pick: 'search' }], balanced: [{ pick: 'search' }], bold: [{ pick: 'search' }] },
     // D58: one story per situation instead of "休息或读书的日子结束了".
@@ -82,10 +82,10 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     story: '自己干满一年了。账本、口碑和精力都摆在眼前，接下来一年你想怎么走？', trigger: { kind: 'checkin', month: 12 }, requires: ['employed'], allowCustom: true,
     options: [
       { id: 'stay', label: '稳步经营', hint: '投入和收入照旧，继续把现有业务做稳', riskLevel: 'low', effects: [] },
-      { id: 'expand', label: '加码推广冲一把', hint: '花¥2万做推广、未来半年每周多忙6小时；五成半机会收入涨25%，没冲起来就白花这笔钱', riskLevel: 'high',
+      { id: 'expand', label: '加码推广冲一把', hint: '花 ¥2 万做推广、未来半年每周多忙 6 小时；过半机会收入涨 25%，没冲起来钱就打水漂', riskLevel: 'high',
         effects: [{ kind: 'cash', amount: n(-20000), category: 'one_off' }, { kind: 'hours', timeKind: 'work', deltaPerWeek: n(6), months: 6 },
           { kind: 'chance', prob: 0.55, then: [{ kind: 'salary', multiplier: n(1.25) }, { kind: 'moodShock', value: 2 }], else: [{ kind: 'moodShock', value: -1 }] }] },
-      { id: 'lean', label: '收缩节奏保现金', hint: '每周少忙6小时、未来一年每月少花¥800，收入约少10%，轻松一点', riskLevel: 'mid',
+      { id: 'lean', label: '放慢节奏保现金', hint: '每周少忙 6 小时、未来一年每月少花 ¥800，收入约少 10%，轻松一点', riskLevel: 'mid',
         effects: [{ kind: 'hours', timeKind: 'work', deltaPerWeek: n(-6) }, { kind: 'expense', monthlyDelta: n(-800), months: 12, category: 'living' },
           { kind: 'salary', multiplier: n(0.9) }, { kind: 'moodShock', value: 1 }] },
     ],
@@ -124,10 +124,10 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
       { id: 'nursery', label: '送家附近托育班', hint: '未来14个月每月多花¥2600，每周少带娃10小时，终于能喘口气', riskLevel: 'mid',
         effects: [{ kind: 'expense', monthlyDelta: n(2600), months: 14, category: 'living' }, { kind: 'hours', timeKind: 'care', deltaPerWeek: n(-10), months: 14 },
           { kind: 'moodShock', value: 2 }] },
-      { id: 'slow_pace', label: '主动放慢工作节奏', hint: '每周少工作6小时、收入约少8%，有更多精力陪娃成长、不再焦虑', riskLevel: 'low',
+      { id: 'slow_pace', label: '主动放慢工作节奏', hint: '未来两年每周少工作 6 小时、收入约少 8%，有更多精力陪娃、不再焦虑', riskLevel: 'low',
         effects: [{ kind: 'hours', timeKind: 'work', deltaPerWeek: n(-6), months: 24 }, { kind: 'salary', multiplier: n(0.92), months: 24 },
           { kind: 'emotionItem', tag: 'family_proximity', name: '踏实陪娃', score: n(1.8), residual: 0.6, halfLifeMonths: 8, months: 24 }] },
-      { id: 'grit', label: '咬牙硬扛靠周末补觉', hint: '不花额外钱也不降薪，但未来一年容易疲惫、健康警报机会上升', riskLevel: 'high',
+      { id: 'grit', label: '咬牙硬扛靠周末补觉', hint: '不多花钱也不降薪，但未来一年会很累，身体出状况的风险变高', riskLevel: 'high',
         effects: [{ kind: 'moodShock', value: -2 }, { kind: 'riskScale', riskId: 'health', factor: 1.6, months: 12 }] },
     ],
     auto: {
@@ -146,7 +146,7 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
           { kind: 'emotionItem', tag: 'pride_status', name: '用心培养', score: n(1.2), residual: 0.6, halfLifeMonths: 10, months: 24 }] },
       { id: 'private', label: '上私立双语园', hint: '未来两年每月多花¥2600，接送方便、环境舒心，钱包压力变大', riskLevel: 'high',
         effects: [{ kind: 'expense', monthlyDelta: n(2600), months: 24, category: 'living' },
-          { kind: 'emotionItem', tag: 'comfort_space', name: '省心好园所', score: n(2), residual: 0.6, halfLifeMonths: 10, months: 24 }] },
+          { kind: 'emotionItem', tag: 'comfort_space', name: '省心的好幼儿园', score: n(2), residual: 0.6, halfLifeMonths: 10, months: 24 }] },
     ],
     auto: {
       cautious: [{ pick: 'public' }],
@@ -160,7 +160,7 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     options: [
       { id: 'leave', label: '夫妻轮流请假照看', hint: '花¥1500看病、这个月少干10小时陪护，虽然累但自己看着最放心', riskLevel: 'low',
         effects: [{ kind: 'cash', amount: n(-1500), category: 'event' }, { kind: 'hours', timeKind: 'work', deltaPerWeek: n(-3), months: 1 }, { kind: 'moodShock', value: -1 }] },
-      { id: 'private_clinic', label: '去私立儿科少排队', hint: '花¥3800快速看诊少熬夜折腾，不耽误白天节奏', riskLevel: 'mid',
+      { id: 'private_clinic', label: '去私立儿科少排队', hint: '花 ¥3800 少排队少折腾，不耽误白天上班', riskLevel: 'mid',
         effects: [{ kind: 'cash', amount: n(-3800), category: 'event' }] },
       { id: 'family_help', label: '请老人连夜来搭把手', hint: '花¥1200看病、老人帮着照应白天，欠一份人情有点心疼父母', riskLevel: 'low',
         effects: [{ kind: 'cash', amount: n(-1200), category: 'event' }, { kind: 'emotionItem', tag: 'family_proximity', name: '心疼老人奔波', score: n(-0.8), months: 6 }] },
@@ -177,7 +177,7 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     options: [
       { id: 'hold_wait', label: '按自己节奏来，先把家底攒厚', hint: '预算与生活不变，偶尔有点催生压力，但自由度拉满', riskLevel: 'low',
         effects: [{ kind: 'emotionItem', tag: 'family_proximity', name: '催生念叨', score: n(-0.6), residual: 0.4, halfLifeMonths: 6, months: 12 }] },
-      { id: 'prepare_fund', label: '设立专项育儿储备金', hint: '未来两年每月多存¥1000进储备金（略微压缩日常开销），心里更有底气', riskLevel: 'mid',
+      { id: 'prepare_fund', label: '专门攒一笔育儿基金', hint: '未来两年每月多存 ¥1000 当育儿备用（稍微省点日常开销），心里更有底气', riskLevel: 'mid',
         effects: [{ kind: 'expense', monthlyDelta: n(-1000), months: 24, category: 'living' },
           { kind: 'emotionItem', tag: 'security', name: '有备无患', score: n(1.2), residual: 0.6, halfLifeMonths: 8, months: 24 }] },
       { id: 'travel_enjoy', label: '趁二人世界先痛快玩一趟', hint: '花¥1.4万去趟向往已久的长途旅行，把自由时光过尽兴', riskLevel: 'high',
@@ -194,7 +194,7 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     id: 'B0B', pack: 'custom', title: '等了三年，现在想法变了吗？', icon: 'calendar', priority: 8,
     story: '距离当初决定"再等等"已经过去三年，存款和状态都有了变化。接下来的两年打算怎么走？', trigger: { kind: 'checkin', month: 36 }, allowCustom: true,
     options: [
-      { id: 'keep_free', label: '还是享受当下，继续二人世界', hint: '维持轻装自由的节奏，财务和空闲时间继续领先', riskLevel: 'low',
+      { id: 'keep_free', label: '还是享受当下，继续二人世界', hint: '继续轻装上阵，手头宽裕，时间也全归自己', riskLevel: 'low',
         effects: [{ kind: 'emotionItem', tag: 'comfort_space', name: '自在笃定', score: n(1.5), residual: 0.7, halfLifeMonths: 12, months: 24 }] },
       { id: 'upgrade_home', label: '把省下的钱拿来改善生活', hint: '花¥2万升级居家与旅行体验，把两人的小日子过精致', riskLevel: 'mid',
         effects: [{ kind: 'cash', amount: n(-20000), category: 'one_off' }, { kind: 'moodShock', value: 3 }] },
@@ -229,7 +229,7 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     },
   },
   CAR2: {
-    id: 'CAR2', pack: 'custom', title: '雨天小刮蹭与突发维修', icon: 'storm', priority: 8,
+    id: 'CAR2', pack: 'custom', title: '雨天蹭了车，还得换轮胎', icon: 'storm', priority: 8,
     story: '晚高峰下雨视线差，地库转弯蹭到柱子，车门凹了一块还要换两条胎。', trigger: { kind: 'risk', riskId: 'car_incident' }, allowCustom: true,
     options: [
       { id: 'insure', label: '直接4S店走保险省心修', hint: '自付加上次年保费上浮约花¥3500，省时省心', riskLevel: 'mid',
@@ -248,7 +248,7 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     story: '三年车贷快还清了，车子刚好过了最值钱的头三年。接下来两年怎么安排？', trigger: { kind: 'checkin', month: 36 }, allowCustom: true,
     options: [
       { id: 'keep', label: '还完贷款继续开，越开越香', hint: '维持现状，没有月供后每个月手头宽裕一大截', riskLevel: 'low', effects: [{ kind: 'moodShock', value: 2 }] },
-      { id: 'maintain', label: '做次大保养 + 升级车机舒适件', hint: '一次花¥8000焕然一新，开起来更顺手', riskLevel: 'mid',
+      { id: 'maintain', label: '做次大保养，顺便给车升个级', hint: '一次花 ¥8000 焕然一新，开起来更顺手', riskLevel: 'mid',
         effects: [{ kind: 'cash', amount: n(-8000), category: 'one_off' }, { kind: 'emotionItem', tag: 'comfort_space', name: '爱车焕新', score: n(1.5), months: 18 }] },
       { id: 'sell_car', label: '觉得用车不多，干脆卖车回血', hint: '二手车卖出拿回¥6万现金、每月少花¥1100养车费，但单程通勤多15分钟', riskLevel: 'high',
         effects: [{ kind: 'cash', amount: n(60000), category: 'other_income' }, { kind: 'expense', monthlyDelta: n(-1100), category: 'living' },
@@ -264,8 +264,8 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     id: 'CAR0', pack: 'custom', title: '没车满一年：省下的钱怎么花？', icon: 'calendar', priority: 8,
     story: '一年没背车贷也没交停车费，银行卡数字涨得挺快；不过碰上下雨天和拎重物，还是会念叨一下。', trigger: { kind: 'checkin', month: 12 }, allowCustom: true,
     options: [
-      { id: 'keep_public', label: '继续公共交通，把钱全攒下', hint: '零额外开销，存款滚雪球最快', riskLevel: 'low', effects: [] },
-      { id: 'taxi_free', label: '干脆实现「打车自由」', hint: '每月多花¥650预算随便打专车，单程通勤省10分钟、舒适度大涨', riskLevel: 'mid',
+      { id: 'keep_public', label: '继续坐地铁公交，把钱全攒下', hint: '不多花一分钱，存款攒得最快', riskLevel: 'low', effects: [] },
+      { id: 'taxi_free', label: '干脆实现「打车自由」', hint: '每月多拿 ¥650 出来随便打车，单程通勤省 10 分钟、舒服不少', riskLevel: 'mid',
         effects: [{ kind: 'expense', monthlyDelta: n(650), category: 'living' }, { kind: 'commute', deltaMinutesOneWay: n(-10) },
           { kind: 'emotionItem', tag: 'comfort_space', name: '打车自由', score: n(1.8), residual: 0.6, halfLifeMonths: 10 }] },
       { id: 'weekend_rent', label: '节假日租车自驾玩', hint: '每月摊下来多花¥350租车出游，不用养车也能看风景', riskLevel: 'mid',
@@ -298,11 +298,11 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     id: 'F1', pack: 'custom', title: '省钱满一年：消费诱惑找上门', icon: 'coin', priority: 8,
     story: '自己做饭、克制购物坚持了一整年，账上确实多了一大块；可大促和朋友约旅游看着也真眼馋。', trigger: { kind: 'checkin', month: 12 }, allowCustom: true,
     options: [
-      { id: 'stay_frugal', label: '守住极简纪律，一分不多花', hint: '存款继续狂奔，但心里偶尔有点憋屈', riskLevel: 'low',
+      { id: 'stay_frugal', label: '继续咬牙省，一分不多花', hint: '存款继续狂奔，但心里偶尔有点憋屈', riskLevel: 'low',
         effects: [{ kind: 'emotionItem', tag: 'security', name: '自律的底气', score: n(0.8), months: 12 }, { kind: 'moodShock', value: -1 }] },
       { id: 'reward_once', label: '给自己设一笔年度快乐基金', hint: '拿出¥8000吃顿好的/短途游，情绪满血回来更容易长期坚持', riskLevel: 'mid',
         effects: [{ kind: 'cash', amount: n(-8000), category: 'one_off' }, { kind: 'emotionItem', tag: 'comfort_space', name: '张弛有度', score: n(2), residual: 0.5, halfLifeMonths: 8, months: 18 }] },
-      { id: 'tighten_more', label: '再抠一抠，把储蓄率拉满', hint: '未来一年每月再省¥600生活费，但日常更紧巴', riskLevel: 'high',
+      { id: 'tighten_more', label: '再省一省，能存多少存多少', hint: '未来一年每月再省 ¥600 生活费，但日常更紧巴', riskLevel: 'high',
         effects: [{ kind: 'expense', monthlyDelta: n(-600), months: 12, category: 'living' }, { kind: 'emotionItem', tag: 'comfort_space', name: '过度克制', score: n(-1.5), months: 12 }] },
     ],
     auto: {
@@ -313,11 +313,11 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
   },
   F2: {
     id: 'F2', pack: 'custom', title: '攒到一笔大钱了，怎么打理？', icon: 'percent', priority: 8,
-    story: '账户里躺着一笔不小的本金。全放活期怕跑不赢通胀，全投权益又怕遇上波动。', trigger: { kind: 'checkin', month: 30 }, allowCustom: true,
+    story: '账上攒下了一笔不小的本金。全放活期怕贬值，全买股票基金又怕大起大落。', trigger: { kind: 'checkin', month: 30 }, allowCustom: true,
     options: [
       { id: 'safe_deposit', label: '稳稳放定存和国债', hint: '稳健保本不操心，睡得最踏实', riskLevel: 'low',
         effects: [{ kind: 'emotionItem', tag: 'security', name: '本金稳妥', score: n(1), months: 24 }] },
-      { id: 'index_dca', label: '拿一部分定投宽基指数', hint: '六成机会行情不错多赚¥3.5万，四成机会遇震荡浮亏¥1.8万', riskLevel: 'high',
+      { id: 'index_dca', label: '拿一部分定投指数基金', hint: '六成机会行情不错多赚 ¥3.5 万，四成可能遇上大跌亏 ¥1.8 万', riskLevel: 'high',
         effects: [{ kind: 'chance', prob: 0.6, then: [{ kind: 'cash', amount: n(35000), category: 'other_income' }, { kind: 'moodShock', value: 2 }],
           else: [{ kind: 'cash', amount: n(-18000), category: 'one_off' }, { kind: 'moodShock', value: -2 }] }] },
       { id: 'upgrade_life', label: '拿出一小块升级日常品质', hint: '花¥1.5万换好床垫/家电，每天回家都更舒服', riskLevel: 'mid',
@@ -330,14 +330,14 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     },
   },
   F3: {
-    id: 'F3', pack: 'custom', title: '理财市场震荡，账面回撤了', icon: 'chart-down', priority: 8,
-    story: '市场连续回调，你手里的稳健理财和基金账面缩水了一截，新闻里都在喊悲观。', trigger: { kind: 'risk', riskId: 'market_dip' }, allowCustom: true,
+    id: 'F3', pack: 'custom', title: '理财行情大跌，账面亏了不少', icon: 'chart-down', priority: 8,
+    story: '行情连着跌了好一阵，你手里的理财和基金缩水了一大截，新闻里一片唱衰。', trigger: { kind: 'risk', riskId: 'market_dip' }, allowCustom: true,
     options: [
-      { id: 'hold_calm', label: '拿稳不动，等周期回来', hint: '先忍住账面回撤的焦虑，不割在地板上', riskLevel: 'mid', effects: [{ kind: 'moodShock', value: -1 }] },
-      { id: 'add_dip', label: '趁便宜逆势加仓一笔', hint: '再投¥2万抄底：六成半机会反弹赚回¥3.2万，三成半机会继续磨底亏¥1万', riskLevel: 'high',
+      { id: 'hold_calm', label: '拿稳不动，等周期回来', hint: '先稳住别慌，不在低点割肉', riskLevel: 'mid', effects: [{ kind: 'moodShock', value: -1 }] },
+      { id: 'add_dip', label: '趁便宜逆势加仓一笔', hint: '再拿 ¥2 万抄底：大概六七成机会反弹净赚 ¥1.2 万，三成多可能继续跌、亏掉 ¥1 万', riskLevel: 'high',
         effects: [{ kind: 'chance', prob: 0.65, then: [{ kind: 'cash', amount: n(12000), category: 'other_income' }, { kind: 'moodShock', value: 2 }],
           else: [{ kind: 'cash', amount: n(-10000), category: 'one_off' }, { kind: 'moodShock', value: -2 }] }] },
-      { id: 'cut_safe', label: '落袋避险，全转现金存款', hint: '立刻认亏¥8000换个彻底安心', riskLevel: 'low',
+      { id: 'cut_safe', label: '止损避险，全换成稳妥存款', hint: '立刻认亏 ¥8000 换个彻底安心', riskLevel: 'low',
         effects: [{ kind: 'cash', amount: n(-8000), category: 'one_off' }, { kind: 'emotionItem', tag: 'security', name: '落袋心安', score: n(1), months: 12 }] },
     ],
     auto: {
@@ -348,13 +348,13 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
   },
   F4: {
     id: 'F4', pack: 'custom', title: '狠攒快五年了：离自由更近一步', icon: 'calendar', priority: 7,
-    story: '五年极简下来，你的安全垫已经厚到让身边人羡慕。接下来五年打算怎么过？', trigger: { kind: 'checkin', month: 54 }, allowCustom: true,
+    story: '狠省了五年，你的家底已经厚到让人羡慕。接下来五年打算怎么过？', trigger: { kind: 'checkin', month: 54 }, allowCustom: true,
     options: [
       { id: 'keep_plan', label: '继续按原计划冲自由目标', hint: '支出节奏不变，存款复利继续加速', riskLevel: 'low', effects: [{ kind: 'moodShock', value: 2 }] },
-      { id: 'coast_mode', label: '本金够厚了，切到轻松半自由模式', hint: '每周少干8小时、收入约少15%，提前享受大把属于自己的时间', riskLevel: 'mid',
+      { id: 'coast_mode', label: '家底够厚了，换份轻松工作半躺平', hint: '每周少干 8 小时、收入约少 15%，提前享受大把属于自己的时间', riskLevel: 'mid',
         effects: [{ kind: 'hours', timeKind: 'work', deltaPerWeek: n(-8) }, { kind: 'salary', multiplier: n(0.85) },
           { kind: 'emotionItem', tag: 'comfort_space', name: '半自由的松弛', score: n(3), residual: 0.75, halfLifeMonths: 18 }] },
-      { id: 'raise_budget', label: '适度调高生活费，对现在更好一点', hint: '每月多给自己¥1200悦己预算，日子过得舒展', riskLevel: 'mid',
+      { id: 'raise_budget', label: '适度调高生活费，对现在更好一点', hint: '每月多留 ¥1200 改善生活，日子过得舒坦点', riskLevel: 'mid',
         effects: [{ kind: 'expense', monthlyDelta: n(1200), category: 'living' }, { kind: 'moodShock', value: 2 }] },
     ],
     auto: {
@@ -365,10 +365,10 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
   },
   F0: {
     id: 'F0', pack: 'custom', title: '享受当下满一年：看看余额怎么选？', icon: 'calendar', priority: 8,
-    story: '这一年吃好喝好玩得挺尽兴，朋友圈点赞无数；年底对账单时，看着存款增速慢了些。', trigger: { kind: 'checkin', month: 12 }, allowCustom: true,
+    story: '这一年吃好喝好玩得挺尽兴，朋友圈点赞无数；年底一看账单，存款确实没怎么涨。', trigger: { kind: 'checkin', month: 12 }, allowCustom: true,
     options: [
-      { id: 'keep_enjoy', label: '人生苦短，继续开心花', hint: '维持现状，情绪价值拉满', riskLevel: 'mid', effects: [{ kind: 'moodShock', value: 1 }] },
-      { id: 'auto_save', label: '发薪日先自动存¥1200死期', hint: '每月少花¥1200存起来，开心略有克制但抗风险明显变强', riskLevel: 'low',
+      { id: 'keep_enjoy', label: '人生苦短，继续开心花', hint: '维持现状，开心最重要', riskLevel: 'mid', effects: [{ kind: 'moodShock', value: 1 }] },
+      { id: 'auto_save', label: '发薪日先自动存¥1200死期', hint: '每月少花 ¥1200 存起来，花钱克制一点，但手里更有底气', riskLevel: 'low',
         effects: [{ kind: 'expense', monthlyDelta: n(-1200), category: 'living' }, { kind: 'emotionItem', tag: 'security', name: '悄悄有底气', score: n(1), months: 24 }] },
       { id: 'big_trip', label: '再去一趟梦想长途旅行', hint: '花¥1.8万圆一个旅行梦，留下超棒回忆', riskLevel: 'high',
         effects: [{ kind: 'cash', amount: n(-18000), category: 'one_off' }, { kind: 'emotionItem', tag: 'comfort_space', name: '梦想旅程', score: n(2.8), residual: 0.5, halfLifeMonths: 10, months: 18 }] },
@@ -384,8 +384,8 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     story: '几年下来体验很丰富，但身边开始有人聊提前攒养老金。后半程打算调整消费习惯吗？', trigger: { kind: 'checkin', month: 54 }, allowCustom: true,
     options: [
       { id: 'keep_style', label: '照旧，过好每一天最重要', hint: '消费习惯不变，继续保持好心情', riskLevel: 'mid', effects: [] },
-      { id: 'trim_spend', label: '砍掉一半非必要消费攒安全垫', hint: '每月省下¥1500存进应急金，心里踏实不少', riskLevel: 'low',
-        effects: [{ kind: 'expense', monthlyDelta: n(-1500), category: 'living' }, { kind: 'emotionItem', tag: 'security', name: '安全垫变厚', score: n(1.5), months: 24 }] },
+      { id: 'trim_spend', label: '砍掉一半闲散开销，多攒点应急钱', hint: '每月省下 ¥1500 存进应急金，心里踏实不少', riskLevel: 'low',
+        effects: [{ kind: 'expense', monthlyDelta: n(-1500), category: 'living' }, { kind: 'emotionItem', tag: 'security', name: '手里有余粮', score: n(1.5), months: 24 }] },
     ],
     auto: { cautious: [{ pick: 'trim_spend' }], balanced: [{ pick: 'keep_style' }], bold: [{ pick: 'keep_style' }] },
   },
@@ -396,7 +396,7 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     story: '攒了一沓高铁票和登机牌。视频里总说"下次见面好好吃顿饭"，可真正能待在一起的时间太少。', trigger: { kind: 'checkin', month: 12 }, allowCustom: true,
     options: [
       { id: 'keep_apart', label: '咬牙继续各拼各的', hint: '先顾事业和收入，异地思念会继续消耗一点情绪', riskLevel: 'mid', effects: [{ kind: 'moodShock', value: -1 }] },
-      { id: 'visit_more', label: '增加见面频率保感情', hint: '未来一年每月多花¥1000路费多飞几趟，感情升温、心情明显回暖', riskLevel: 'low',
+      { id: 'visit_more', label: '增加见面频率保感情', hint: '未来一年半每月多花 ¥1000 路费多见几面，感情升温、心情明显回暖', riskLevel: 'low',
         effects: [{ kind: 'expense', monthlyDelta: n(1000), months: 18, category: 'event' },
           { kind: 'emotionItem', tag: 'family_proximity', name: '常相见的甜', score: n(2.2), residual: 0.5, halfLifeMonths: 8, months: 18 }] },
       { id: 'go_now', label: '不熬了，辞职奔赴对方城市', hint: '搬家花¥8000、找约2个月工作（工资约为现在的90%），结束异地收获团聚', riskLevel: 'high', tags: ['moved_city', 'job_change'],
@@ -413,7 +413,7 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     id: 'R1B', pack: 'custom', title: '异地进入第三年：该定个期限了', icon: 'calendar', priority: 8,
     story: '异地两年多，身边的朋友都成双成对。你们认真坐下来聊：还要继续分开吗？', trigger: { kind: 'checkin', month: 30 }, allowCustom: true,
     options: [
-      { id: 'stay_apart', label: '各自事业正关键，再扛两年', hint: '保住现有高薪与岗位，但情感内耗加深', riskLevel: 'mid',
+      { id: 'stay_apart', label: '各自事业正关键，再扛两年', hint: '保住现在的好岗位和高薪，但长期分居越来越熬人', riskLevel: 'mid',
         effects: [{ kind: 'emotionItem', tag: 'family_proximity', name: '漫长异地疲惫', score: n(-1.5), months: 24 }] },
       { id: 'partner_comes', label: '商量好让另一半搬过来', hint: '安顿新家花¥1.2万，之后同住分摊房租每月省¥1200、心情大好', riskLevel: 'low',
         effects: [{ kind: 'cash', amount: n(-12000), category: 'moving' }, { kind: 'income', monthlyAmount: n(1200) },
@@ -426,7 +426,7 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     story: '每天能一起吃晚饭的感觉确实踏实，不过新城市的社交圈和事业起步都需要慢慢磨合。', trigger: { kind: 'checkin', month: 18 }, allowCustom: true,
     options: [
       { id: 'keep_pace', label: '平平淡淡过好小日子', hint: '节奏与支出照旧，感情稳稳升温', riskLevel: 'low', effects: [{ kind: 'moodShock', value: 1 }] },
-      { id: 'settle_in', label: '把小家好好布置升级一下', hint: '花¥1万添置居家好物，同城归属感拉满', riskLevel: 'mid',
+      { id: 'settle_in', label: '把小家好好布置升级一下', hint: '花 ¥1 万添置些顺手的家具小物，小家更有归属感', riskLevel: 'mid',
         effects: [{ kind: 'cash', amount: n(-10000), category: 'one_off' }, { kind: 'emotionItem', tag: 'comfort_space', name: '温馨二人小家', score: n(2), residual: 0.65, halfLifeMonths: 12 }] },
       { id: 'career_push', label: '在新城市也拼一把事业', hint: '未来一年每周多花5小时拓展人脉与技能，涨薪和升职机会大幅提高', riskLevel: 'high',
         effects: [{ kind: 'hours', timeKind: 'work', deltaPerWeek: n(5), months: 12 }, { kind: 'riskScale', riskId: 'promotion', factor: 2, months: 18 },
@@ -440,7 +440,7 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     options: [
       { id: 'save_together', label: '一起定个共同攒钱目标', hint: '每月合力省下¥1000开支，为买房或未来攒底气', riskLevel: 'low',
         effects: [{ kind: 'expense', monthlyDelta: n(-1000), months: 24, category: 'living' }, { kind: 'emotionItem', tag: 'security', name: '共同奔赴未来', score: n(1.5), months: 24 }] },
-      { id: 'enjoy_together', label: '每年安排一次海外/深度游', hint: '一次花¥1.5万一起看世界，幸福感拉满', riskLevel: 'mid',
+      { id: 'enjoy_together', label: '安排一次海外或长途深度游', hint: '一次花 ¥1.5 万一起看世界，幸福感满满', riskLevel: 'mid',
         effects: [{ kind: 'cash', amount: n(-15000), category: 'one_off' }, { kind: 'moodShock', value: 3 }] },
     ],
     auto: { cautious: [{ pick: 'save_together' }], balanced: [{ pick: 'save_together' }], bold: [{ pick: 'enjoy_together' }] },
@@ -455,7 +455,7 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
       { id: 'scale_side', label: '花点钱升级工具，把副业做大', hint: '花¥6000、未来一年每周再多忙3小时；六成机会副业每月再多赚¥1800', riskLevel: 'high',
         effects: [{ kind: 'cash', amount: n(-6000), category: 'one_off' }, { kind: 'hours', timeKind: 'work', deltaPerWeek: n(3), months: 12 },
           { kind: 'income', monthlyAmount: n(1800, 1200, 2600), months: 24, successProb: 0.6 }] },
-      { id: 'ease_side', label: '降点频次，别把身体熬垮', hint: '未来一年每周少干4小时副业、每月少赚¥600，睡眠和心情明显回暖', riskLevel: 'mid',
+      { id: 'ease_side', label: '少接点活，别把身体熬垮', hint: '未来一年每周少干 4 小时副业、每月少赚 ¥600，睡眠和心情明显回暖', riskLevel: 'mid',
         effects: [{ kind: 'hours', timeKind: 'work', deltaPerWeek: n(-4), months: 12 }, { kind: 'expense', monthlyDelta: n(600), months: 12, category: 'event' }, { kind: 'moodShock', value: 2 }] },
     ],
     auto: {
@@ -465,13 +465,13 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     },
   },
   SJ2: {
-    id: 'SJ2', pack: 'custom', title: '副业进入第二年：主业副业怎么排？', icon: 'calendar', priority: 7,
+    id: 'SJ2', pack: 'custom', title: '副业干满两年了：主业副业怎么排？', icon: 'calendar', priority: 7,
     story: '两条线并行满两年，技能和人脉都长了一截，但也明显感觉到双线作战的天花板。', trigger: { kind: 'checkin', month: 24 }, allowCustom: true,
     options: [
       { id: 'keep_dual', label: '继续双线稳稳攒钱', hint: '维持现状，两份收入一起进账', riskLevel: 'mid', effects: [] },
       { id: 'outsource_part', label: '把杂活外包一部分，只抓核心', hint: '每周省出4小时精力，每月少留¥500利润，干得更轻松', riskLevel: 'low',
         effects: [{ kind: 'hours', timeKind: 'work', deltaPerWeek: n(-4), months: 12 }, { kind: 'expense', monthlyDelta: n(500), months: 12, category: 'event' }, { kind: 'moodShock', value: 1 }] },
-      { id: 'push_main', label: '把副业经验反哺主业谈涨薪', hint: '五成半机会主业涨薪10%，副业保持轻度运作', riskLevel: 'high',
+      { id: 'push_main', label: '拿副业攒下的本事找主业谈涨薪', hint: '过半机会主业涨薪 10%，副业照常轻松做着', riskLevel: 'high',
         effects: [{ kind: 'chance', prob: 0.55, then: [{ kind: 'salary', multiplier: n(1.1) }, { kind: 'moodShock', value: 2 }], else: [{ kind: 'moodShock', value: -1 }] }] },
     ],
     auto: { cautious: [{ pick: 'outsource_part' }], balanced: [{ pick: 'keep_dual' }], bold: [{ pick: 'push_main' }] },
@@ -485,18 +485,18 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
       { id: 'upskill_main', label: '用一部分空闲给主业充个电', hint: '一年内每周学4小时、花¥3000，主业升职机会变高且约涨薪5%', riskLevel: 'mid',
         effects: [{ kind: 'cash', amount: n(-3000), category: 'one_off' }, { kind: 'hours', timeKind: 'learning', deltaPerWeek: n(4), months: 12 },
           { kind: 'salary', multiplier: n(1.05) }, { kind: 'riskScale', riskId: 'promotion', factor: 1.5, months: 18 }] },
-      { id: 'try_light', label: '我也轻度试水一个小副业', hint: '未来一年每周花5小时试水，五成半机会3个月后每月多赚¥1500', riskLevel: 'high',
+      { id: 'try_light', label: '我也轻度试水一个小副业', hint: '未来一年每周花 5 小时试水，过半机会 3 个月后每月多赚 ¥1500', riskLevel: 'high',
         effects: [{ kind: 'hours', timeKind: 'other', deltaPerWeek: n(5), months: 12 }, { kind: 'income', monthlyAmount: n(1500, 900, 2200), startDelay: 3, months: 12, successProb: 0.55 }] },
     ],
     auto: { cautious: [{ pick: 'keep_rest' }], balanced: [{ pick: 'keep_rest' }], bold: [{ pick: 'upskill_main' }] },
   },
   SJ0B: {
     id: 'SJ0B', pack: 'custom', title: '第二年下班时间怎么安排？', icon: 'calendar', priority: 7,
-    story: '规律作息让你体力充沛，现在可以决定接下来一年的业余重心。', trigger: { kind: 'checkin', month: 24 }, allowCustom: true,
+    story: '规律作息让你精力满满，接下来一年下班后想怎么安排？', trigger: { kind: 'checkin', month: 24 }, allowCustom: true,
     options: [
-      { id: 'enjoy_hobby', label: '培养一个热爱的小爱好', hint: '每月花¥400在运动/兴趣上，心情长期保持高分', riskLevel: 'low',
+      { id: 'enjoy_hobby', label: '培养一个热爱的小爱好', hint: '每月花 ¥400 运动或玩点爱好，心情一直美美的', riskLevel: 'low',
         effects: [{ kind: 'expense', monthlyDelta: n(400), months: 12, category: 'living' }, { kind: 'moodShock', value: 2 }] },
-      { id: 'save_quiet', label: '清心寡欲，少花钱多存钱', hint: '每月省¥500非必要消费，稳步积累存款', riskLevel: 'low',
+      { id: 'save_quiet', label: '清心寡欲，少花钱多存钱', hint: '每月省 ¥500 闲散开销，稳步攒存款', riskLevel: 'low',
         effects: [{ kind: 'expense', monthlyDelta: n(-500), months: 12, category: 'living' }] },
     ],
     auto: { cautious: [{ pick: 'save_quiet' }], balanced: [{ pick: 'enjoy_hobby' }], bold: [{ pick: 'enjoy_hobby' }] },
@@ -509,7 +509,7 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     options: [
       { id: 'enjoy_slow', label: '拥抱慢生活，把小城日子过滋润', hint: '节奏照旧，安心享受离家近的松弛感', riskLevel: 'low',
         effects: [{ kind: 'emotionItem', tag: 'family_proximity', name: '踏实扎根', score: n(1.5), months: 18 }] },
-      { id: 'local_side', label: '在本地捣鼓点小门路增收', hint: '花¥8000、未来一年每周多忙6小时；五成半机会3个月后每月多赚¥2000', riskLevel: 'mid',
+      { id: 'local_side', label: '在本地捣鼓点小门路增收', hint: '花 ¥8000、未来一年每周多忙 6 小时；过半机会 3 个月后每月多赚 ¥2000', riskLevel: 'mid',
         effects: [{ kind: 'cash', amount: n(-8000), category: 'one_off' }, { kind: 'hours', timeKind: 'other', deltaPerWeek: n(6), months: 12 },
           { kind: 'income', monthlyAmount: n(2000, 1200, 3200), startDelay: 3, months: 24, successProb: 0.55 }] },
       { id: 'back_tier1', label: '待不住了，杀回大城市拼一把', hint: '搬家花¥8000、找约3个月工作，收入约涨35%，但重新开始交房租（每月约¥3000）', riskLevel: 'high', tags: ['moved_city', 'job_change'],
@@ -536,7 +536,7 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
       { id: 'move_far', label: '搬去远一点省房租', hint: '搬家花¥2500、每月房租省¥800，但单程通勤多15分钟', riskLevel: 'low',
         effects: [{ kind: 'cash', amount: n(-2500), category: 'moving' }, { kind: 'expense', monthlyDelta: n(-800), category: 'rent' },
           { kind: 'commute', deltaMinutesOneWay: n(15) }] },
-      { id: 'go_home_now', label: '太累了，收拾行李回老家', hint: '搬家花¥5000，房租清零、单程通勤少一半、离家人更近，但工资约为现在的68%', riskLevel: 'high', tags: ['moved_city'],
+      { id: 'go_home_now', label: '太累了，收拾行李回老家', hint: '搬家花 ¥5000，不用交房租、通勤少一大半、离家人更近，但工资约为现在的 68%', riskLevel: 'high', tags: ['moved_city'],
         effects: [{ kind: 'cash', amount: n(-5000), category: 'moving' }, { kind: 'expense', ofItem: 'rent', monthlyDelta: n(-1), category: 'rent' },
           { kind: 'commute', multiplier: 0.4 }, { kind: 'salary', multiplier: n(0.68) },
           { kind: 'emotionItem', tag: 'family_proximity', name: '回到家人身边', score: n(2.5), residual: 0.75, halfLifeMonths: 12 }] },
@@ -551,7 +551,7 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
         effects: [{ kind: 'hours', timeKind: 'work', deltaPerWeek: n(5), months: 12 }, { kind: 'riskScale', riskId: 'promotion', factor: 2, months: 18 }] },
       { id: 'upgrade_rent', label: '换套近点的好房子犒劳自己', hint: '每月多花¥900房租，单程通勤少15分钟，每天多睡半小时', riskLevel: 'mid',
         effects: [{ kind: 'expense', monthlyDelta: n(900), category: 'rent' }, { kind: 'commute', deltaMinutesOneWay: n(-15) }, { kind: 'moodShock', value: 2 }] },
-      { id: 'steady_city', label: '维持节奏，专心攒钱观望', hint: '一切照旧，稳稳积累现金流', riskLevel: 'low', effects: [] },
+      { id: 'steady_city', label: '维持节奏，专心攒钱观望', hint: '一切照旧，踏踏实实攒存款', riskLevel: 'low', effects: [] },
     ],
     auto: { cautious: [{ pick: 'steady_city' }], balanced: [{ pick: 'steady_city' }], bold: [{ when: { freeHoursGte: 18 }, pick: 'push_career' }, { pick: 'upgrade_rent' }] },
   },
@@ -579,9 +579,9 @@ export const CUSTOM_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     id: 'GAP1', pack: 'custom', title: '复工满一年：当初那次裸辞值吗？', icon: 'calendar', priority: 7,
     story: '从长假回到正常节奏已经一整年。看看恢复的精力和账户余额，接下来怎么安排？', trigger: { kind: 'checkin', month: 22 }, requires: ['employed'], allowCustom: true,
     options: [
-      { id: 'keep_pace', label: '守住松弛节奏，不再透支自己', hint: '维持现状，工作与生活保持清晰边界', riskLevel: 'low',
+      { id: 'keep_pace', label: '守住松弛节奏，不再透支自己', hint: '照旧过，工作和生活分得清清楚楚', riskLevel: 'low',
         effects: [{ kind: 'emotionItem', tag: 'comfort_space', name: '学会松弛', score: n(1.5), months: 18 }] },
-      { id: 'catch_up', label: '把休息花掉的积蓄补回来', hint: '接下来一年每月省¥800非必要消费、每周多投入4小时，升职机会变高', riskLevel: 'mid',
+      { id: 'catch_up', label: '把休息花掉的积蓄补回来', hint: '接下来一年每月省 ¥800 闲散开销，每周多忙 4 小时冲业绩，升职机会变高', riskLevel: 'mid',
         effects: [{ kind: 'expense', monthlyDelta: n(-800), months: 12, category: 'living' }, { kind: 'hours', timeKind: 'work', deltaPerWeek: n(4), months: 12 },
           { kind: 'riskScale', riskId: 'promotion', factor: 1.5, months: 12 }] },
       { id: 'next_fund', label: '悄悄攒下一笔「随时能休」基金', hint: '每月专存¥1000自由基金，手有余粮心里特别有底', riskLevel: 'low',
@@ -619,7 +619,7 @@ export interface CustomScenarioInput {
 }
 
 export const FIELD_LABEL: Record<CustomField, string> = {
-  income: '月收入', hours: '每周工作', commute: '单程通勤', housing: '每月住房', living: '每月生活费', oneOff: '一开始一次性', startAfter: '几个月后才有收入',
+  income: '月收入', hours: '每周工作', commute: '单程通勤', housing: '每月房租/房贷', living: '每月生活费', oneOff: '前期一次性收支', startAfter: '几个月后才有收入',
 };
 const FIELD_UNIT: Record<CustomField, string> = { income: '元', hours: '小时', commute: '分钟', housing: '元', living: '元', oneOff: '元', startAfter: '个月' };
 const SPECIAL_DEDUCTION = 1500; // same default as the job pack
@@ -760,7 +760,7 @@ function buildWorld(inp: CustomScenarioInput, spec: CustomWorldSpec, user: Custo
         return { ...r, name: '旺季赶工', card: { title: '旺季赶工', kind: 'risk' as const } };
       }
       if (r.id !== 'layoff') return r;
-      const base = { ...r, probPerYear: lossNum, baseRate: assumption(`${Math.round(st.loss[1] * 100)}%/年 (假设，按「${st.label}」)`) };
+      const base = { ...r, probPerYear: lossNum, baseRate: assumption(`约 ${Math.round(st.loss[1] * 100)}%（按「${st.label}」估算）`) };
       if (stability !== 'unstable') return base;
       return { ...base, name: '收入断了', keyMoment: 'C1', card: { title: '收入断了', kind: 'risk' as const }, chains: [],
         effects: [{ kind: 'job' as const, action: 'unemployed' as const }, { kind: 'moodShock' as const, value: -4 }] };
@@ -768,20 +768,20 @@ function buildWorld(inp: CustomScenarioInput, spec: CustomWorldSpec, user: Custo
   if (st.swing > 0) {
     risks.push({ id: 'income_swing', catalogId: 'income_swing', name: '收入下滑', probPerYear: n(st.swing), requiresEmployed: true, cooldownMonths: 6, durationMonths: 4,
       effects: [{ kind: 'salary', multiplier: n(0.6, 0.4, 0.8), months: 4 }, { kind: 'moodShock', value: -2 }], severity: { lossMonthsOfTakeHome: 1.6 },
-      card: { title: '收入下滑', kind: 'risk' }, baseRate: assumption(`${Math.round(st.swing * 100)}%/年 (假设)`) });
+      card: { title: '收入下滑', kind: 'risk' }, baseRate: assumption(`约 ${Math.round(st.swing * 100)}%（估算）`) });
     risks.push({ id: 'income_jump', catalogId: 'income_jump', name: '收入大涨', probPerYear: n(0.12), requiresEmployed: true, fromMonth: 6, cooldownMonths: 12,
       effects: [{ kind: 'salary', multiplier: n(1.25, 1.1, 1.6) }, { kind: 'moodShock', value: 3 }], severity: {},
-      card: { title: '收入大涨', kind: 'boost' }, baseRate: assumption('12%/年 (假设)') });
+      card: { title: '收入大涨', kind: 'boost' }, baseRate: assumption('约 12%（估算）') });
   }
   if (focus === 'baby_yes') {
     risks.push({ id: 'child_sick', catalogId: 'child_sick', name: '娃半夜发烧', probPerYear: n(0.32), fromMonth: 11, maxOccurrences: 2, cooldownMonths: 12,
-      effects: [], keyMoment: 'B4', severity: { lossCash: 2500 }, card: { title: '娃生病跑医院', kind: 'risk' }, baseRate: assumption('32%/年，婴幼儿常见突发 (假设)') });
+      effects: [], keyMoment: 'B4', severity: { lossCash: 2500 }, card: { title: '娃生病跑医院', kind: 'risk' }, baseRate: assumption('约 32%（婴幼儿常见突发，估算）') });
   } else if (focus === 'car_buy') {
-    risks.push({ id: 'car_incident', catalogId: 'car_incident', name: '车辆刮蹭维修', probPerYear: n(0.24), fromMonth: 4, maxOccurrences: 2, cooldownMonths: 12,
-      effects: [], keyMoment: 'CAR2', severity: { lossCash: 3000 }, card: { title: '车刮蹭小维修', kind: 'risk' }, baseRate: assumption('24%/年 (假设)') });
+    risks.push({ id: 'car_incident', catalogId: 'car_incident', name: '车子刮蹭维修', probPerYear: n(0.24), fromMonth: 4, maxOccurrences: 2, cooldownMonths: 12,
+      effects: [], keyMoment: 'CAR2', severity: { lossCash: 3000 }, card: { title: '车子刮蹭维修', kind: 'risk' }, baseRate: assumption('约 24%（估算）') });
   } else if (focus === 'fire_save') {
-    risks.push({ id: 'market_dip', catalogId: 'market_dip', name: '理财震荡回撤', probPerYear: n(0.2), fromMonth: 18, maxOccurrences: 2, cooldownMonths: 18,
-      effects: [], keyMoment: 'F3', severity: { lossCash: 8000 }, card: { title: '理财波动回撤', kind: 'risk' }, baseRate: assumption('20%/年 (假设)') });
+    risks.push({ id: 'market_dip', catalogId: 'market_dip', name: '理财基金大跌', probPerYear: n(0.2), fromMonth: 18, maxOccurrences: 2, cooldownMonths: 18,
+      effects: [], keyMoment: 'F3', severity: { lossCash: 8000 }, card: { title: '理财基金大跌', kind: 'risk' }, baseRate: assumption('约 20%（估算）') });
   }
 
   const checkinMonths: Record<string, number> = {};
@@ -876,7 +876,7 @@ export function buildCustomScenario(inp: CustomScenarioInput): Scenario {
     profile: { ageBand: inp.ageBand, cityTier: inp.cityTier, hasPartner: inp.hasPartner },
     baseline: {
       savings, sleepHoursPerWeek: 56, choreHoursPerWeek: 14, moodBaseline: 0,
-      cashYield: { value: 0.015, source: 'research_default', note: '现金理财年化估算（待核实）' }, debtRate: 0.18,
+      cashYield: { value: 0.015, source: 'research_default', note: '活期/稳健理财年化估算' }, debtRate: 0.18,
     },
     weights: { money: 0.25, time: 0.25, risk: 0.25, emotion: 0.25 },
     plannedEvents: [],

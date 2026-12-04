@@ -23,7 +23,7 @@ const BADGES: Record<string, string> = { first_ending: '第一个结局', surviv
 const earned = (badges: Record<string, string> | undefined, id: string) =>
   !!badges && (!!badges[id] || Object.keys(badges).some((k) => k.startsWith(`${id}:`)));
 const MEDAL_PRICE = ITEM_BY_ID.medal_pin.priceCny;
-const GROUP: Record<string, string> = { severe: '风险', hidden: '隐藏', shared: '通用', fallback: '通用' };
+const GROUP: Record<string, string> = { severe: '难关', hidden: '隐藏', shared: '通用', fallback: '通用' };
 const PACK_LABEL: Record<string, string> = { job: '换工作', study: '考研/考公', housing: '租房/买房', custom: '自定义' };
 
 export function Album() {
@@ -66,7 +66,7 @@ export function Album() {
               {got ? (
                 <>
                   <p className="e-line">{copy.line}</p>
-                  <p className="muted">第一次：{new Date(got.firstAt).toLocaleDateString()} · 共 {got.count} 次<br />{got.lastTitle}</p>
+                  <p className="muted">首次走到：{new Date(got.firstAt).toLocaleDateString()} · 共 {got.count} 次<br />{got.lastTitle}</p>
                   {got.lines.length > 0 && <p className="quote">「{got.lines[got.lines.length - 1]}」</p>}
                   {actions.length > 0 && (
                     <div className="a-shop">

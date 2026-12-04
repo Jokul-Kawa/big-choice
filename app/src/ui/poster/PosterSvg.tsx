@@ -237,7 +237,7 @@ export const PosterSvg = forwardRef<SVGSVGElement, { m: PosterModel; opt: Poster
             <text x={cardW / 2} y={44} textAnchor="middle" fontSize={23} fill={t.muted}>{s.label}</text>
             <text x={cardW / 2} y={s.sub ? 100 : 108} textAnchor="middle" fontSize={s.value.length > 6 ? 42 : 52} fontWeight={800} fill={t.ink}>{s.value}</text>
             {s.sub && <text x={cardW / 2} y={132} textAnchor="middle" fontSize={20} fill={t.muted}>{s.sub}</text>}
-            <text x={cardW / 2} y={s.sub ? 160 : 146} textAnchor="middle" fontSize={17} fill={t.muted}>100种未来</text>
+            <text x={cardW / 2} y={s.sub ? 160 : 146} textAnchor="middle" fontSize={17} fill={t.muted}>多数未来在</text>
             <text x={cardW / 2} y={s.sub ? 180 : 170} textAnchor="middle" fontSize={19} fontWeight={600} fill={t.muted}>{s.range}</text>
           </g>
         );
@@ -265,7 +265,7 @@ export const PosterSvg = forwardRef<SVGSVGElement, { m: PosterModel; opt: Poster
             <text x={barW} y={8} textAnchor="end" fontSize={24} fontWeight={800} fill={t.lowInk}>{Math.abs(v) < 0.05 ? '0.0' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`}</text>
           </g>
         ))}
-        <text x={0} y={128} fontSize={17} fill={t.lowMuted}>相对"中等运气 + 自动选择"的分数差</text>
+        <text x={0} y={128} fontSize={17} fill={t.lowMuted}>跟「普通运气 + 自动选」相比的加减分</text>
       </g>
 
       {/* footer */}

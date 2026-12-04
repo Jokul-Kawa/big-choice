@@ -64,16 +64,16 @@ export function CustomOption({ pending, keyMomentTitle, onConfirm, onCancel }: P
       {ai && !crisis && (
         <div className="custom-actions">
           {busy
-            ? <><span className="muted" role="status">AI 正在翻译…</span><button className="btn ghost" onClick={() => ctl.current?.abort()}>取消，自己拼</button></>
-            : <button className="btn" disabled={!text.trim()} onClick={translate}>🤖 让 AI 翻译成规则</button>}
+            ? <><span className="muted" role="status">AI 正在帮你换算…</span><button className="btn ghost" onClick={() => ctl.current?.abort()}>取消，手动填</button></>
+            : <button className="btn" disabled={!text.trim()} onClick={translate}>🤖 让 AI 帮我换算</button>}
         </div>
       )}
-      {!ai && <p className="muted small">AI 没开，用下面的积木自己拼出这个做法。<AiSettingsLink label="开启 AI" /></p>}
-      {aiMsg?.error && <p className="neg small" role="status">{aiMsg.error}。用积木自己拼也可以。<AiSettingsLink label="查看 AI 额度 / 更换密钥" /></p>}
+      {!ai && <p className="muted small">AI 没开，也可以在下面手动加上这个做法的影响。<AiSettingsLink label="开启 AI" /></p>}
+      {aiMsg?.error && <p className="neg small" role="status">{aiMsg.error}。也可以在下面手动填影响。<AiSettingsLink label="查看 AI 额度 / 更换密钥" /></p>}
       {aiMsg?.realism && (
         <p className={`realism ${aiMsg.realism}`} role="status">
           {REALISM_TEXT[aiMsg.realism]}{aiMsg.nearest ? `：${aiMsg.nearest}` : '。'}
-          {aiMsg.dropped ? <span className="muted">（另有 {aiMsg.dropped} 条看不懂的已丢掉）</span> : null}
+          {aiMsg.dropped ? <span className="muted">（另有 {aiMsg.dropped} 条没法换算，已跳过）</span> : null}
         </p>
       )}
 
@@ -82,7 +82,7 @@ export function CustomOption({ pending, keyMomentTitle, onConfirm, onCancel }: P
       {blocks.length > 0 && (
         <p className="preview-line">接下来 12 个月：<PreviewArrows effects={final.blocks} view={view} /></p>
       )}
-      <p className="muted small">自己的办法只改变你这条路；后台的 500 种未来仍按风格自动选择。</p>
+      <p className="muted small">自定义做法只影响你眼前这一局，不影响背后的随机对比。</p>
       <div className="custom-actions">
         <button className="btn ghost" onClick={onCancel}>返回选项</button>
         <button className="btn primary" disabled={!canConfirm} onClick={confirm}>就这么办 ✓</button>
