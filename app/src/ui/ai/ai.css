@@ -9,6 +9,9 @@
 .ai-privacy { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
 .ai-privacy ul { margin: 6px 0; padding-left: 1.2em; }
 .ai-privacy code { word-break: break-all; }
+.ai-where { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.ai-where ul { margin: 6px 0 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; color: var(--muted); }
+.ai-where li b { color: var(--ink); }
 .ai-actions { display: flex; gap: 8px; justify-content: flex-end; }
 @media (max-width: 520px) { .ai-row { grid-template-columns: 1fr; } }
 

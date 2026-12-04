@@ -59,6 +59,8 @@ export interface BuiltinAiStatus {
   proDailyLimit: number;
   proPriceCny: number;
   payUrl?: string;
+  /** True when the status probe failed due to timeout or network error (distinct from server reporting unavailable). */
+  probeError?: boolean;
 }
 
 const OFFLINE_BUILTIN: BuiltinAiStatus = {
@@ -79,14 +81,19 @@ export async function fetchBuiltinAiStatus(force = false, passToken?: string): P
   if (!force && cachedBuiltinStatus && passToken === undefined) return cachedBuiltinStatus;
   try {
     const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 5000);
+    // 15s accommodates cold-start TLS + Cloudflare Pages Function roundtrips on slower networks.
+    const timer = setTimeout(() => ctl.abort(), 15_000);
     const cur = useAi.getState().settings;
     const tok = passToken !== undefined ? passToken.trim() : (isBuiltinAi(cur) ? cur.apiKey.trim() : '');
     const headers: Record<string, string> = {};
     if (tok) headers.Authorization = `Bearer ${tok}`;
     try {
       const res = await fetch(`${BUILTIN_AI_BASE}/status`, { method: 'GET', cache: 'no-store', headers, signal: ctl.signal });
-      if (!res.ok) { cachedBuiltinStatus = OFFLINE_BUILTIN; return OFFLINE_BUILTIN; }
+      if (!res.ok) {
+        if (res.status >= 500) return { ...OFFLINE_BUILTIN, probeError: true };
+        cachedBuiltinStatus = OFFLINE_BUILTIN;
+        return OFFLINE_BUILTIN;
+      }
       const ct = res.headers.get('content-type') ?? '';
       if (!ct.includes('application/json')) { cachedBuiltinStatus = OFFLINE_BUILTIN; return OFFLINE_BUILTIN; }
       const j = (await res.json()) as Partial<BuiltinAiStatus>;
@@ -122,7 +129,7 @@ export async function fetchBuiltinAiStatus(force = false, passToken?: string): P
       clearTimeout(timer);
     }
   } catch {
-    return OFFLINE_BUILTIN;
+    return { ...OFFLINE_BUILTIN, probeError: true };
   }
 }
 
@@ -288,6 +295,10 @@ export function autoEnableBuiltinAi(): Promise<boolean> {
   if (autoInitPromise) return autoInitPromise;
   autoInitPromise = (async () => {
     const status = await fetchBuiltinAiStatus();
+    if (status.probeError) {
+      autoInitPromise = null;
+      return false;
+    }
     const cur = useAi.getState().settings;
     if (aiReady(cur) || cur.baseUrl.trim() || isAiExplicitOff()) return false;
     if (!status.available || status.needsPasscode) return false;

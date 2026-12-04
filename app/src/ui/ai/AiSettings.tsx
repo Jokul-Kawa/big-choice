@@ -90,17 +90,27 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
       });
   };
 
+  const probeBuiltin = () => {
+    setStatus(null);
+    void fetchBuiltinAiStatus(true).then(setStatus);
+  };
+
   const enableBuiltin = () => {
     if (status?.needsPasscode && !passcode.trim()) {
       setFeedback({ ok: false, text: '请先输入朋友给的体验口令' });
       return;
     }
     if (!status?.needsPasscode) {
-      // Status already confirmed available: activate directly without burning one of the daily free trials.
+      // Activate directly without burning one of the daily free trials, then refresh live quota in background.
       setAiExplicitOff(false);
       save(builtinAiSettings(usingBuiltin ? settings.apiKey : ''));
       void fetchBuiltinAiStatus(true).then(setStatus);
-      setFeedback({ ok: true, text: `已开启免费内置 AI（今日剩余 ${liveRem}/${liveLimit} 次）` });
+      setFeedback({
+        ok: true,
+        text: status?.available
+          ? `已开启免费内置 AI（今日剩余 ${liveRem}/${liveLimit} 次）`
+          : '已开启免费内置 AI（每人每天免费 3 次）',
+      });
       return;
     }
     verifyManual(builtinAiSettings(passcode));
@@ -260,9 +270,41 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
         )}
         {copiedShare && <p className="muted small">发给信任的亲友，点开即可一键开启同样的 AI（链接含当前密钥/口令，请勿发公开群）。</p>}
 
-        <p className="muted small">不开 AI 也能玩全部场景；开了 AI 只是帮你把开头估得更细。<b>所有账目和结局都按真实规则算出</b>，AI 不瞎编，也不替你做决定。</p>
+        <p className="muted small">不开 AI 也能玩全部场景；开了 AI 只是帮你把开头和剧情估得更细。<b>所有账目和结局都按真实规则算出</b>，AI 不瞎编，也不替你做决定。</p>
 
-        {status === null && <p className="muted small">正在检查免费 AI 额度…</p>}
+        <div className="ai-where small">
+          <b>开启 AI 后，在游戏里这 4 个地方会用到：</b>
+          <ul>
+            <li><b>首页底部「自己写一个决定」</b>：写一句你纠结的事，AI 帮你拆路线、估参考数字</li>
+            <li><b>沙盘右上角「调整 → 🤖 AI 细化剧情」</b>：给当前这局补全专属意外和日记</li>
+            <li><b>关键选择卡底部「自己写个做法」</b>：自己写办法，让 AI 换算成对存款/时间/心情的影响</li>
+            <li><b>沙盘右上角「调整 → 📌 加一个计划」</b>：输入未来大事，让 AI 帮你排进时间线</li>
+          </ul>
+        </div>
+
+        {(status === null || status.probeError) && !import.meta.env.DEV && (
+          <div className="ai-card ai-card-builtin">
+            <div className="ai-card-head">
+              <h3>✨ 内置体验 AI</h3>
+              <span className="ai-badge accent">{status === null ? '正在查询额度…' : '查询超时'}</span>
+            </div>
+            <p className="muted small">
+              {status === null
+                ? '每人每天免费试用 3 次，不用注册和密钥。正在连云端核对今日剩余次数，也可以先点下面按钮直接开启。'
+                : '刚才查剩余次数超时了（当前网络偏慢）。你也可以直接点下面按钮开启，或者重新查询一下额度。'}
+            </p>
+            <div className="ai-pro-acts">
+              {!usingBuiltin && (
+                <button type="button" className="btn primary ai-cta" disabled={busyText !== null} onClick={enableBuiltin}>
+                  {busyText ?? '✨ 一键开启免费试用（每天 3 次）'}
+                </button>
+              )}
+              {status?.probeError && (
+                <button type="button" className="link small" onClick={probeBuiltin}>🔄 重新检查免费额度</button>
+              )}
+            </div>
+          </div>
+        )}
 
         {status?.available && (
           <div className={`ai-card ai-card-builtin${livePro ? ' pro' : liveRem === 0 ? ' exhausted' : ''}`}>
@@ -291,9 +333,11 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
                     aria-label="体验口令"
                   />
                 )}
-                {!usingBuiltin && (
+                {usingBuiltin ? (
+                  <p className="pos small">✅ 内置免费 AI 已开启，直接去游戏里体验就行。</p>
+                ) : (
                   <button type="button" className="btn primary ai-cta" disabled={busyText !== null} onClick={enableBuiltin}>
-                    {busyText ?? `一键开启免费试用（今日剩 ${liveRem}/${status.dailyLimit} 次）`}
+                    {busyText ?? `✨ 一键开启免费试用（今日剩 ${liveRem}/${status.dailyLimit} 次）`}
                   </button>
                 )}
                 <div className="ai-pro-box">
@@ -333,7 +377,7 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
 
         {feedback && <p className={feedback.ok ? 'pos ai-feedback' : 'neg ai-feedback'} role="status">{feedback.text}</p>}
 
-        {status?.available ? (
+        {(status?.available || ((status === null || status.probeError) && !import.meta.env.DEV)) ? (
           <details className="ai-fold">
             <summary>或者，粘贴你自己的密钥（无次数限制，1 步开启）</summary>
             {quickCard}
