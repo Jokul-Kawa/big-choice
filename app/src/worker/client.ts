@@ -40,6 +40,7 @@ function getWorker(): Worker | null {
       failAllWorkerRequests(ev.message || 'worker error');
     };
     worker.onmessageerror = () => {
+      workerDisabled = true;
       failAllWorkerRequests('worker message error');
     };
     return worker;
@@ -76,12 +77,15 @@ export async function ensembleAsync(scn: Scenario, style?: Style): Promise<Ensem
   }
 }
 
-// Coalesce rapid preview requests (e.g. slider drags) so at most one is in flight + one queued.
-let previewInFlight = false;
-let latestPreview: {
+// Coalesce rapid preview requests per worldIndex so edits on one world never resolve waiters for another world.
+class PreviewSupersededError extends Error {}
+interface PreviewJob {
   args: [Scenario, Scenario, number, number];
-  waiters: Array<{ resolve: (r: PreviewResult) => void; reject: (e: unknown) => void }>;
-} | null = null;
+  resolve: (r: PreviewResult) => void;
+  reject: (e: unknown) => void;
+}
+let previewInFlight = false;
+const queuedPreviews = new Map<number, PreviewJob>();
 
 async function runPreviewOne(base: Scenario, edited: Scenario, worldIndex: number, runs: number): Promise<PreviewResult> {
   try {
@@ -93,16 +97,18 @@ async function runPreviewOne(base: Scenario, edited: Scenario, worldIndex: numbe
 }
 
 async function pumpPreview() {
-  if (previewInFlight || !latestPreview) return;
+  if (previewInFlight || queuedPreviews.size === 0) return;
   previewInFlight = true;
-  while (latestPreview) {
-    const job = latestPreview;
-    latestPreview = null;
+  while (queuedPreviews.size > 0) {
+    const first = queuedPreviews.entries().next().value;
+    if (!first) break;
+    const [key, job] = first;
+    queuedPreviews.delete(key);
     try {
       const res = await runPreviewOne(...job.args);
-      for (const w of job.waiters) w.resolve(res);
+      job.resolve(res);
     } catch (err) {
-      for (const w of job.waiters) w.reject(err);
+      job.reject(err);
     }
   }
   previewInFlight = false;
@@ -110,13 +116,9 @@ async function pumpPreview() {
 
 export function previewAsync(base: Scenario, edited: Scenario, worldIndex: number, runs = 200): Promise<PreviewResult> {
   return new Promise<PreviewResult>((resolve, reject) => {
-    if (latestPreview) {
-      // Supersede queued request with the newest edit, keeping earlier callers settled with the latest result.
-      latestPreview.args = [base, edited, worldIndex, runs];
-      latestPreview.waiters.push({ resolve, reject });
-    } else {
-      latestPreview = { args: [base, edited, worldIndex, runs], waiters: [{ resolve, reject }] };
-    }
+    const prev = queuedPreviews.get(worldIndex);
+    if (prev) prev.reject(new PreviewSupersededError('superseded'));
+    queuedPreviews.set(worldIndex, { args: [base, edited, worldIndex, runs], resolve, reject });
     void pumpPreview();
   });
 }

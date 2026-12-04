@@ -59,9 +59,10 @@ const MAX_TOTAL_CHARS = 16_000;
 const MAX_VERIFY_FAILS_PER_DAY = 10;
 const ALLOWED_ROLES = new Set(['system', 'user', 'assistant']);
 
-// Isolate-local fallback rate counter (augmented with Cloudflare Cache API below).
-// shortcut: per-POP Cache API + isolate Map, upgrade to Cloudflare KV/Durable Objects if >5k daily users.
+// Isolate-local fallback rate counter + in-flight reservation map (eliminates TOCTOU concurrency bursts).
 const localQuota = new Map<string, number>();
+const inFlightQuota = new Map<string, number>();
+const utcDayStr = () => new Date().toISOString().slice(0, 10);
 
 function jsonRes(body: unknown, status = 200, extraHeaders?: Record<string, string>): Response {
   return new Response(JSON.stringify(body), {
@@ -200,8 +201,7 @@ async function verifyProPass(rawToken: string, env: Env): Promise<PassCheck> {
   return { valid: false };
 }
 
-async function readDailyCount(bucketKey: string): Promise<number> {
-  const day = new Date().toISOString().slice(0, 10);
+async function readDailyCount(bucketKey: string, day = utcDayStr()): Promise<number> {
   const key = `${day}:${bucketKey}`;
   const cacheUrl = new Request(`https://quota.rensheng-shapan.internal/v2/${encodeURIComponent(key)}`);
 
@@ -233,11 +233,12 @@ function pruneLocalQuota(today: string): void {
   }
 }
 
-async function writeDailyCount(bucketKey: string, next: number): Promise<void> {
-  const day = new Date().toISOString().slice(0, 10);
+async function writeDailyCount(bucketKey: string, next: number, day = utcDayStr()): Promise<void> {
   const key = `${day}:${bucketKey}`;
   const cacheUrl = new Request(`https://quota.rensheng-shapan.internal/v2/${encodeURIComponent(key)}`);
-  localQuota.set(key, next);
+  const prev = localQuota.get(key) ?? 0;
+  const merged = Math.max(prev, next);
+  localQuota.set(key, merged);
   pruneLocalQuota(day);
 
   const cfCache = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
@@ -245,17 +246,17 @@ async function writeDailyCount(bucketKey: string, next: number): Promise<void> {
     try {
       await cfCache.put(
         cacheUrl,
-        new Response(String(next), { headers: { 'Cache-Control': 'public, max-age=86400' } }),
+        new Response(String(merged), { headers: { 'Cache-Control': 'public, max-age=86400' } }),
       );
     } catch { /* ignore cache write failures */ }
   }
 }
 
-async function consumeDailyQuota(bucketKey: string, limit: number): Promise<{ ok: boolean; remaining: number }> {
-  const count = await readDailyCount(bucketKey);
+async function consumeDailyQuota(bucketKey: string, limit: number, day = utcDayStr()): Promise<{ ok: boolean; remaining: number }> {
+  const count = await readDailyCount(bucketKey, day);
   if (count >= limit) return { ok: false, remaining: 0 };
   const next = count + 1;
-  await writeDailyCount(bucketKey, next);
+  await writeDailyCount(bucketKey, next, day);
   return { ok: true, remaining: Math.max(0, limit - next) };
 }
 
@@ -282,14 +283,26 @@ export async function onRequest(ctx: CfContext): Promise<Response> {
   const proPriceCny = parsePrice(env.AI_PRO_PRICE_CNY);
   const payUrl = env.AI_PAY_URL?.trim() || undefined;
   const ip = clientIp(request);
+  const reqDay = utcDayStr();
+  const failBucket = `verifyfail:${ip}`;
 
-  // 1. Status probe (read-only: never consumes a trial).
+  // 1. Status probe (read-only: never consumes a trial; rate-limits invalid bearer pass probes to prevent oracle brute-force).
   if (request.method === 'GET' && (sub === '' || sub === 'status')) {
     const available = Boolean(env.AI_API_KEY?.trim() || env.AI);
     const needsPasscode = Boolean(env.AI_PASSCODE?.trim());
-    const pass = await verifyProPass(bearerToken(request), env);
+    const tok = bearerToken(request);
+    let pass: { valid: boolean; bucketId?: string; expiresAt?: string } = { valid: false };
+    if (tok) {
+      const fails = await readDailyCount(failBucket, reqDay);
+      if (fails < MAX_VERIFY_FAILS_PER_DAY) {
+        pass = await verifyProPass(tok, env);
+        if (!pass.valid && (!env.AI_PASSCODE?.trim() || !safeEqual(tok, env.AI_PASSCODE.trim()))) {
+          await consumeDailyQuota(failBucket, MAX_VERIFY_FAILS_PER_DAY, reqDay);
+        }
+      }
+    }
     const limit = pass.valid ? proDailyLimit : dailyLimit;
-    const used = await readDailyCount(pass.valid ? `pro:${pass.bucketId}` : `free:${ip}`);
+    const used = await readDailyCount(pass.valid ? `pro:${pass.bucketId}` : `free:${ip}`, reqDay);
     return jsonRes({
       available,
       needsPasscode,
@@ -306,8 +319,9 @@ export async function onRequest(ctx: CfContext): Promise<Response> {
 
   // 2. Paid AI Pass verification (does NOT burn a free trial; rate-limited per IP against brute force).
   if (request.method === 'POST' && sub === 'verify-pass') {
-    const failBucket = `verifyfail:${ip}`;
-    if ((await readDailyCount(failBucket)) >= MAX_VERIFY_FAILS_PER_DAY) {
+    const failKey = `${reqDay}:${failBucket}`;
+    const inFlightFails = inFlightQuota.get(failKey) ?? 0;
+    if ((await readDailyCount(failBucket, reqDay)) + inFlightFails >= MAX_VERIFY_FAILS_PER_DAY) {
       return errRes(429, '今日解锁码验证失败次数过多，请明天再试');
     }
     let code = bearerToken(request);
@@ -318,23 +332,30 @@ export async function onRequest(ctx: CfContext): Promise<Response> {
       } catch { /* ignore */ }
     }
     if (!code) return errRes(400, '请先输入 AI 畅玩卡解锁码');
-    const pass = await verifyProPass(code, env);
-    if (!pass.valid) {
-      await consumeDailyQuota(failBucket, MAX_VERIFY_FAILS_PER_DAY);
-      const configured = Boolean(env.AI_PRO_CODES?.trim() || env.AI_PRO_SECRET?.trim());
-      return errRes(
-        401,
-        pass.reason ?? (configured ? '解锁码不对或已失效，请核对后再试' : '付费解锁码通道暂未开启，请联系作者或使用下方自己的密钥'),
-      );
+    inFlightQuota.set(failKey, inFlightFails + 1);
+    try {
+      const pass = await verifyProPass(code, env);
+      if (!pass.valid) {
+        await consumeDailyQuota(failBucket, MAX_VERIFY_FAILS_PER_DAY, reqDay);
+        const configured = Boolean(env.AI_PRO_CODES?.trim() || env.AI_PRO_SECRET?.trim());
+        return errRes(
+          401,
+          pass.reason ?? (configured ? '解锁码不对或已失效，请核对后再试' : '付费解锁码通道暂未开启，请联系作者或使用下方自己的密钥'),
+        );
+      }
+      const used = await readDailyCount(`pro:${pass.bucketId}`, reqDay);
+      return jsonRes({
+        ok: true,
+        pro: true,
+        proDailyLimit,
+        remaining: Math.max(0, proDailyLimit - used),
+        expiresAt: pass.expiresAt,
+      });
+    } finally {
+      const rem = (inFlightQuota.get(failKey) ?? 1) - 1;
+      if (rem <= 0) inFlightQuota.delete(failKey);
+      else inFlightQuota.set(failKey, rem);
     }
-    const used = await readDailyCount(`pro:${pass.bucketId}`);
-    return jsonRes({
-      ok: true,
-      pro: true,
-      proDailyLimit,
-      remaining: Math.max(0, proDailyLimit - used),
-      expiresAt: pass.expiresAt,
-    });
   }
 
   if (request.method !== 'POST' || sub !== 'chat/completions') {
@@ -348,9 +369,19 @@ export async function onRequest(ctx: CfContext): Promise<Response> {
   }
 
   const token = bearerToken(request);
-  const pass = await verifyProPass(token, env);
-
   const passcode = env.AI_PASSCODE?.trim();
+  let pass: { valid: boolean; bucketId?: string; expiresAt?: string; reason?: string } = { valid: false };
+  if (token) {
+    const fails = await readDailyCount(failBucket, reqDay);
+    if (fails >= MAX_VERIFY_FAILS_PER_DAY) {
+      return errRes(429, '今日口令/解锁码验证失败次数过多，请明天再试');
+    }
+    pass = await verifyProPass(token, env);
+    if (!pass.valid && (!passcode || !safeEqual(token, passcode))) {
+      await consumeDailyQuota(failBucket, MAX_VERIFY_FAILS_PER_DAY, reqDay);
+    }
+  }
+
   if (passcode && !pass.valid) {
     if (!token || !safeEqual(token, passcode)) {
       return errRes(401, '体验口令不对，请找朋友确认口令，或改用自己的密钥');
@@ -391,8 +422,10 @@ export async function onRequest(ctx: CfContext): Promise<Response> {
 
   const limit = pass.valid ? proDailyLimit : dailyLimit;
   const bucket = pass.valid ? `pro:${pass.bucketId}` : `free:${ip}`;
-  const usedBefore = await readDailyCount(bucket);
-  if (usedBefore >= limit) {
+  const slotKey = `${reqDay}:${bucket}`;
+  const usedBefore = await readDailyCount(bucket, reqDay);
+  const inFlightBefore = inFlightQuota.get(slotKey) ?? 0;
+  if (usedBefore + inFlightBefore >= limit) {
     if (pass.valid) {
       return errRes(429, `今天的 AI 畅玩额度（${proDailyLimit} 次）已用完，明天 08:00 自动重置`);
     }
@@ -403,12 +436,15 @@ export async function onRequest(ctx: CfContext): Promise<Response> {
     );
   }
 
+  // Reserve an in-flight slot before async LLM execution so concurrent bursts cannot bypass dailyLimit,
+  // while releasing cleanly in finally so upstream 502/504 failures never burn the user's daily trial.
+  inFlightQuota.set(slotKey, inFlightBefore + 1);
   const rawMax = typeof parsed.max_tokens === 'number' && Number.isFinite(parsed.max_tokens) ? parsed.max_tokens : 800;
   const maxTokens = Math.min(2400, Math.max(32, Math.round(rawMax)));
   const rawTemp = typeof parsed.temperature === 'number' && Number.isFinite(parsed.temperature) ? parsed.temperature : 0;
   const temperature = Math.min(0.8, Math.max(0, rawTemp));
   const commitQuotaHeaders = async (): Promise<Record<string, string>> => {
-    const q = await consumeDailyQuota(bucket, limit);
+    const q = await consumeDailyQuota(bucket, limit, reqDay);
     return {
       'X-RateLimit-Limit': String(limit),
       'X-RateLimit-Remaining': String(q.remaining),
@@ -416,93 +452,99 @@ export async function onRequest(ctx: CfContext): Promise<Response> {
     };
   };
 
-  // Option A: native Cloudflare Workers AI binding (zero external API key required).
-  if (!apiKey && env.AI) {
-    const cfModels = env.AI_MODEL?.trim() ? [env.AI_MODEL.trim(), ...DEFAULT_CF_AI_MODELS] : DEFAULT_CF_AI_MODELS;
-    for (const cfModel of cfModels) {
-      const cfMessages = /qwen3/i.test(cfModel)
-        ? messages.map((m, idx) => (idx === messages.length - 1 && m.role === 'user' && !m.content.includes('/no_think')
-          ? { ...m, content: `${m.content} /no_think` }
-          : m))
-        : messages;
-      try {
-        const out = (await env.AI.run(cfModel, { messages: cfMessages, max_tokens: maxTokens, temperature })) as
-          | { response?: string; choices?: Array<{ message?: { content?: string; reasoning_content?: string } }> }
-          | string;
-        const msg = typeof out === 'object' && out ? out.choices?.[0]?.message : undefined;
-        const content = typeof out === 'string'
-          ? out
-          : (msg?.content ?? out?.response ?? '');
-        if (content) {
-          return jsonRes(
-            { choices: [{ message: { role: 'assistant', content } }] },
-            200,
-            await commitQuotaHeaders(),
-          );
-        }
-      } catch {
-        /* try next fallback model */
-      }
-    }
-    return errRes(502, '内置免费模型当前较忙，请稍后再试');
-  }
-
-  const model = env.AI_MODEL?.trim() || DEFAULT_MODEL;
-  const baseUrl = (env.AI_BASE_URL?.trim() || DEFAULT_BASE_URL).replace(/\/+$/, '');
-
-  // Suppress slow reasoning chains on Qwen3 models if the client didn't already include /no_think.
-  if (/qwen3/i.test(model)) {
-    for (let i = messages.length - 1; i >= 0; i--) {
-      if (messages[i].role === 'user') {
-        if (!messages[i].content.includes('/no_think')) messages[i].content += ' /no_think';
-        break;
-      }
-    }
-  }
-
-  const upstreamBody: Record<string, unknown> = {
-    model,
-    messages,
-    max_tokens: maxTokens,
-    temperature,
-    stream: false,
-  };
-  const rf = parsed.response_format as { type?: unknown } | undefined;
-  if (rf && typeof rf === 'object' && rf.type === 'json_object') {
-    upstreamBody.response_format = { type: 'json_object' };
-  }
-
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 55_000);
   try {
-    const upstream = await fetch(`${baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify(upstreamBody),
-      signal: ctl.signal,
-    });
-    const text = await upstream.text();
-    if (!upstream.ok) {
-      if (upstream.status === 429) return errRes(429, '体验通道当前较忙，请稍等几秒再试');
-      if (upstream.status === 401 || upstream.status === 402 || upstream.status === 403) {
-        return errRes(503, '内置体验额度暂时不可用，请展开下方「用自己的密钥」继续');
+    // Option A: native Cloudflare Workers AI binding (zero external API key required).
+    if (!apiKey && env.AI) {
+      const cfModels = Array.from(new Set(env.AI_MODEL?.trim() ? [env.AI_MODEL.trim(), ...DEFAULT_CF_AI_MODELS] : DEFAULT_CF_AI_MODELS));
+      for (const cfModel of cfModels) {
+        const cfMessages = /qwen3/i.test(cfModel)
+          ? messages.map((m, idx) => (idx === messages.length - 1 && m.role === 'user' && !m.content.includes('/no_think')
+            ? { ...m, content: `${m.content} /no_think` }
+            : m))
+          : messages;
+        try {
+          const out = (await env.AI.run(cfModel, { messages: cfMessages, max_tokens: maxTokens, temperature })) as
+            | { response?: string; choices?: Array<{ message?: { content?: string; reasoning_content?: string } }> }
+            | string;
+          const msg = typeof out === 'object' && out ? out.choices?.[0]?.message : undefined;
+          const content = typeof out === 'string'
+            ? out
+            : (msg?.content ?? out?.response ?? '');
+          if (content) {
+            return jsonRes(
+              { choices: [{ message: { role: 'assistant', content } }] },
+              200,
+              await commitQuotaHeaders(),
+            );
+          }
+        } catch {
+          /* try next fallback model */
+        }
       }
-      return errRes(502, `上游模型返回异常（HTTP ${upstream.status}），请稍后再试`);
+      return errRes(502, '内置免费模型当前较忙，请稍后再试');
     }
-    return new Response(text, {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'no-store',
-        ...(await commitQuotaHeaders()),
-      },
-    });
-  } catch {
-    return errRes(504, '内置体验模型响应超时，请稍后再试');
+
+    const model = env.AI_MODEL?.trim() || DEFAULT_MODEL;
+    const baseUrl = (env.AI_BASE_URL?.trim() || DEFAULT_BASE_URL).replace(/\/+$/, '');
+
+    // Suppress slow reasoning chains on Qwen3 models if the client didn't already include /no_think.
+    if (/qwen3/i.test(model)) {
+      for (let i = messages.length - 1; i >= 0; i--) {
+        if (messages[i].role === 'user') {
+          if (!messages[i].content.includes('/no_think')) messages[i].content += ' /no_think';
+          break;
+        }
+      }
+    }
+
+    const upstreamBody: Record<string, unknown> = {
+      model,
+      messages,
+      max_tokens: maxTokens,
+      temperature,
+      stream: false,
+    };
+    const rf = parsed.response_format as { type?: unknown } | undefined;
+    if (rf && typeof rf === 'object' && rf.type === 'json_object') {
+      upstreamBody.response_format = { type: 'json_object' };
+    }
+
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 55_000);
+    try {
+      const upstream = await fetch(`${baseUrl}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify(upstreamBody),
+        signal: ctl.signal,
+      });
+      const text = await upstream.text();
+      if (!upstream.ok) {
+        if (upstream.status === 429) return errRes(429, '体验通道当前较忙，请稍等几秒再试');
+        if (upstream.status === 401 || upstream.status === 402 || upstream.status === 403) {
+          return errRes(503, '内置体验额度暂时不可用，请展开下方「用自己的密钥」继续');
+        }
+        return errRes(502, `上游模型返回异常（HTTP ${upstream.status}），请稍后再试`);
+      }
+      return new Response(text, {
+        status: 200,
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+          ...(await commitQuotaHeaders()),
+        },
+      });
+    } catch {
+      return errRes(504, '内置体验模型响应超时，请稍后再试');
+    } finally {
+      clearTimeout(timer);
+    }
   } finally {
-    clearTimeout(timer);
+    const rem = (inFlightQuota.get(slotKey) ?? 1) - 1;
+    if (rem <= 0) inFlightQuota.delete(slotKey);
+    else inFlightQuota.set(slotKey, rem);
   }
 }

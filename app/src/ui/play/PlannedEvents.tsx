@@ -56,20 +56,25 @@ function AddPlan({ onDone }: { onDone: () => void }) {
     ctl.current = c;
     setAiBusy(true); setMsg(null); setMsgErr(false);
     aiTranslatePlan(settings, text.trim(), H, c.signal).then((t) => {
+      if (ctl.current !== c || c.signal.aborted) return;
       if (t.month !== undefined) setAt(Math.min(H, Math.max(first, t.month)));
       const cl = clampSimple(t.blocks, limits);
       setBlocks(cl.blocks); setNotes(cl.notes); setUsedAi(true);
       if (t.nearest) setMsg(t.nearest);
-    }).catch((e) => { setMsg(`${aiErrorText(e)}。直接选下面模板或手动加影响也行。`); setMsgErr(true); })
-      .finally(() => { if (ctl.current === c) { ctl.current = null; setAiBusy(false); } });
+    }).catch((e) => {
+      if (ctl.current !== c || c.signal.aborted) return;
+      setMsg(`${aiErrorText(e)}。直接选下面常用计划或手动加影响也行。`);
+      setMsgErr(true);
+    }).finally(() => { if (ctl.current === c) { ctl.current = null; setAiBusy(false); } });
   };
 
   // Limits depend on the month and worlds, so clamp again right before saving.
   const final = clampSimple(blocks, limits);
   const effects = engineClamp(final.blocks, view).blocks;
   const save = () => {
+    const safeMonth = Math.min(H, Math.max(first, at));
     const pe: PlannedEvent = {
-      id: uuid(), text: text.trim() || describe(final.blocks[0]), month: at,
+      id: uuid(), text: text.trim() || describe(final.blocks[0]), month: safeMonth,
       worlds: chosen.length === scn!.options.length ? 'all' : chosen.map((i) => scn!.options[i].id),
       effects, source: usedAi ? 'ai_assumed' : 'user',
     };

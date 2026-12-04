@@ -30,6 +30,10 @@ export interface HousingHost {
   addIncome: (id: string, from: number, to: number, monthly: number) => void;
   /** Cancel running income modifiers matching a prefix (e.g. room rental stops when the home is sold). */
   cancelIncome: (prefix: string) => void;
+  /** Cancel running emotion items matching a prefix (e.g. roommate-privacy stress ends when the home is sold). */
+  cancelEmotion?: (prefix: string) => void;
+  /** Record a run tag (e.g. forced_move when H2:buy fails and forces an eviction move). */
+  addTag?: (tag: string) => void;
   /** Run follow-up blocks when a conditional action (e.g. buyHome.onSuccess) succeeds. */
   applyBlocks: (blocks: EffectBlock[], srcKey: string, occ: number) => void;
   /** Average monthly outflow of the last 3 months (for "if cash allows" prepayments). */
@@ -108,6 +112,12 @@ export class HousingRt {
   hasLoan(): boolean { return this.loanBalance() > 0; }
   liquidationValue(): number { return this.homeValue() * (1 - this.cfg.sellingCostPct); }
   matches(req: 'own' | 'rent'): boolean { return req === 'own' ? this.owns : !this.owns; }
+
+  /** Active IIT housing special deduction: ¥1,000 while holding a mortgage, rent deduction while renting, ¥0 if owned outright. */
+  taxDeduction(fallback: number): number {
+    if (this.owns) return this.hasLoan() ? 1000 : 0;
+    return this.cfg.rentDeductionMonthly ?? fallback;
+  }
 
   /** Cash needed today for a comparable home: down payment + deed tax + agent fee + expected renovation and moving. */
   buyCost(): number {
@@ -274,8 +284,9 @@ export class HousingRt {
     this.purchasePrice = price;
     this.boughtAt = t;
     this.armedDrop = true;
+    const wasEverOwned = this.stats.everOwned;
     this.stats.everOwned = true;
-    if (t > 1) this.stats.boughtLater = true;
+    if (t > 1 && !wasEverOwned) this.stats.boughtLater = true;
     this.h.card('bought', '买房上车', 'milestone', Math.round(price));
     return true;
   }
@@ -287,8 +298,12 @@ export class HousingRt {
     this.h.oneOff('transaction', `${src}:selling`, -v * this.cfg.sellingCostPct);
     for (const l of this.loans) if (l.balance > 0) { this.h.oneOff('mortgage_principal', `payoff:${l.id}`, -l.balance); l.balance = 0; l.monthsLeft = 0; }
     this.loans = [];
+    this.pendingPrepay = [];
+    this.overlapUntil = -1;
+    this.overlapRent = 0;
     this.subsidy = null;
     this.h.cancelIncome('housing:room:');
+    this.h.cancelEmotion?.('km:H5:room');
     this.dropNow = false;
     this.armedDrop = true;
     this.stats.sold++;
@@ -322,7 +337,10 @@ export class HousingRt {
         }
         if (!this.owns) {
           this.h.card('cant_buy', b.noMoveOnFail ? '钱还不够，先存着继续租' : '钱不够，只好继续租', 'neutral');
-          if (!b.noMoveOnFail) this.move(t, k, occ, undefined, undefined);
+          if (!b.noMoveOnFail) {
+            this.h.addTag?.('forced_move');
+            this.move(t, k, occ, undefined, undefined);
+          }
         }
         return;
       }

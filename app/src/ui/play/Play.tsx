@@ -284,7 +284,13 @@ function WorldPanel({ wi, phone = false, visible = true, turn }: { wi: number; p
           {hl.current && <HighlightOverlay key={hl.currentKey} hl={hl.current} speed={speed} still={still} onDone={hl.next} who={`世界 ${letter(wi)} · ${world.name}`} accent={`var(--w${wi})`} />}
         </div>
       </div>
-      {card && <KeyMomentCard wi={wi} turn={turn} />}
+      {card && !tune && (
+        <KeyMomentCard
+          key={path.pending ? `${path.pending.keyMomentId}:${path.pending.occurrence}:${path.pending.t}` : 'none'}
+          wi={wi}
+          turn={turn}
+        />
+      )}
       {tune && <Suspense fallback={null}><WorldGuessPanel worldIndex={wi} object={tune} onClose={() => setTune(null)} onAll={() => setTune('all')} /></Suspense>}
       {/* phone (D61): one shared progress bar in the dock instead of a timeline per world; the bubble is the diary line */}
       {!phone && <WorldTimeline wi={wi} />}

@@ -30,11 +30,21 @@ export function HighlightOverlay({ hl, speed, still, onDone, who, accent }: { hl
   const done = useRef(onDone);
   useLayoutEffect(() => { done.current = onDone; }, [onDone]);
   const left = useRef(false);
+  const fadeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finish = useCallback(() => {
     if (left.current) return;
     left.current = true;
     setLeaving(true);
-    setTimeout(() => done.current(), 450);
+    fadeTimer.current = setTimeout(() => {
+      fadeTimer.current = null;
+      done.current();
+    }, 450);
+  }, []);
+  useEffect(() => () => {
+    if (fadeTimer.current !== null) {
+      clearTimeout(fadeTimer.current);
+      fadeTimer.current = null;
+    }
   }, []);
   useEffect(() => {
     if (hl.heavy) return;

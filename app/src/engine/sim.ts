@@ -359,7 +359,7 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
         nextProbation: 2,
         nextWorkH: -1,
         jobKind: emp.jobKind ?? '',
-        hadJob: false,
+        hadJob: !emp.startsOut,
         searchStart: -1,
         searchEnd: -1,
         searchHours: L.defaultSearchHours,
@@ -478,9 +478,10 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
   const employed = () => !!empRt && empRt.status === 'employed';
   const flagOn = (f: StateFlag) => {
     if (f === 'burnout') return burnout;
-    for (let i = 0; i < mods.length; i++) {
+    // Latest active flag modifier wins so on: false genuinely turns a flag off.
+    for (let i = mods.length - 1; i >= 0; i--) {
       const m = mods[i];
-      if (m.kind === 'flag' && m.key === f && m.from <= t && t <= m.to && m.value > 0) return true;
+      if (m.kind === 'flag' && m.key === f && m.from <= t && t <= m.to) return m.value > 0;
     }
     return false;
   };
@@ -519,14 +520,20 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
     return clamp(ms / 12, 0, 1);
   };
   const avgOutflow = () => (oCount === 0 ? 0 : (o0 + o1 + o2) / oCount);
-  const view = (): StateView => ({
-    runway, freeHours, moodStat, cash,
-    takeHome: empRt ? empRt.lastTakeHome : 0,
-    workAndCommuteHours: lastWorkCommute,
-    employed: employed(),
-    jobKind: employed() ? empRt?.jobKind ?? '' : '',
-    ...(housing ? housing.view() : {}),
-  });
+  const view = (): StateView => {
+    const liveCash = cash + oneOffCash;
+    const liveRunway = oCount === 0
+      ? (liveCash > 0 ? liveCash / baselineOutflow(scn) : 0)
+      : (oneOffCash !== 0 ? Math.max(0, liveCash) / Math.max(avgOutflow(), 1) : runway);
+    return {
+      runway: liveRunway, freeHours, moodStat, cash: liveCash,
+      takeHome: empRt ? empRt.lastTakeHome : 0,
+      workAndCommuteHours: lastWorkCommute,
+      employed: employed(),
+      jobKind: employed() ? empRt?.jobKind ?? '' : '',
+      ...(housing ? housing.view() : {}),
+    };
+  };
   const pushLedger = (cat: LedgerCategory, id: string, amount: number) => { if (rec && amount !== 0) ledger.push({ cat, id, amount }); };
   const countCard = (id: string, title: string, kind: EventCard['kind'], amount?: number, prob?: number) => {
     tr.eventCount++;
@@ -621,6 +628,10 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
           break;
         case 'flag': {
           const from = t + (b.startDelay ?? 0);
+          if (b.flag === 'burnout' && !b.on && from <= t) {
+            if (burnout) { burnout = false; riskScaleDirty = true; }
+            lowMoodRun = 0;
+          }
           mods.push({
             kind: 'flag', from, to: b.months === undefined ? BIG : from + Math.max(1, Math.round(b.months)) - 1,
             value: b.on ? 1 : 0, key: b.flag, id: k,
@@ -636,7 +647,8 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
           const due = t + Math.max(1, Math.round(b.delay));
           if (!pendingConditions) pendingConditions = new Map();
           const list = pendingConditions.get(due) ?? [];
-          list.push({ km, eventAmount: 0, src: ctx.srcKey });
+          // Player-scheduled follow-ups (e.g. C3/C4 "再等 3 个月", S9 graduation) bypass pauseSpacing so they aren't silently dropped.
+          list.push({ km, eventAmount: 0, src: ctx.srcKey, forced: true });
           pendingConditions.set(due, list);
           break;
         }
@@ -660,6 +672,14 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
         }
         case 'job': {
           if (!empRt) break;
+          const clearCivilShield = () => {
+            for (const m of mods) {
+              if (m.kind === 'riskScale' && m.key === 'layoff' && m.value < 1 && m.to >= t) {
+                m.to = t - 1;
+                riskScaleDirty = true;
+              }
+            }
+          };
           if (b.clearRiskScale?.length) {
             for (const m of mods) {
               if (m.kind === 'riskScale' && m.key && b.clearRiskScale.includes(m.key) && m.to >= t) {
@@ -669,10 +689,23 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
             }
           }
           if (b.action === 'unemployed') {
-            if (employed()) { empRt.preLossSalary = empRt.salary; empRt.status = 'unemployed'; empRt.searchStart = -1; empRt.searchEnd = -1; }
+            if (employed()) {
+              empRt.preLossSalary = empRt.salary;
+              empRt.status = 'unemployed';
+              empRt.searchStart = -1;
+              empRt.searchEnd = -1;
+              if (empRt.jobKind === 'civil' || empRt.jobKind === 'contract') {
+                empRt.jobKind = '';
+                clearCivilShield();
+              }
+            }
           } else if (b.action === 'search') {
             const wasOut = empRt.status === 'out';
             if (employed() || wasOut) empRt.preLossSalary = empRt.salary;
+            if (employed() && (empRt.jobKind === 'civil' || empRt.jobKind === 'contract') && b.jobKind !== 'civil' && b.jobKind !== 'contract') {
+              empRt.jobKind = '';
+              clearCivilShield();
+            }
             // Not available for work before availableFrom (e.g. still in school): the search waits, still 'out'.
             const searchFrom = Math.max(t + (b.startDelay ?? 0), w.availableFrom ?? 0);
             if (employed() || (wasOut && searchFrom <= t)) empRt.status = 'unemployed';
@@ -693,12 +726,24 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
             empRt.nextWorkH = b.workHoursPerWeek ? sampleAt(b.workHoursPerWeek, `${k}:hours`, ctx.occ) : -1;
             empRt.startCard = b.startCard ?? '入职';
             if (b.jobKind !== undefined) empRt.jobKind = b.jobKind;
-            if (employed()) empRt.status = 'out'; // leaving the current job for this one
+            if (employed()) {
+              if ((empRt.jobKind === 'civil' || empRt.jobKind === 'contract') && b.jobKind !== 'civil' && b.jobKind !== 'contract') {
+                empRt.jobKind = '';
+                clearCivilShield();
+              }
+              empRt.status = 'out'; // leaving the current job for this one
+            }
             empRt.searchStart = -1;
             empRt.searchEnd = Math.max(t + Math.max(0, b.startDelay ?? 0), w.availableFrom ?? 0);
             if (empRt.searchEnd <= t) startJob();
           } else if (b.action === 'leave') {
-            if (employed()) empRt.preLossSalary = empRt.salary;
+            if (employed()) {
+              empRt.preLossSalary = empRt.salary;
+              if (empRt.jobKind === 'civil' || empRt.jobKind === 'contract') {
+                empRt.jobKind = '';
+                clearCivilShield();
+              }
+            }
             empRt.status = 'out'; empRt.searchStart = -1; empRt.searchEnd = -1;
           } else if (b.action === 'new_job') {
             const base = b.salaryRef && b.salaryRef in salaryRefs ? salaryRefs[b.salaryRef] : empRt.salary;
@@ -736,8 +781,9 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
   }
 
   // ----- key moments -----
-  /** Options that only make sense in work, or out of work (e.g. 停工休养 needs a job to stop). */
-  const optionShown = (o: ChoiceOption) => !o.onlyIf || (o.onlyIf === 'employed') === employed();
+  /** Options that only make sense in work, out of work, or for a specific exam stage (D58). */
+  const optionShown = (o: ChoiceOption, stageId?: string) =>
+    (!o.onlyIf || (o.onlyIf === 'employed') === employed()) && (!o.onlyStage || !stageId || o.onlyStage === stageId);
   function requirementsMet(km: KeyMomentDef): boolean {
     const reqs = km.requires;
     if (!reqs) return true;
@@ -759,13 +805,14 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
       const trg = list[ti];
       const km = trg.km;
       if (!requirementsMet(km)) continue;
+      const stageId = trg.roll?.stageId;
       const occ = (kmOcc.get(km.id) ?? 0) + 1;
       kmOcc.set(km.id, occ);
       const v = view();
 
       // Fast path for ensemble runs: pick once for ensembleStyle, skip 3-style breakdown and AppliedDecision allocation.
       if (!isPath && !opts.forceAuto) {
-        const optionId = autoPick(km, ensembleStyle, v);
+        const optionId = autoPick(km, ensembleStyle, v, stageId);
         const opt = km.options.find((o) => o.id === optionId);
         if (!opt) throw new Error(`Key moment ${km.id}: unknown option ${optionId}`);
         applyBlocks(opt.effects, { srcKey: `km:${km.id}:${optionId}`, occ, eventAmount: trg.eventAmount });
@@ -774,7 +821,7 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
       }
 
       const picks = {} as Record<Style, string>;
-      for (const s of STYLES) picks[s] = autoPick(km, s, v);
+      for (const s of STYLES) picks[s] = autoPick(km, s, v, stageId);
       const dk = decisionKey(km.id, occ);
       let optionId: string;
       let kind: Decision['pick']['kind'] = 'auto';
@@ -790,15 +837,19 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
         if (d) {
           pauses++; lastPause = t; fromPlayer = true; kind = d.pick.kind; note = d.note;
           if (d.pick.kind === 'custom') { optionId = 'custom'; custom = d.pick.effects; }
-          else optionId = d.pick.optionId;
+          else {
+            const pickId = d.pick.optionId;
+            const savedOpt = km.options.find((o) => o.id === pickId);
+            optionId = savedOpt && optionShown(savedOpt, stageId) ? pickId : picks[scn.style];
+          }
         } else {
           const cap = L.pauseCap[session];
-          const spaced = trg.forced || t - lastPause >= L.pauseSpacing; // overlay setbacks always get their pause
+          const spaced = trg.forced || t - lastPause >= L.pauseSpacing; // overlay setbacks & scheduled waits always get their pause
           const reserveForImportant = cap - pauses === 1 && km.priority < 7;
           if (!opts.autoMissing && pauses < cap && spaced && !reserveForImportant) {
             return {
               worldId: w.id, keyMomentId: km.id, occurrence: occ, t, eventAmount: trg.eventAmount,
-              options: km.options.filter((o) => optionShown(o)).map((o) => ({ id: o.id, label: o.label, hint: o.hint, riskLevel: o.riskLevel, tags: previewTags(o.effects, v, trg.eventAmount) })),
+              options: km.options.filter((o) => optionShown(o, stageId)).map((o) => ({ id: o.id, label: o.label, hint: o.hint, riskLevel: o.riskLevel, tags: previewTags(o.effects, v, trg.eventAmount) })),
               autoPicks: picks, view: v, roll: trg.roll, cause: trg.srcRisk,
             };
           }
@@ -842,6 +893,10 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
     cancelIncome: (prefix) => {
       for (const m of mods) if (m.kind === 'income' && m.id.startsWith(prefix) && m.to >= t) m.to = t - 1;
     },
+    cancelEmotion: (prefix) => {
+      for (const e of emos) if (e.id.startsWith(prefix) && e.to >= t) e.to = t - 1;
+    },
+    addTag,
     applyBlocks: (blocks, srcKey, occ) => applyBlocks(blocks, { srcKey, occ, eventAmount: 0 }),
     avgOutflow,
   }) : null;
@@ -938,6 +993,7 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
           countCard(`plan:${pe.id}`, pe.text, 'neutral');
         }
       }
+      if (riskScaleDirty) recomputeRiskScales();
     }
 
     // 4 risk rolls + due chains
@@ -1009,6 +1065,7 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
       for (let i = 0; i < examTriggers.length; i++) kmTriggers.push(examTriggers[i]);
       examTriggers.length = 0;
     }
+    if (riskScaleDirty) recomputeRiskScales();
 
     // 5 key moments (check-ins, age, conditions, risk-linked)
     for (let i = 0; i < kmDefs.length; i++) {
@@ -1050,7 +1107,8 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
         if (m.kind === 'salaryMult' && m.from <= t && t <= m.to) salary *= m.value;
       }
       const d = payrollDeductions(salary, emp!.siRates, emp!.employerHousingFundRate, emp!.contributionBaseFloor, emp!.contributionBaseCap);
-      cumTaxable += salary - d.si - d.hfEmployee - L.basicDeductionMonthly - emp!.specialDeductionsMonthly;
+      const specDed = housing ? housing.taxDeduction(emp!.specialDeductionsMonthly) : emp!.specialDeductionsMonthly;
+      cumTaxable += salary - d.si - d.hfEmployee - L.basicDeductionMonthly - specDed;
       let bonus = 0;
       if (calMonth === emp!.bonusMonth && empRt.mpy > 12) {
         bonus = empRt.salary * (empRt.mpy - 12) * bonusShare(calMonth);
@@ -1128,16 +1186,30 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
     }
     for (let i = 0; i < mods.length; i++) {
       const m = mods[i];
-      if (m.kind === 'expense' && m.from <= t && t <= m.to) {
+      if (m.kind === 'expense' && m.value > 0 && m.from <= t && t <= m.to) {
         outflow += m.value;
         if (rec) pushLedger(m.category ?? 'event', m.id, -m.value);
       }
     }
     if (housing) {
       outflow += housing.expenses(); // housing: rent, or property fee + maintenance
-      const availForPrepay = cash + oneOffCash + takeHome + otherIncome - outflow;
+    }
+    for (let i = 0; i < mods.length; i++) {
+      const m = mods[i];
+      if (m.kind === 'expense' && m.value < 0 && m.from <= t && t <= m.to) {
+        // Negative expense modifiers are discounts/waivers and cannot push monthly outflow below 0;
+        // clamp before pushing to the ledger so sum(ledger) === Δcash holds exactly.
+        const delta = -Math.min(-m.value, Math.max(0, outflow));
+        if (delta === 0) continue;
+        outflow += delta;
+        if (rec) pushLedger(m.category ?? 'event', m.id, -delta);
+      }
+    }
+    if (housing) {
+      const availForPrepay = cash + oneOffCash + takeHome + otherIncome - Math.max(0, outflow);
       outflow += housing.payLoans(t, availForPrepay); // 9 loans (+ prepayments as one-offs)
     }
+    if (outflow < 0) outflow = 0;
 
     // 11 cash
     const yieldAmt = cash > 0 ? cash * yM : 0;
@@ -1167,6 +1239,7 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
         if (ti.def.kind === 'learning') learn += ti.h;
       }
     }
+    if (other < 0) other = 0;
     // Preserve step-2 timing for layoff month while stopping search hours immediately if a job started in steps 3–5.
     const searchingNow = isSearching && !empNow && !!empRt && empRt.searchStart >= 0;
     const search = searchingNow && empRt ? empRt.searchHours : 0;
@@ -1220,7 +1293,7 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
     const fTime = freeHours < L.freeTimeStressThreshold ? Math.max(-4, -0.2 * (L.freeTimeStressThreshold - freeHours)) : 0;
     // Study pack (manual 7.5, Q13): while studying / preparing, and in the first 12 months of work,
     // shortfalls are "borrowed from family" at 0%: half the money stress, and no crisis / tightrope counting.
-    const familyNet = !!empRt && (empRt.status === 'out' || (!!emp?.startsOut && tr.employedMonths < 12));
+    const familyNet = scn.pack === 'study' && !!empRt && (empRt.status === 'out' || (!!emp?.startsOut && tr.employedMonths < 12));
     const fMoney = (-2 * clamp((3 - runway) / 3, 0, 1) - (cash < 0 ? 1 : 0)) * (familyNet ? 0.5 : 1);
     mood += fTime + fMoney;
     if (parts) { if (fTime) parts.push({ id: 'F_time', value: fTime }); if (fMoney) parts.push({ id: 'F_money', value: fMoney }); }
@@ -1234,8 +1307,18 @@ export function simulateWorld(scn: Scenario, content: Content, worldIndex: numbe
     const sixOut = avgOut * 6 > 1 ? avgOut * 6 : 1;
     for (let i = 0; i < risks.length; i++) {
       const rr = risks[i];
+      const r = rr.def;
       if (!rr.hasSeverity || t <= rr.activeUntil) continue;
-      const loss = (rr.def.severity.lossMonthsOfTakeHome ?? 0) * th + (rr.def.severity.lossCash ?? 0);
+      if (r.maxOccurrences !== undefined && rr.occ >= r.maxOccurrences) continue;
+      if (r.requiresEmployed && !empNow) continue;
+      if (r.requiresPartner && !scn.profile.hasPartner) continue;
+      if (r.requiresHousing && !housing?.matches(r.requiresHousing)) continue;
+      if (r.requiresFlag && !flagOn(r.requiresFlag)) continue;
+      if (r.duringProbationOnly && !(empNow && empRt && t <= empRt.probationEnd)) continue;
+      if (r.windowMonths && (t > r.windowMonths[1] || t + 11 < r.windowMonths[0])) continue;
+      if (r.fromMonth !== undefined && t + 11 < r.fromMonth) continue;
+      if (r.skipJobKinds && empNow && empRt && (r.skipJobKinds as string[]).includes(empRt.jobKind || 'private')) continue;
+      const loss = (r.severity.lossMonthsOfTakeHome ?? 0) * th + (r.severity.lossCash ?? 0);
       if (loss <= 0) continue;
       const ratio = loss / sixOut;
       exposure += rr.p12Scaled * (ratio < 1 ? ratio : 1);

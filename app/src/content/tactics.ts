@@ -49,11 +49,14 @@ export const TACTICS: TacticCard[] = [
     name: '突击考证提薪',
     tagline: '花钱花精力报班提升，换来长期涨薪的底气',
     effectsText: '花 ¥4,000 · 连学 3 个月（每周多学 6 小时）· 工资长期 +6%',
-    blocked: (w) => (!w.employment ? '这条路目前没有工资收入，暂时用不上' : null),
+    blocked: (w) => (!w.employment || (w.employment.grossMonthly.value <= 0 && !w.salaryRefs) ? '这条路目前没有工资收入，暂时用不上' : null),
     effects: [
       { kind: 'cash', amount: u(-4000), category: 'tuition' },
       { kind: 'hours', timeKind: 'learning', deltaPerWeek: u(6), months: 3 },
       { kind: 'salary', multiplier: u(1.06) },
+      { kind: 'salaryRef', ref: 'bachelor', multiplier: 1.06 },
+      { kind: 'salaryRef', ref: 'grad', multiplier: 1.06 },
+      { kind: 'salaryRef', ref: 'civil', multiplier: 1.06 },
       { kind: 'emotionItem', tag: 'learning', name: '报班进修提升', score: u(1.2), months: 4, residual: 0.2, halfLifeMonths: 3 },
     ],
   },
@@ -63,10 +66,16 @@ export const TACTICS: TacticCard[] = [
     name: '接私活赚外快',
     tagline: '拿业余时间换一笔应急钱，顶过手头紧的几个月',
     effectsText: '未来 4 个月每月多赚 ¥2,200 · 每周多忙 5 小时 · 会累一点',
-    blocked: (w, flags) => (flags?.includes('job:civil') || /公务员|体制内/.test(w.name) ? '按规定，公务员不能在外面接私活' : null),
+    blocked: (w, flags) => {
+      const explicitNonCivil = flags?.some((f) => f === 'job:private' || f === 'job:contract' || f === 'unemployed');
+      if (explicitNonCivil) return null;
+      return flags?.includes('job:civil') || w.employment?.jobKind === 'civil' || (!w.employment?.startsOut && /公务员|体制内|进体制/.test(w.name))
+        ? '按规定，公务员不能在外面接私活'
+        : null;
+    },
     effects: [
       { kind: 'income', monthlyAmount: u(2200), months: 4 },
-      { kind: 'hours', timeKind: 'work', deltaPerWeek: u(5), months: 4 },
+      { kind: 'hours', timeKind: 'other', deltaPerWeek: u(5), months: 4 },
       { kind: 'emotionItem', tag: 'workload', name: '下班接私活', score: u(-0.9), months: 4, residual: 0, halfLifeMonths: 2 },
     ],
   },

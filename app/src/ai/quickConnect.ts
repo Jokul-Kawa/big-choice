@@ -102,8 +102,8 @@ export function importAiFromLocationHash(): boolean {
   if (typeof location === 'undefined' || !location.hash.includes('ai=')) return false;
   const dev = import.meta.env?.DEV ?? false;
   const decoded = decodeAiShareCode(location.hash, dev);
-  // Always scrub the hash right away so the token never lingers in history or screenshots.
-  try { history.replaceState(null, '', location.pathname + location.search); } catch { /* ignore */ }
+  // Always scrub the hash right away while preserving window.history.state (e.g. { screen: 'home' }).
+  try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* ignore */ }
   if (!decoded || !isTrustedHashOrigin(decoded.baseUrl, dev)) return false;
   useAi.getState().save(decoded);
   return true;

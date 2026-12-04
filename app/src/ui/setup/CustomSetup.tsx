@@ -251,8 +251,10 @@ export function CustomSetup() {
   const begin = () => {
     draftAbort.current?.abort();
     const s = useCustomSetup.getState();
+    const scn = customScenarioFromDraft(s);
     rememberTapped(s.picks, { ageBand: s.ageBand ?? undefined, savings: s.savings ?? undefined, style: s.style ?? undefined, session: s.session, cityTier: s.cityTier, hasPartner: s.hasPartner });
-    void startAndPlay(customScenarioFromDraft(s));
+    s.close();
+    void startAndPlay(scn);
   };
 
   return (

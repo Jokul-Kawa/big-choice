@@ -47,7 +47,7 @@ export function Setup() {
 
   return (
     <div className="setup">
-      <header className="topbar"><button className="link" onClick={() => go('home')}>← 返回</button><h1 className="title">换工作 · 5年</h1></header>
+      <header className="topbar"><button className="link" onClick={() => { d.skipAi(); go('home'); }}>← 返回</button><h1 className="title">换工作 · 5年</h1></header>
 
       <section className="panel understood">
         <h2>我理解的是…</h2>

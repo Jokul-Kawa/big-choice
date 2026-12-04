@@ -8,6 +8,7 @@ import { UiIcon } from '../shared/Icons.tsx';
 export function ActionDeckButton({ wi, clock, disabled }: { wi: number; clock: number; disabled: boolean }) {
   const scn = useGame((s) => s.scn);
   const paths = useGame((s) => s.paths);
+  const gameBusy = useGame((s) => s.busy);
   const applyTactic = useGame((s) => s.applyTactic);
   const [open, setOpen] = useState(false);
   if (!scn) return null;
@@ -15,9 +16,11 @@ export function ActionDeckButton({ wi, clock, disabled }: { wi: number; clock: n
   const rec = clock > 0 ? paths[wi]?.result.months[Math.min(clock, paths[wi].result.months.length) - 1] : undefined;
   const used = tacticsUsedIn(scn, world.id);
   const left = Math.max(0, TACTIC_LIMIT - used.length);
-  const targetMonth = Math.min(scn.horizonMonths, Math.max(2, clock + 1));
+  const lastDecT = paths[wi]?.decisions.reduce((m, d) => Math.max(m, d.t), 0) ?? 0;
+  const targetMonth = Math.min(scn.horizonMonths, Math.max(2, clock + 1, lastDecT + 1));
 
   const fire = (t: TacticCard) => {
+    if (gameBusy) return;
     playSfx(t.id === 'gig_boost' || t.id === 'save_sprint' ? 'coin' : 'good');
     void applyTactic(wi, buildTacticEvent(t, world.id, targetMonth));
     setOpen(false);
@@ -28,7 +31,7 @@ export function ActionDeckButton({ wi, clock, disabled }: { wi: number; clock: n
       <button
         type="button"
         className={`w-tac${left === 0 ? ' empty' : ''}`}
-        disabled={disabled || left === 0 || clock >= scn.horizonMonths - 1}
+        disabled={disabled || gameBusy || left === 0 || clock >= scn.horizonMonths - 1}
         onClick={() => setOpen(true)}
         title={left > 0 ? `给「${world.name}」使用一次临时行动（剩余 ${left}/${TACTIC_LIMIT} 次）` : '这个世界的临时行动次数已用完'}
       >

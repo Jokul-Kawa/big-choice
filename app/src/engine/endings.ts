@@ -48,7 +48,7 @@ export const ENDINGS: EndingDef[] = [
   { id: 'autopilot', zh: '全托管', en: 'Autopilot', group: 'hidden', rule: (e) => e.playerDecisions >= 2 && e.autoDecisions === e.playerDecisions },
   // job pack
   { id: 'career_rocket', zh: '职场火箭', en: 'Career Rocket', group: 'pack', pack: 'job',
-    rule: (e) => (tag(e, 'promotion_accepted') >= 2 || tag(e, 'jump') >= 1) && e.startSalary > 0 && e.endSalary >= 1.6 * e.startSalary },
+    rule: (e) => e.employedAtEnd && (tag(e, 'promotion_accepted') >= 2 || tag(e, 'jump') >= 1) && e.startSalary > 0 && e.endSalary >= 1.6 * e.startSalary },
   { id: 'big_company_cog', zh: '大厂螺丝钉', en: 'Big-Company Cog', group: 'pack', pack: 'job',
     rule: (e) => e.traits.has('big_company') && e.meanWorkHours >= 50 && tag(e, 'promotion_accepted') === 0 && e.endWealth >= 55 },
   { id: 'came_back_home', zh: '回头是岸', en: 'Came Back Home', group: 'pack', pack: 'job',
@@ -59,7 +59,7 @@ export const ENDINGS: EndingDef[] = [
   { id: 'second_try', zh: '二战勇士', en: 'Second-Try Warrior', group: 'pack', pack: 'study', rule: (e) => tag(e, 'exam_pass_retry') >= 1 },
   { id: 'made_it_in', zh: '考研上岸', en: 'Made It In', group: 'pack', pack: 'study',
     rule: (e) => tag(e, 'postgrad_pass_first') >= 1 && tag(e, 'dropped_out') === 0 },
-  { id: 'eternal_candidate', zh: '职业考生', en: 'Professional Exam-Taker', group: 'pack', pack: 'study', rule: (e) => tag(e, 'exam_fail') >= 3 },
+  { id: 'eternal_candidate', zh: '职业考生', en: 'Professional Exam-Taker', group: 'pack', pack: 'study', rule: (e) => tag(e, 'exam_fail') >= 3 && tag(e, 'exam_pass') === 0 },
   { id: 'early_bird', zh: '早鸟打工人', en: 'Early-Bird Worker', group: 'pack', pack: 'study',
     rule: (e) => e.traits.has('work_now') && e.employedAtEnd && e.endWealth >= 64 },
   // housing pack (manual 7.6); most specific first

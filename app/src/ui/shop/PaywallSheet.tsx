@@ -78,13 +78,17 @@ function Digital({ item, ctx }: { item: CatalogItem; ctx: PaywallContext }) {
   const equip = useCosmetics((s) => s.equip);
   const [redeem, setRedeem] = useState(false);
   const [pay, setPay] = useState<'' | 'busy' | 'cancelled' | 'unavailable'>('');
+  const aliveRef = useRef(true);
+  useEffect(() => { aliveRef.current = true; return () => { aliveRef.current = false; }; }, []);
   const live = canCheckout(item.id);
   const slot = SLOT_OF[item.kind];
   const afterUnlock = () => { if (slot && ctx.equipOnUnlock) equip(slot, item.cosmetic as never); };
   if (owned) return <Unlocked item={item} />;
   const buy = async () => {
+    if (pay === 'busy' || ctx.blocked) return;
     setPay('busy');
     const r = await startCheckout(item.id);
+    if (!aliveRef.current) return;
     if (r.status === 'paid') afterUnlock();
     setPay(r.status === 'paid' ? '' : r.status);
   };
@@ -98,8 +102,8 @@ function Digital({ item, ctx }: { item: CatalogItem; ctx: PaywallContext }) {
         {pay === 'cancelled' && <p className="muted small" role="status">没有付款，什么也没扣。</p>}
         {pay === 'unavailable' && <p className="muted small" role="status">支付暂时用不了，可以先用兑换码。</p>}
         {FEATURES.shopBeta && <button className={`btn${live ? '' : ' primary'}`} disabled={!!ctx.blocked} onClick={() => { claimItem(item, 'beta'); afterUnlock(); }}>内测期间可以先免费试用</button>}
-        {redeemable(item) && (redeem ? <Redeem item={item} onDone={afterUnlock} />
-          : <button className="btn" onClick={() => setRedeem(true)}>我有兑换码</button>)}
+        {redeemable(item) && (redeem && !ctx.blocked ? <Redeem item={item} onDone={afterUnlock} />
+          : <button className="btn" disabled={!!ctx.blocked} onClick={() => setRedeem(true)}>我有兑换码</button>)}
         <button className="btn ghost" onClick={closePaywall}>以后再说</button>
       </div>
     </>

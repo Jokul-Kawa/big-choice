@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { useGame } from './state/game.ts';
 import { Home } from './ui/home/Home.tsx';
 import { useCustomSetup } from './ui/setup/customSetupStore.ts';
@@ -33,6 +33,10 @@ export default function App() {
 function Screen() {
   const screen = useGame((s) => s.screen);
   const custom = useCustomSetup((s) => s.active); // the custom builder shares the 'setup' screen
+  // Keep custom submode strictly synced with 'setup' screen (covers browser Back, start(), go('home')).
+  useEffect(() => {
+    if (screen !== 'setup' && custom) useCustomSetup.getState().close();
+  }, [screen, custom]);
   switch (screen) {
     case 'home': return <Home />;
     case 'setup': return custom ? <CustomSetup /> : <Setup />;

@@ -257,6 +257,8 @@ export interface ChoiceOption {
   tags?: string[]; // e.g. 'promotion_accepted', 'declined_offer', 'job_change', 'left_high_pressure'
   /** Offered only while in work ('employed') or only while not in work ('not_employed'); default always (D58). */
   onlyIf?: 'employed' | 'not_employed';
+  /** Exam key moments: offered only when triggered by this exam stage (e.g. 'interview' for 调剂). */
+  onlyStage?: string;
 }
 
 export type KeyMomentTrigger =
@@ -393,6 +395,8 @@ export interface HousingConfig {
   moveInMonths?: number;
   propertyFeePerSqm: Num; // CNY/㎡/month (fixed, no range)
   maintenancePctPerYear: number; // of home value
+  /** Monthly rent IIT special deduction while renting (switches to ¥1,000 while holding a mortgage). */
+  rentDeductionMonthly?: number;
   /** First-home commercial-loan interest subsidy (CN 2026 policy), credited monthly while eligible. */
   subsidy?: { pp: number; months: number; maxLoan: number; maxPrice: number; maxAreaSqm: number; lastPurchaseT: number };
 }

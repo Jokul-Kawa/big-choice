@@ -51,8 +51,10 @@ export function conditionHolds(c: Condition | undefined, v: StateView): boolean 
 const RISK_RANK = { low: 0, mid: 1, high: 2 } as const;
 
 /** Option id picked by a style's automatic rules (first match), with the riskLevel fallback. */
-export function autoPick(km: KeyMomentDef, style: Style, view: StateView): string {
-  const shown = km.options.filter((o) => !o.onlyIf || (o.onlyIf === 'employed') === view.employed);
+export function autoPick(km: KeyMomentDef, style: Style, view: StateView, stageId?: string): string {
+  const shown = km.options.filter(
+    (o) => (!o.onlyIf || (o.onlyIf === 'employed') === view.employed) && (!o.onlyStage || !stageId || o.onlyStage === stageId),
+  );
   const pool = shown.length ? shown : km.options;
   const rules: AutoRule[] = km.auto[style] ?? [];
   for (const r of rules) {

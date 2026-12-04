@@ -41,6 +41,10 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [copiedShare, setCopiedShare] = useState(false);
   const pingAbort = useRef<AbortController | null>(null);
+  const onCloseRef = useRef(onClose);
+  const aliveRef = useRef(true);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
 
   const active = aiReady(settings);
   const usingBuiltin = active && isBuiltinAi(settings);
@@ -56,17 +60,19 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
   const host = (() => { try { return new URL(s.baseUrl, location.href).host; } catch { return s.baseUrl; } })();
   const upd = (p: Partial<AiSettings>) => { setS((cur) => ({ ...cur, ...p })); setFeedback(null); };
 
+  // Mount-only lifecycle: never re-run on parent re-renders (avoids aborting active verifications & spamming /api/ai/status).
   useEffect(() => {
-    let alive = true;
-    void fetchBuiltinAiStatus(true).then((st) => { if (alive) setStatus(st); });
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    aliveRef.current = true;
+    void fetchBuiltinAiStatus(true).then((st) => { if (aliveRef.current) setStatus(st); });
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onCloseRef.current(); };
     window.addEventListener('keydown', onKey);
     return () => {
-      alive = false;
+      aliveRef.current = false;
       window.removeEventListener('keydown', onKey);
       pingAbort.current?.abort();
+      if (copyTimer.current !== null) clearTimeout(copyTimer.current);
     };
-  }, [onClose]);
+  }, []);
 
   const verifyManual = (candidate: AiSettings) => {
     pingAbort.current?.abort();
@@ -92,7 +98,7 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
 
   const probeBuiltin = () => {
     setStatus(null);
-    void fetchBuiltinAiStatus(true).then(setStatus);
+    void fetchBuiltinAiStatus(true).then((st) => { if (aliveRef.current) setStatus(st); });
   };
 
   const enableBuiltin = () => {
@@ -101,10 +107,11 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
       return;
     }
     if (!status?.needsPasscode) {
-      // Activate directly without burning one of the daily free trials, then refresh live quota in background.
+      // Preserve any previously saved Pro Pass token even when re-enabling after turnOff().
+      const preservedKey = isBuiltinAi(settings) ? settings.apiKey : '';
       setAiExplicitOff(false);
-      save(builtinAiSettings(usingBuiltin ? settings.apiKey : ''));
-      void fetchBuiltinAiStatus(true).then(setStatus);
+      save(builtinAiSettings(preservedKey));
+      void fetchBuiltinAiStatus(true, preservedKey).then((st) => { if (aliveRef.current) setStatus(st); });
       setFeedback({
         ok: true,
         text: status?.available
@@ -132,7 +139,7 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
         if (ctrl.signal.aborted) return;
         if (res.ok) {
           setProCode('');
-          void fetchBuiltinAiStatus(true, code).then(setStatus);
+          void fetchBuiltinAiStatus(true, code).then((st) => { if (aliveRef.current) setStatus(st); });
           setFeedback({ ok: true, text: `💎 AI 畅玩卡已激活！今日可用 ${res.remaining ?? proDaily}/${res.proDailyLimit ?? proDaily} 次${res.expiresAt ? `（有效期至 ${res.expiresAt}）` : ''}` });
         } else {
           setFeedback({ ok: false, text: res.message || '解锁码无效' });
@@ -193,7 +200,8 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
     try {
       await navigator.clipboard.writeText(buildAiShareUrl(settings));
       setCopiedShare(true);
-      setTimeout(() => setCopiedShare(false), 2600);
+      if (copyTimer.current !== null) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => { copyTimer.current = null; if (aliveRef.current) setCopiedShare(false); }, 2600);
     } catch {
       setFeedback({ ok: false, text: '当前浏览器不支持自动复制，请展开下方「手动选平台、本机模型与隐私说明」查看' });
     }
@@ -421,7 +429,7 @@ export function AiSettingsSheet({ onClose }: { onClose: () => void }) {
               <button type="button" className="btn ghost" disabled={!!urlErr || !s.baseUrl.trim() || !s.model.trim() || busyText !== null}
                 onClick={() => verifyManual(s)}>测试并开启</button>
               <button type="button" className="btn ghost" disabled={!!urlErr || !s.baseUrl.trim() || !s.model.trim()}
-                onClick={() => { setAiExplicitOff(false); save({ ...s, enabled: true, consented: true }); setFeedback({ ok: true, text: '已保存设置（未测试连接）' }); }}>
+                onClick={() => { pingAbort.current?.abort(); pingAbort.current = null; setBusyText(null); setAiExplicitOff(false); save({ ...s, enabled: true, consented: true }); setFeedback({ ok: true, text: '已保存设置（未测试连接）' }); }}>
                 仅保存
               </button>
             </div>

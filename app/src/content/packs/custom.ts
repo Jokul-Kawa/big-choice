@@ -688,7 +688,7 @@ function buildWorld(inp: CustomScenarioInput, spec: CustomWorldSpec, user: Custo
   const oneOff = field('oneOff', spec, user, () => ({ value: 0, source: 'template', note: '没有一次性花费' }));
   const startAfter = Math.max(0, Math.round(field('startAfter', spec, user, () => ({ value: 0, source: 'template' })).value));
   const noIncome = income.value <= 0;
-  const startsLater = !noIncome && startAfter > 0 && startAfter < H;
+  const startsLater = !noIncome && startAfter > 0;
   const homeFrom = spec.homeCostsFrom ?? 1;
   const startKind = user.startKind ?? spec.startKind ?? 'start';
   // A world with no income at all keeps its unpaid hours as a time item, so its months out are 'rest'.

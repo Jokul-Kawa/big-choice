@@ -31,22 +31,31 @@ export function useWorldHighlights({ wi, world, months, pending, clock, on, hori
   const [gl] = useState(hasWebGL); // the SVG fallback skips highlights entirely
   const plan = useMemo(() => (enabled && gl ? planHighlights(world, months, { horizon, initialCash, pending }) : []), [enabled, gl, world, months, horizon, initialCash, pending]);
   const [queue, setQueue] = useState<Highlight[]>([]);
-  const [wasVisible, setWasVisible] = useState(visible);
-  if (visible !== wasVisible) {
-    setWasVisible(visible);
-    if (!visible && queue.length) setQueue([]);
+  const active = enabled && visible;
+  const [wasActive, setWasActive] = useState(active);
+  if (active !== wasActive) {
+    setWasActive(active);
+    if (!active && queue.length) setQueue([]);
   }
-  const prev = useRef({ clock, on });
+  const prev = useRef({ clock, on, world });
   const playedPre = useRef(new Set<number>());
   const { request, release } = useHighlightLock.getState();
   const first = useHighlightLock((s) => s.line[0]);
 
   useEffect(() => {
     const p = prev.current;
-    prev.current = { clock, on };
+    prev.current = { clock, on, world };
+    if (world !== p.world) playedPre.current.clear();
     if (clock === p.clock) return;
     if (clock < p.clock) for (const t of [...playedPre.current]) if (t > clock) playedPre.current.delete(t);
-    if (clock !== p.clock + 1 || !p.on || !visible) { setQueue((q) => (q.length ? [] : q)); release(wi); return; } // a seek, a restart or off screen: nothing plays
+    if (clock !== p.clock + 1 || !p.on) { setQueue((q) => (q.length ? [] : q)); release(wi); return; } // a seek or restart: nothing plays
+    // If this world is off-screen on phone (or highlights are disabled), skip scenes without queueing,
+    // but still record any due preCard months so a skipped pre-decision highlight never plays after deciding.
+    if (!active) {
+      for (const h of plan) if (h.preCard && playsAt(h) === clock) playedPre.current.add(h.t);
+      release(wi);
+      return;
+    }
     // A scene already played before a key-moment card isn't played again when its month is shown.
     const due = plan.filter((h) => playsAt(h) === clock && !(h.tier !== 'Y' && !h.preCard && playedPre.current.has(h.t)));
     const rank = (h: Highlight) => (h.preCard ? 2 : h.tier === 'Y' ? 1 : 0);
@@ -56,9 +65,9 @@ export function useWorldHighlights({ wi, world, months, pending, clock, on, hori
     // (on a busy main thread React may run that timer before re-rendering with the new queue).
     if (due.length) request(wi);
     setQueue((q) => (due.length || q.length ? due : q));
-  }, [clock, on, plan, wi, request, release, visible]);
-  // Swiped away while a scene plays or waits: queue is cleared above and lock is released below.
-  const waiting = visible && queue.length > 0;
+  }, [clock, on, world, plan, wi, request, release, active]);
+  // Swiped away or disabled while a scene plays or waits: queue is cleared above and lock is released below.
+  const waiting = active && queue.length > 0;
   useEffect(() => { if (waiting) request(wi); else release(wi); }, [waiting, wi, request, release]);
   useEffect(() => () => release(wi), [wi, release]);
 

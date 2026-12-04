@@ -39,12 +39,17 @@ export function CustomOption({ pending, keyMomentTitle, onConfirm, onCancel }: P
     setBusy(true); setAiMsg(null);
     aiTranslateOption(settings, text.trim(), keyMomentTitle, c.signal)
       .then((t) => {
+        if (ctl.current !== c || c.signal.aborted) return;
         const cl = clampSimple(t.blocks, view);
         setBlocks(cl.blocks); setNotes(cl.notes);
         setAiMsg({ realism: t.realism, nearest: t.nearest, dropped: t.droppedBlocks });
         setManual(true);
       })
-      .catch((e) => { setAiMsg({ error: aiErrorText(e) }); setManual(true); })
+      .catch((e) => {
+        if (ctl.current !== c || c.signal.aborted) return;
+        setAiMsg({ error: aiErrorText(e) });
+        setManual(true);
+      })
       .finally(() => { if (ctl.current === c) { ctl.current = null; setBusy(false); } });
   };
 

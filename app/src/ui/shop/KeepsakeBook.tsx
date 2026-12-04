@@ -32,7 +32,10 @@ function PickGame() {
   return (
     <ul className="ks-pick">
       {games.map((g) => (
-        <li key={g.id}><button className="btn" onClick={() => void start(g.scn, g).then(() => go('keepsake'))}>📖 {g.title}</button>
+        <li key={g.id}><button className="btn" onClick={() => void start(g.scn, g).then(() => {
+          const cur = useGame.getState();
+          if (cur.scn?.id === g.scn.id && cur.screen !== 'home') go('keepsake');
+        })}>📖 {g.title}</button>
           <span className="muted small">{new Date(g.updatedAt).toLocaleDateString()}</span></li>
       ))}
     </ul>
@@ -46,6 +49,7 @@ export function KeepsakeBook() {
   const [opt, setOpt] = useState<KeepsakeOptions>(DEFAULT_KEEPSAKE);
   const [lite, setLite] = useState<boolean>(() => isMobileSaveEnv());
   const [status, setStatus] = useState('');
+  const [saving, setSaving] = useState(false);
   const refs = useRef<(SVGSVGElement | null)[]>([]);
   const ready = !!scn && !!ens && paths.length > 0 && paths.every((p) => p.result.complete && p.result.months.length > 0);
   const model = useMemo(() => {
@@ -58,10 +62,12 @@ export function KeepsakeBook() {
   const scale = lite ? 0.5 : 1;
   const mobile = isMobileSaveEnv();
   const saveAll = async () => {
+    if (saving) return;
     if (mobile) {
       setStatus('手机 / 微信不支持一次存多张图，请点下面每一页的「存这一页」逐页长按保存。');
       return;
     }
+    setSaving(true);
     setStatus(lite ? '正在生成纪念册图片…' : '正在生成高清打印版图片…');
     try {
       for (let i = 0; i < 4; i++) {
@@ -71,15 +77,19 @@ export function KeepsakeBook() {
       }
       setStatus('4 页都存好了 ✓（如果只下载了一张，浏览器可能拦了多个下载，可以一页一页存）');
     } catch (e) { setStatus(`没能生成图片：${e instanceof Error ? e.message : String(e)}`); }
+    finally { setSaving(false); }
   };
   const saveOne = async (i: number) => {
+    if (saving) return;
     const svg = refs.current[i];
     if (!svg) return;
+    setSaving(true);
     setStatus(`正在生成第 ${i + 1} 页…`);
     try {
       const mode = await savePng(svg, `人生纪念册-${scn!.title}-${i + 1}-${PAGE_TITLES[i]}.png`, `人生纪念册 · 第 ${i + 1} 页（${PAGE_TITLES[i]}）`, scale);
       setStatus(mode === 'preview' ? `第 ${i + 1} 页已打开，长按图片即可保存 ✓` : `第 ${i + 1} 页存好了 ✓`);
     } catch (e) { setStatus(`没能生成图片：${e instanceof Error ? e.message : String(e)}`); }
+    finally { setSaving(false); }
   };
   const printBook = () => {
     if (isWeChat()) {

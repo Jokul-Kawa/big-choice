@@ -116,14 +116,16 @@ export async function completeJson<T>(s: AiSettings, call: JsonCall<T>, outer?: 
         }
       } catch (e) {
         if (e instanceof ProviderHttpError) {
-          if (isBuiltinAi(s) && e.status === 402) {
+          if (isBuiltinAi(s) && (e.status === 402 || (e.status === 429 && useAi.getState().quota?.pro))) {
             const prev = useAi.getState().quota;
+            const isProLimit = e.status === 429;
             useAi.getState().setQuota({
               remaining: 0,
-              limit: prev?.limit ?? 3,
-              pro: false,
+              limit: prev?.limit ?? (isProLimit ? 100 : 3),
+              pro: prev?.pro ?? isProLimit,
               proDailyLimit: prev?.proDailyLimit ?? 100,
               proPriceCny: prev?.proPriceCny ?? 9.9,
+              expiresAt: prev?.expiresAt,
               payUrl: prev?.payUrl,
             });
             throw new AiError('quota', friendlyHttpError(e, s));

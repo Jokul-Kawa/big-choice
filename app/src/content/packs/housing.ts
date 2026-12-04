@@ -53,7 +53,7 @@ export const HOUSING_KEY_MOMENTS: Record<string, KeyMomentDef> = {
   },
   H3: {
     id: 'H3', pack: 'housing', title: '年终奖到手', icon: 'coin', priority: 3,
-    story: '年终奖到账了。房贷计算器和购物车同时在向你招手。', trigger: { kind: 'bonus', fromMonth: 13 }, requires: ['has_loan'], allowCustom: true,
+    story: '年终奖到账了。房贷计算器和购物车同时在向你招手。', trigger: { kind: 'bonus', fromMonth: 13 }, requires: ['employed', 'has_loan'], allowCustom: true,
     options: [
       { id: 'prepay', label: '提前还一部分', hint: '拿一半奖金提前还贷（先还利率高的），月供不变、还款期缩短；手头至少留3个月开销', riskLevel: 'low',
         effects: [{ kind: 'prepay', eventFactor: 0.5, mode: 'shorten_term' }, { kind: 'moodShock', value: 1 }] },
@@ -226,6 +226,7 @@ export function housingConfig(city: string, price: Num, mode: 'rent' | 'own', la
     deedTaxPct: area > 140 ? 0.015 : p('deedTaxPct'), buyAgentPct: p('buyAgentPct'), sellingCostPct: p('sellingCostPct'),
     renovation: fromRow(RENOVATION[c.tier]), movingCost: fromRow(MOVING_COST), moveInMonths: MOVE_IN_MONTHS,
     propertyFeePerSqm: tt(c.tier === 1 ? PROPERTY_FEE_T1 : p('propertyFeePerSqm'), undefined, undefined, HOUSING_DEFAULTS.propertyFeePerSqm.note), maintenancePctPerYear: p('maintenancePctPerYear'),
+    rentDeductionMonthly: RENT_DEDUCTION[c.tier as Tier],
     subsidy: lastSubsidyT > 0 ? { pp: FIRST_HOME_SUBSIDY.pp, months: FIRST_HOME_SUBSIDY.months, maxLoan: FIRST_HOME_SUBSIDY.maxLoan,
       maxPrice: FIRST_HOME_SUBSIDY.maxPrice, maxAreaSqm: FIRST_HOME_SUBSIDY.maxAreaSqm, lastPurchaseT: lastSubsidyT } : undefined,
   };

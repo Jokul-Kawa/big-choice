@@ -25,7 +25,7 @@ export const STUDY_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     options: [
       { id: 'retake', label: '再考一次', hint: '再备考一年：每周学 35 小时左右、再花一笔报班钱，没有收入；下次考上的机会高一成（最多考 3 次，满 3 次自动改去找工作）', riskLevel: 'high', tags: ['retake'],
         effects: [{ kind: 'exam', track: 'postgrad', action: 'retake', probMult: 1.1 }] },
-      { id: 'adjust', label: '调剂', hint: '四成机会调剂成功（学校差一点，毕业工资约少10%）；没成就去找工作', riskLevel: 'mid', tags: ['adjust'],
+      { id: 'adjust', label: '调剂', hint: '四成机会调剂成功（学校差一点，毕业工资约少10%）；没成就去找工作', riskLevel: 'mid', tags: ['adjust'], onlyStage: 'interview',
         effects: [{ kind: 'chance', prob: 0.4,
           then: [{ kind: 'exam', track: 'postgrad', action: 'admit' }, { kind: 'salaryRef', ref: 'grad', multiplier: 0.9 }],
           else: [toWork()] }] },
@@ -82,7 +82,7 @@ export const STUDY_KEY_MOMENTS: Record<string, KeyMomentDef> = {
     id: 'S6', pack: 'study', title: '读研中途收到转正邀请', icon: 'mail', priority: 5,
     story: '实习公司说：别读了，现在就来，给你转正。', trigger: { kind: 'risk', riskId: 'offer_mid_degree' }, allowCustom: true,
     options: [
-      { id: 'leave', label: '退学去上班', hint: '马上入职，工资约为本科起薪的100%–125%，但没有硕士学历', riskLevel: 'high', tags: ['dropped_out', 'job_change'],
+      { id: 'leave', label: '退学去上班', hint: '马上入职，工资约为本科起薪的100%–125%，但没有硕士学历', riskLevel: 'high', tags: ['job_change'],
         effects: [{ kind: 'exam', track: 'postgrad', action: 'withdraw' },
           { kind: 'job', action: 'start', salaryRef: 'bachelor', salaryMultiplier: n(1.1, 1.0, 1.25), probationMonths: 3, jobKind: 'private', workHoursPerWeek: n(50, 44, 58) }] },
       { id: 'decline', label: '婉拒', hint: '什么都不变，继续读', riskLevel: 'low', tags: ['declined_offer'], effects: [] },
@@ -103,7 +103,7 @@ export const STUDY_KEY_MOMENTS: Record<string, KeyMomentDef> = {
         effects: [{ kind: 'job', action: 'search', months: n(2, 1, 4), salaryMultiplier: n(1.02, 0.9, 1.15), jobKind: 'private', workHoursPerWeek: n(48, 44, 55), clearRiskScale: ['layoff'] }] },
       { id: 'side', label: '给自己加个小目标', hint: '接下来一年每周多学5小时（考个证、学门技能），工作以后工资约 +3%', riskLevel: 'mid',
         effects: [{ kind: 'hours', timeKind: 'learning', deltaPerWeek: n(5), months: 12 }, { kind: 'salary', multiplier: n(1.03) },
-          { kind: 'salaryRef', ref: 'bachelor', multiplier: 1.03 }, { kind: 'salaryRef', ref: 'grad', multiplier: 1.03 },
+          { kind: 'salaryRef', ref: 'bachelor', multiplier: 1.03 }, { kind: 'salaryRef', ref: 'grad', multiplier: 1.03 }, { kind: 'salaryRef', ref: 'civil', multiplier: 1.03 },
           { kind: 'emotionItem', tag: 'learning', name: '小目标', score: n(1), months: 12 }] },
     ],
     auto: {
@@ -160,25 +160,29 @@ STUDY_KEY_MOMENTS.S3.auto = STUDY_KEY_MOMENTS.S2.auto;
 
 const assumption = (label: string) => ({ kind: 'assumption' as const, label });
 
-export function studyRisks(gradT: number): Risk[] {
+export function studyRisks(gradT: number, includePostgradRisks = true): Risk[] {
   // Don't ask full-time undergraduates living on family allowance to cover ¥30k–80k family bills; start after graduation (Q56).
   const risks: Risk[] = jobRisks(['other'], true, 0)
     .filter((r) => r.id !== 'partner_move')
     .map((r) => (r.id === 'family_need' ? { ...r, fromMonth: Math.max(1, gradT + 1), amount: n(18000, 6000, 45000) } : r));
+  if (includePostgradRisks) {
+    risks.push(
+      { id: 'internship', catalogId: 'internship', name: '实习邀请', probPerYear: n(0.25), requiresFlag: 'studying', cooldownMonths: 9, effects: [], keyMoment: 'S4',
+        severity: {}, card: { title: '实习邀请', kind: 'boost' }, baseRate: assumption('读研期间约 25%（估算）') },
+      { id: 'thesis_trouble', catalogId: 'thesis_trouble', name: '毕业论文亮红灯', probPerYear: n(0.1), requiresFlag: 'studying', maxOccurrences: 1, effects: [{ kind: 'moodShock', value: -2 }],
+        keyMoment: 'S5', severity: {}, card: { title: '毕业论文亮红灯', kind: 'risk' }, baseRate: assumption('读研期间约 10%（估算）') },
+      { id: 'offer_mid_degree', catalogId: 'offer_mid_degree', name: '读研中途转正邀请', probPerYear: n(0.08), requiresFlag: 'studying', maxOccurrences: 1, effects: [],
+        keyMoment: 'S6', severity: {}, card: { title: '读研中途收到转正邀请', kind: 'boost' }, baseRate: assumption('读研期间约 8%（估算）') },
+      { id: 'scholarship', catalogId: 'scholarship', name: '奖学金', probPerYear: n(0.2), requiresFlag: 'studying', cooldownMonths: 10, amount: n(7000, 5000, 10000),
+        effects: [{ kind: 'cash', eventFactor: 1 }, { kind: 'moodShock', value: 2 }], severity: {}, card: { title: '拿到奖学金', kind: 'boost' }, baseRate: assumption('读研期间约 20%（估算）') },
+      { id: 'part_time', catalogId: 'part_time', name: '兼职', probPerYear: n(0.2), requiresFlag: 'studying', cooldownMonths: 6, durationMonths: 3,
+        effects: [{ kind: 'income', monthlyAmount: n(1500, 1000, 2000), months: 3 }, { kind: 'hours', timeKind: 'other', deltaPerWeek: n(8), months: 3 }], severity: {},
+        card: { title: '找了份兼职', kind: 'boost' }, baseRate: assumption('读研期间约 20%（估算）') },
+    );
+  }
   risks.push(
-    { id: 'internship', catalogId: 'internship', name: '实习邀请', probPerYear: n(0.25), requiresFlag: 'studying', cooldownMonths: 9, effects: [], keyMoment: 'S4',
-      severity: {}, card: { title: '实习邀请', kind: 'boost' }, baseRate: assumption('读研期间约 25%（估算）') },
-    { id: 'thesis_trouble', catalogId: 'thesis_trouble', name: '毕业论文亮红灯', probPerYear: n(0.1), requiresFlag: 'studying', maxOccurrences: 1, effects: [{ kind: 'moodShock', value: -2 }],
-      keyMoment: 'S5', severity: {}, card: { title: '毕业论文亮红灯', kind: 'risk' }, baseRate: assumption('读研期间约 10%（估算）') },
-    { id: 'offer_mid_degree', catalogId: 'offer_mid_degree', name: '读研中途转正邀请', probPerYear: n(0.08), requiresFlag: 'studying', maxOccurrences: 1, effects: [],
-      keyMoment: 'S6', severity: {}, card: { title: '读研中途收到转正邀请', kind: 'boost' }, baseRate: assumption('读研期间约 8%（估算）') },
     { id: 'family_home', catalogId: 'family_home', name: '家里让回老家', probPerYear: n(0.08), requiresEmployed: true, maxOccurrences: 1, effects: [],
       keyMoment: 'S8', severity: {}, card: { title: '家里让回老家', kind: 'neutral' }, baseRate: assumption('约 8%（估算）') },
-    { id: 'scholarship', catalogId: 'scholarship', name: '奖学金', probPerYear: n(0.2), requiresFlag: 'studying', cooldownMonths: 10, amount: n(7000, 5000, 10000),
-      effects: [{ kind: 'cash', eventFactor: 1 }, { kind: 'moodShock', value: 2 }], severity: {}, card: { title: '拿到奖学金', kind: 'boost' }, baseRate: assumption('读研期间约 20%（估算）') },
-    { id: 'part_time', catalogId: 'part_time', name: '兼职', probPerYear: n(0.2), requiresFlag: 'studying', cooldownMonths: 6, durationMonths: 3,
-      effects: [{ kind: 'income', monthlyAmount: n(1500, 1000, 2000), months: 3 }, { kind: 'hours', timeKind: 'other', deltaPerWeek: n(8), months: 3 }], severity: {},
-      card: { title: '找了份兼职', kind: 'boost' }, baseRate: assumption('读研期间约 20%（估算）') },
   );
   if (gradT >= 1) {
     risks.push({ id: 'grad_trip', catalogId: 'grad_trip', name: '毕业旅行', probPerYear: n(0.5), windowMonths: [Math.max(1, gradT - 1), gradT], maxOccurrences: 1,
@@ -334,7 +338,7 @@ export function buildStudyScenario(inp: StudyScenarioInput): Scenario {
         bonusTaxMode: 'separate',
       },
       incomes, expenses, timeItems, emotions,
-      risks: studyRisks(gradT),
+      risks: studyRisks(gradT, isPost),
       keyMoments,
       checkinMonths,
       availableFrom: gradT >= 1 ? gradT + 1 : 0,

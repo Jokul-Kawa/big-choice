@@ -162,25 +162,30 @@ export function Results() {
   const cmp = useMemo(() => (ready && activeEns ? compareWorlds(activeEns, weights, 3, 2, timeCurve) : null), [ready, activeEns, weights, timeCurve]);
   const readout = useMemo(() => styleReadout(paths.flatMap((p) => p.result.applied)), [paths]);
 
+  const endingSig = ready ? paths.map((p) => `${p.meta.id}:${p.meta.kind}:${p.result.summary?.endingId ?? ''}`).join('|') : '';
   useEffect(() => {
     if (!ready) return;
     playSfx('fanfare');
     const now = new Date().toISOString();
-    void recordEndings(paths.map((p, wi) => ({
+    // Never record unrestored bad-luck branches into the Album (Replay copy promises "不计入图鉴和评分").
+    const normalItems = paths.flatMap((p, wi) => (p.meta.kind === 'badluck' ? [] : [{
       endingId: p.result.summary!.endingId, title: `${scn!.title} · ${scn!.options[wi].name}`,
       lines: p.decisions.map((d) => d.note).filter((n): n is string => !!n),
-      proof: makeProof(scn!, wi, p.run, p.decisions, p.result.summary!.endingId, p.meta.kind === 'badluck'),
-    })), now).then(setFresh);
-    void awardBadge('first_ending', now);
+      proof: makeProof(scn!, wi, p.run, p.decisions, p.result.summary!.endingId, false),
+    }]));
+    if (normalItems.length) {
+      void recordEndings(normalItems, now).then(setFresh);
+      void awardBadge('first_ending', now);
+    }
     const activeChal = challengeOfScenario(scn!);
     if (activeChal && activeChal.evaluate(paths.map((p) => p.result)).passed) {
       recordClearedChallenge(activeChal.id);
     }
-    // only on arrival
-  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, endingSig]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pickHousingRate = async (next: HousingRateId) => {
     setRateId(next);
+    const mySeq = ++rateSeq.current;
     if (!scn || scn.pack !== 'housing' || next === 'cautious') { setRateBusy(false); return; }
     const key = `${scn.id}:${scn.updatedAt}:${next}`;
     if (rateCache[key]) { setRateBusy(false); return; }
@@ -195,12 +200,13 @@ export function Results() {
         },
       } : w)),
     };
-    const mySeq = ++rateSeq.current;
     setRateBusy(true);
     try {
       const nextEns = await ensembleAsync(altScn);
       if (mySeq !== rateSeq.current) return;
       setRateCache((prev) => ({ ...prev, [key]: nextEns }));
+    } catch {
+      /* keep previous ensemble on failure */
     } finally {
       if (mySeq === rateSeq.current) setRateBusy(false);
     }

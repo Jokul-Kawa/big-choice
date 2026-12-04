@@ -107,12 +107,14 @@ function archived(scn: Scenario, branches: Branch[][], wi: number, p: WorldPath,
 function finishStress(s: GameState): Partial<GameState> | null {
   const scn = s.scn;
   if (!scn) return null;
+  const H = scn.horizonMonths;
   let branches = s.branches;
   const stressReturn = s.stressReturn.slice();
   const paths = s.paths.slice();
+  const clocks = s.clocks.slice();
   const lastStress: GameState['lastStress'] = [];
   paths.forEach((p, wi) => {
-    if (p.meta.kind !== 'badluck' || !p.result.complete) return;
+    if (p.meta.kind !== 'badluck' || !isFinished(paths, clocks, wi, H)) return;
     branches = archived(scn, branches, wi, p);
     lastStress.push({ branchId: p.meta.id, survived: badLuckReport(p.result).verdict === 'survives' });
     const back = branches[wi].find((b) => b.id === stressReturn[wi]) ?? [...branches[wi]].reverse().find((b) => b.kind === 'path');
@@ -120,13 +122,14 @@ function finishStress(s: GameState): Partial<GameState> | null {
       branches = branches.slice();
       branches[wi] = branches[wi].filter((b) => b.id !== back.id);
       paths[wi] = { run: back.run, decisions: back.decisions, meta: metaOf(back), result: simBranch(scn, wi, back.run, back.decisions, back.kind) };
+      clocks[wi] = reachableOf(paths[wi], H);
     }
     stressReturn[wi] = null;
   });
   if (!lastStress.length) return null;
   const now = nowIso();
   if (lastStress.some((x) => x.survived)) void awardBadge(badLuckBadgeId(scn.pack), now);
-  return { branches, stressReturn, paths, lastStress };
+  return { branches, stressReturn, paths, ...withClocks(clocks), lastStress };
 }
 
 /** Last month world `p` can show without passing its pending key moment. */
@@ -164,16 +167,19 @@ const setAt = <T,>(xs: T[], i: number, v: T): T[] => xs.map((x, j) => (j === i ?
 function persist(s: GameState) {
   if (!s.scn) return;
   const now = nowIso();
+  const H = s.scn.horizonMonths;
+  const allFinished = s.paths.length > 0 && s.paths.every((_, wi) => isFinished(s.paths, s.clocks, wi, H));
   void saveGame({
     id: s.scn.id, schemaVersion: 2, title: s.scn.title, scn: s.scn, character: useCharacter.getState().id,
     runs: s.paths.map((p) => p.run), decisions: s.paths.map((p) => p.decisions),
-    month: s.month, clocks: s.clocks, finished: s.screen === 'results', updatedAt: now, createdAt: s.createdAt ?? s.scn.createdAt,
+    month: s.month, clocks: s.clocks, finished: s.screen === 'results' && allFinished, updatedAt: now, createdAt: s.createdAt ?? s.scn.createdAt,
     meta: s.paths.map((p) => ({ ...p.meta, updatedAt: now })), branches: s.branches, stressReturn: s.stressReturn,
   });
 }
 
-// Monotonic token to ignore stale async Worker responses when the user starts a new run, leaves, or edits again.
+// Monotonic tokens to ignore stale async Worker responses when the user starts a new run, leaves, or edits again.
 let reqSeq = 0;
+let tacticEnsSeq = 0;
 let handlingPop = false;
 let historyBound = false;
 
@@ -195,7 +201,7 @@ export function initHistoryNav(): void {
   window.addEventListener('popstate', (ev) => {
     const raw = (ev.state as { screen?: Screen } | null)?.screen ?? 'home';
     const s = useGame.getState();
-    const needsScn = raw === 'play' || raw === 'results' || raw === 'keepsake';
+    const needsScn = raw === 'play' || raw === 'results';
     const target: Screen = (needsScn && !s.scn) || raw === 'loading' ? 'home' : raw;
     handlingPop = true;
     try { s.go(target); } finally { handlingPop = false; }
@@ -218,31 +224,36 @@ export const useGame = create<GameState>((set, get) => ({
   lastStress: [],
   albumFrom: 'home',
 
-  go: (screen) => {
+  go: (target) => {
     const prev = get();
-    if (screen === 'home') reqSeq++; // invalidate any in-flight start/applyScenario worker call
+    const screen: Screen = (target === 'play' || target === 'results') && !prev.scn ? 'home' : target;
+    // Invalidate any in-flight start/applyScenario when leaving loading or entering home/setup wizards.
+    const cancelAsync = prev.screen === 'loading' || screen === 'home' || screen === 'setup' || screen === 'studySetup' || screen === 'setup_housing';
+    if (cancelAsync) { reqSeq++; tacticEnsSeq++; }
     const done = screen === 'results' ? finishStress(prev) : null;
     const albumFrom = screen === 'album' && prev.screen !== 'album' ? (prev.screen === 'loading' ? 'home' : prev.screen) : prev.albumFrom;
     set({
       screen,
       albumFrom,
-      ...(screen === 'home' ? { busy: false } : {}),
+      ...(cancelAsync ? { busy: false } : {}),
+      ...(screen === 'home' ? { error: undefined } : {}),
       playing: prev.playing.map(() => false),
       resume: prev.resume.map(() => false),
       ...(done ?? {}),
     });
     syncHistory(screen);
-    // Arriving at results marks the save finished (shown on Home, needed by the keepsake book).
+    // Arriving at results marks the save finished (only when all worlds actually finished).
     if (done || screen === 'results') persist(get());
   },
 
   start: async (scn, restore) => {
     const mySeq = ++reqSeq;
+    tacticEnsSeq++;
     set({ screen: 'loading', busy: true, error: undefined, playing: [], resume: [] });
-    if (restore) useCharacter.getState().pick(savedCharacter(restore));
     try {
       const ens = await ensembleAsync(scn);
-      if (mySeq !== reqSeq) return; // superseded by a newer start() or go('home')
+      if (mySeq !== reqSeq) return; // superseded by a newer start() or navigation
+      if (restore) useCharacter.getState().pick(savedCharacter(restore));
       const saved = restore ? migrateSave(restore) : null;
       const paths = simAll(scn, scn.options.map((_, wi) => ({
         run: saved?.runs[wi] ?? ens.worlds[wi].typicalRun,
@@ -302,7 +313,9 @@ export const useGame = create<GameState>((set, get) => ({
     const s = get();
     if (!s.scn) return;
     const clocks = clamped(s.paths, setAt(s.clocks, wi, m), s.scn.horizonMonths);
-    set({ ...withClocks(clocks), playing: setAt(s.playing, wi, false), resume: setAt(s.resume, wi, false) });
+    const playing = s.lockstep ? s.playing.map(() => false) : setAt(s.playing, wi, false);
+    const resume = s.lockstep ? s.resume.map(() => false) : setAt(s.resume, wi, false);
+    set({ ...withClocks(clocks), playing, resume });
   },
 
   setLockstep: (on) => {
@@ -380,15 +393,17 @@ export const useGame = create<GameState>((set, get) => ({
 
   applyTactic: async (_wi, event) => {
     const s0 = get();
-    if (!s0.scn) return;
+    if (!s0.scn || s0.busy) return;
     const nextScn: Scenario = { ...s0.scn, plannedEvents: [...s0.scn.plannedEvents, event], updatedAt: nowIso() };
     const paths = simAll(nextScn, s0.paths.map((p) => ({ run: p.run, decisions: p.decisions, meta: p.meta })));
     set({ scn: nextScn, paths, ...withClocks(clamped(paths, s0.clocks, nextScn.horizonMonths)) });
     persist(get());
-    const mySeq = ++reqSeq;
+    // Track background tactic ensemble separately from reqSeq so it can never orphan applyScenario's busy flag.
+    const myTacticSeq = ++tacticEnsSeq;
+    const baseReqSeq = reqSeq;
     try {
       const ens = await ensembleAsync(nextScn);
-      if (mySeq !== reqSeq) return;
+      if (myTacticSeq !== tacticEnsSeq || baseReqSeq !== reqSeq || get().scn !== nextScn) return;
       set({ ens });
     } catch {
       /* keep prior ensemble if background worker fails */
@@ -397,14 +412,17 @@ export const useGame = create<GameState>((set, get) => ({
 
   applyScenario: async (scn) => {
     const mySeq = ++reqSeq;
+    tacticEnsSeq++;
     const s0 = get();
     set({ busy: true, error: undefined, playing: s0.playing.map(() => false), resume: s0.resume.map(() => false) });
     try {
       const ens = await ensembleAsync(scn);
       if (mySeq !== reqSeq) return; // superseded by a newer edit/start/navigation
       const cur = get();
-      const paths = simAll(scn, cur.paths.map((p) => ({ run: p.run, decisions: p.decisions, meta: p.meta })));
-      set({ scn, ens, paths, ...withClocks(clamped(paths, cur.clocks, scn.horizonMonths)), busy: false });
+      // Preserve any concurrent user weight edits made while the worker was recomputing.
+      const mergedScn: Scenario = { ...scn, weights: cur.weights };
+      const paths = simAll(mergedScn, cur.paths.map((p) => ({ run: p.run, decisions: p.decisions, meta: p.meta })));
+      set({ scn: mergedScn, ens, paths, ...withClocks(clamped(paths, cur.clocks, mergedScn.horizonMonths)), busy: false });
       persist(get());
     } catch (e) {
       if (mySeq !== reqSeq) return;
@@ -422,16 +440,24 @@ export const useGame = create<GameState>((set, get) => ({
     const s = get();
     if (!s.scn || !s.ens) return;
     const shared = Math.floor(Math.random() * s.ens.runs); // "another future": same luck in every world (CRN)
+    // Strip one-shot tactics from the previous playthrough so replay starts with fresh tactic charges.
+    const cleanPlanned = s.scn.plannedEvents.filter((pe) => !pe.id.startsWith('tac:'));
+    const nextScn = cleanPlanned.length === s.scn.plannedEvents.length ? s.scn : { ...s.scn, plannedEvents: cleanPlanned, updatedAt: nowIso() };
     // Finished paths are kept as branches, so the new playthrough can be compared with them.
     let branches = s.branches;
-    s.paths.forEach((p, wi) => { if (p.meta.kind === 'path') branches = archived(s.scn!, branches, wi, p); });
-    const paths = simAll(s.scn, s.paths.map((p, wi) => ({
+    s.paths.forEach((p, wi) => { if (p.meta.kind === 'path') branches = archived(nextScn, branches, wi, p); });
+    const paths = simAll(nextScn, s.paths.map((p, wi) => ({
       run: mode === 'same' ? p.run : mode === 'hard' ? s.ens!.worlds[wi].hardRun : shared,
       decisions: [],
       meta: newMeta('path', { parentId: p.meta.id }),
     })));
     const zeros = paths.map(() => 0);
-    set({ paths, branches, stressReturn: s.paths.map(() => null), ...withClocks(clamped(paths, zeros, s.scn.horizonMonths)), playing: paths.map(() => false), resume: paths.map(() => false), screen: 'play' });
+    set({
+      scn: nextScn, paths, branches, stressReturn: s.paths.map(() => null), lastStress: [],
+      ...withClocks(clamped(paths, zeros, nextScn.horizonMonths)),
+      playing: paths.map(() => false), resume: paths.map(() => false), screen: 'play',
+    });
+    syncHistory('play');
     persist(get());
   },
 
@@ -448,13 +474,22 @@ export const useGame = create<GameState>((set, get) => ({
     const cur = s.paths[wi];
     const target = cur.decisions[index];
     if (!target || cur.meta.kind !== 'path') return;
-    const branches = archived(s.scn, s.branches, wi, cur, s.stressReturn[wi]);
+    const H = s.scn.horizonMonths;
+    const worldId = s.scn.options[wi].id;
+    // Drop tactics deployed strictly at or after the rewound decision month in this world.
+    const cleanPlanned = s.scn.plannedEvents.filter(
+      (pe) => !(pe.id.startsWith('tac:') && Array.isArray(pe.worlds) && pe.worlds.length === 1 && pe.worlds[0] === worldId && pe.month >= target.t),
+    );
+    const nextScn = cleanPlanned.length === s.scn.plannedEvents.length ? s.scn : { ...s.scn, plannedEvents: cleanPlanned, updatedAt: nowIso() };
+    const branches = archived(nextScn, s.branches, wi, cur, s.stressReturn[wi]);
     const decisions = rewindDecisions(cur.decisions, index);
     const meta = newMeta('path', { parentId: cur.meta.id, fork: { keyMomentId: target.keyMomentId, occurrence: target.occurrence, t: target.t } });
     const paths = s.paths.slice();
-    paths[wi] = { run: cur.run, decisions, meta, result: simBranch(s.scn, wi, cur.run, decisions, 'path') };
-    const clocks = setAt(s.clocks, wi, reachableOf(paths[wi], s.scn.horizonMonths));
-    set({ paths, branches, ...withClocks(clocks), playing: setAt(s.playing, wi, false), resume: setAt(s.resume, wi, true), screen: 'play' });
+    paths[wi] = { run: cur.run, decisions, meta, result: simBranch(nextScn, wi, cur.run, decisions, 'path') };
+    const clocks = setAt(s.clocks, wi, reachableOf(paths[wi], H));
+    const playing = s.lockstep ? s.playing.map(() => false) : setAt(s.playing, wi, false);
+    const resume = s.lockstep ? paths.map((_, i) => !isFinished(paths, clocks, i, H)) : setAt(s.resume, wi, true);
+    set({ scn: nextScn, paths, branches, ...withClocks(clocks), playing, resume, screen: 'play' });
     syncHistory('play');
     persist(get());
   },
@@ -464,15 +499,17 @@ export const useGame = create<GameState>((set, get) => ({
     const overlay = s.scn ? BAD_LUCK[s.scn.pack] : undefined;
     if (!s.scn || !overlay) return;
     const cur = s.paths[wi];
-    if (cur.meta.kind === 'badluck') return;
-    const keepId = cur.result.complete ? cur.meta.id : null;
+    if (cur.meta.kind === 'badluck' || !cur.result.complete) return;
+    const keepId = cur.meta.id;
     const branches = archived(s.scn, s.branches, wi, cur, keepId);
     const stressReturn = s.stressReturn.slice();
     stressReturn[wi] = keepId;
     const meta = newMeta('badluck', { overlayId: `${overlay.id}@${overlay.version}`, parentId: cur.meta.id });
     const paths = s.paths.slice();
     paths[wi] = { run: cur.run, decisions: [], meta, result: simBranch(s.scn, wi, cur.run, [], 'badluck') };
-    set({ paths, branches, stressReturn, ...withClocks(setAt(s.clocks, wi, 0)), playing: setAt(s.playing, wi, false), resume: setAt(s.resume, wi, false), screen: 'play', lastStress: [] });
+    const playing = s.lockstep ? s.playing.map(() => false) : setAt(s.playing, wi, false);
+    const resume = s.lockstep ? s.resume.map(() => false) : setAt(s.resume, wi, false);
+    set({ paths, branches, stressReturn, ...withClocks(setAt(s.clocks, wi, 0)), playing, resume, screen: 'play', lastStress: [] });
     syncHistory('play');
     persist(get());
   },
@@ -488,7 +525,10 @@ export const useGame = create<GameState>((set, get) => ({
     const branches = archived(s.scn, withoutTarget, wi, s.paths[wi], s.stressReturn[wi]);
     const paths = s.paths.slice();
     paths[wi] = { run: b.run, decisions: b.decisions, meta: metaOf(b), result: simBranch(s.scn, wi, b.run, b.decisions, 'path') };
-    set({ paths, branches, ...withClocks(clamped(paths, s.clocks, s.scn.horizonMonths)) });
+    const stressReturn = s.paths[wi].meta.kind === 'badluck' ? setAt(s.stressReturn, wi, null) : s.stressReturn;
+    const playing = s.lockstep ? s.playing.map(() => false) : setAt(s.playing, wi, false);
+    const resume = s.lockstep ? s.resume.map(() => false) : setAt(s.resume, wi, false);
+    set({ paths, branches, stressReturn, playing, resume, ...withClocks(clamped(paths, s.clocks, s.scn.horizonMonths)) });
     persist(get());
   },
 
@@ -496,7 +536,8 @@ export const useGame = create<GameState>((set, get) => ({
     const s = get();
     const branches = s.branches.slice();
     branches[wi] = (branches[wi] ?? []).filter((x) => x.id !== branchId);
-    set({ branches });
+    const stressReturn = s.stressReturn[wi] === branchId ? setAt(s.stressReturn, wi, null) : s.stressReturn;
+    set({ branches, stressReturn });
     persist(get());
   },
 }));

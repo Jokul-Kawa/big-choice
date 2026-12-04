@@ -29,6 +29,7 @@ export interface ExamRt {
   active: boolean;
   probMult: number;
   passed: boolean;
+  withdrawn: boolean;
 }
 
 /** What the exam module needs from the running simulation. */
@@ -61,6 +62,7 @@ export function initExams(tracks: ExamTrack[] | undefined, sample: (n: Num, key:
     active: true,
     probMult: 1,
     passed: false,
+    withdrawn: false,
   }));
 }
 
@@ -106,7 +108,7 @@ export function examAction(rts: ExamRt[], b: Extract<EffectBlock, { kind: 'exam'
   const src = examSrc(rt.def.id);
   switch (b.action) {
     case 'retake': {
-      if (rt.active || rt.passed || !rt.def.stages.length) return;
+      if (rt.active || rt.passed || rt.withdrawn || !rt.def.stages.length) return;
       const gap = Math.max(1, Math.round(rt.def.retakeGap));
       let base = rt.base;
       while (base <= t) base += gap;
@@ -116,7 +118,7 @@ export function examAction(rts: ExamRt[], b: Extract<EffectBlock, { kind: 'exam'
         host.addTag('exam_gave_up');
         // Enter the job market instead of remaining stuck in status = 'out' with zero income for the rest of the horizon.
         const fallback: EffectBlock[] = rt.def.onGiveUp ?? [
-          { kind: 'job', action: 'search', salaryRef: 'bachelor', months: { value: 3, min: 1, max: 6, source: 'research_default' } },
+          { kind: 'job', action: 'search', salaryRef: 'bachelor', months: { value: 3, min: 1, max: 6, source: 'research_default' }, jobKind: 'private' },
           { kind: 'moodShock', value: -1.5 },
         ];
         host.applyBlocks(fallback, `${src}giveup`, rt.attempt);
@@ -136,6 +138,7 @@ export function examAction(rts: ExamRt[], b: Extract<EffectBlock, { kind: 'exam'
     }
     case 'withdraw':
       rt.active = false;
+      rt.withdrawn = true;
       if (rt.passed) {
         rt.passed = false;
         host.addTag('dropped_out');
@@ -143,13 +146,17 @@ export function examAction(rts: ExamRt[], b: Extract<EffectBlock, { kind: 'exam'
       host.cancelSource(src);
       return;
     case 'admit':
-      if (rt.passed) return;
+      if (rt.passed || rt.withdrawn) return;
       rt.active = false;
       rt.passed = true;
+      host.addTag('exam_pass');
+      host.addTag(`${rt.def.kind}_pass`);
+      host.addTag(rt.attempt === 1 ? `${rt.def.kind}_pass_first` : 'exam_pass_retry');
       host.addTag('exam_admitted_other');
       host.applyBlocks(rt.def.onPass, `${src}admit`, rt.attempt);
       return;
     case 'extend':
+      if (!rt.passed || rt.withdrawn) return;
       host.extendSource(src, Math.max(1, Math.round(b.months ?? 6)));
       return;
   }

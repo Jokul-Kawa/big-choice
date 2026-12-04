@@ -121,6 +121,11 @@ export const useSetup = create<SetupState>((set, get) => ({
       set({ ai: { ...AI_IDLE, status: skipped ? 'skipped' : 'failed', message: aiErrorText(e) } });
     });
   },
-  skipAi: () => { inflight?.abort(); },
+  skipAi: () => {
+    const ctl = inflight;
+    inflight = null;
+    ctl?.abort();
+    if (get().ai.status === 'reading') set({ ai: { ...AI_IDLE, status: 'skipped' } });
+  },
   patch: (p) => set(p),
 }));

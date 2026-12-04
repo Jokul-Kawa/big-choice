@@ -3,6 +3,7 @@ import { get, set } from 'idb-keyval';
 import type { Decision, Scenario } from '../engine/types.ts';
 import { DEFAULT_CHARACTER, isCharacterId, type CharacterId } from '../ui/world/characters.ts';
 import { newMeta, type Branch, type BranchMeta } from './branches.ts';
+import { ENDINGS } from '../engine/endings.ts';
 import type { EarnedProof } from '../shop/proof.ts';
 
 export interface SavedGame {
@@ -64,7 +65,9 @@ function queuedGames<T>(f: () => Promise<T>): Promise<T> {
   return next;
 }
 
-export const listGames = () => safe(async () => ((await get<SavedGame[]>('games')) ?? []).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)), [] as SavedGame[]);
+// Linearize listGames through gamesQueue so read-after-write (e.g. persist -> Home) never observes stale saves.
+export const listGames = () =>
+  queuedGames(() => safe(async () => ((await get<SavedGame[]>('games')) ?? []).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)), [] as SavedGame[]));
 
 export async function saveGame(g: SavedGame): Promise<void> {
   await queuedGames(() => safe(async () => {
@@ -85,7 +88,9 @@ export async function deleteGame(id: string): Promise<void> {
 }
 
 const emptyAlbum = (): Album => ({ schemaVersion: 1, endings: {}, badges: {} });
-export const loadAlbum = () => safe(async () => (await get<Album>('album')) ?? emptyAlbum(), emptyAlbum());
+const readAlbumRaw = () => safe(async () => (await get<Album>('album')) ?? emptyAlbum(), emptyAlbum());
+// Linearize loadAlbum through albumQueue so read-after-write (Results -> Album/Shop) never sees stale endings/badges.
+export const loadAlbum = () => queued(readAlbumRaw);
 
 // Album updates are read-modify-write; run them one at a time so two updates in the same tick
 // (e.g. a bad-luck badge and the endings recorded on arriving at results) don't overwrite each other.
@@ -96,10 +101,12 @@ function queued<T>(f: () => Promise<T>): Promise<T> {
   return next;
 }
 
+const COLLECTOR_ENDINGS = ENDINGS.filter((e) => e.group !== 'hidden').map((e) => e.id);
+
 /** Adds endings to the album; returns the ids that were new. Idempotent when re-viewing the same proof code. */
 export async function recordEndings(items: { endingId: string; title: string; lines: string[]; proof?: EarnedProof }[], now: string): Promise<string[]> {
   return queued(() => safe(async () => {
-    const raw = await loadAlbum();
+    const raw = await readAlbumRaw();
     const album: Album = { schemaVersion: 1, updatedAt: now, endings: { ...raw.endings }, badges: { ...raw.badges } };
     const fresh: string[] = [];
     for (const it of items) {
@@ -118,6 +125,9 @@ export async function recordEndings(items: { endingId: string; title: string; li
         };
       }
     }
+    if (!album.badges.collector && COLLECTOR_ENDINGS.every((id) => Boolean(album.endings[id]))) {
+      album.badges.collector = now;
+    }
     await set('album', album);
     return fresh;
   }, []));
@@ -125,7 +135,7 @@ export async function recordEndings(items: { endingId: string; title: string; li
 
 export async function awardBadge(id: string, now: string): Promise<boolean> {
   return queued(() => safe(async () => {
-    const raw = await loadAlbum();
+    const raw = await readAlbumRaw();
     if (raw.badges[id]) return false;
     const album: Album = { schemaVersion: 1, updatedAt: now, endings: { ...raw.endings }, badges: { ...raw.badges, [id]: now } };
     await set('album', album);

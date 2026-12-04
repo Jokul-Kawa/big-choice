@@ -75,10 +75,12 @@ const OFFLINE_BUILTIN: BuiltinAiStatus = {
 };
 
 let cachedBuiltinStatus: BuiltinAiStatus | null = null;
+let statusProbeSeq = 0;
 
 /** Checks whether the same-origin Cloudflare Pages Function (/api/ai/status) is configured and fetches live trial quota. */
 export async function fetchBuiltinAiStatus(force = false, passToken?: string): Promise<BuiltinAiStatus> {
   if (!force && cachedBuiltinStatus && passToken === undefined) return cachedBuiltinStatus;
+  const mySeq = ++statusProbeSeq;
   try {
     const ctl = new AbortController();
     // 15s accommodates cold-start TLS + Cloudflare Pages Function roundtrips on slower networks.
@@ -91,11 +93,14 @@ export async function fetchBuiltinAiStatus(force = false, passToken?: string): P
       const res = await fetch(`${BUILTIN_AI_BASE}/status`, { method: 'GET', cache: 'no-store', headers, signal: ctl.signal });
       if (!res.ok) {
         if (res.status >= 500) return { ...OFFLINE_BUILTIN, probeError: true };
-        cachedBuiltinStatus = OFFLINE_BUILTIN;
+        if (mySeq === statusProbeSeq) cachedBuiltinStatus = OFFLINE_BUILTIN;
         return OFFLINE_BUILTIN;
       }
       const ct = res.headers.get('content-type') ?? '';
-      if (!ct.includes('application/json')) { cachedBuiltinStatus = OFFLINE_BUILTIN; return OFFLINE_BUILTIN; }
+      if (!ct.includes('application/json')) {
+        if (mySeq === statusProbeSeq) cachedBuiltinStatus = OFFLINE_BUILTIN;
+        return OFFLINE_BUILTIN;
+      }
       const j = (await res.json()) as Partial<BuiltinAiStatus>;
       const dailyLimit = typeof j.dailyLimit === 'number' && Number.isFinite(j.dailyLimit) ? j.dailyLimit : OFFLINE_BUILTIN.dailyLimit;
       const proDailyLimit = typeof j.proDailyLimit === 'number' && Number.isFinite(j.proDailyLimit) ? j.proDailyLimit : OFFLINE_BUILTIN.proDailyLimit;
@@ -112,6 +117,8 @@ export async function fetchBuiltinAiStatus(force = false, passToken?: string): P
         proPriceCny: typeof j.proPriceCny === 'number' && Number.isFinite(j.proPriceCny) ? j.proPriceCny : OFFLINE_BUILTIN.proPriceCny,
         payUrl: typeof j.payUrl === 'string' && /^https?:\/\//i.test(j.payUrl.trim()) ? j.payUrl.trim() : undefined,
       };
+      // Drop stale probe results so an older unauthenticated probe never downgrades a newer Pro activation.
+      if (mySeq !== statusProbeSeq) return cachedBuiltinStatus ?? status;
       cachedBuiltinStatus = status;
       if (status.available) {
         useAi.getState().setQuota({
@@ -158,6 +165,7 @@ export async function verifyBuiltinAiPass(rawCode: string, signal?: AbortSignal)
     }
     const proDailyLimit = typeof j.proDailyLimit === 'number' ? j.proDailyLimit : 100;
     const remaining = typeof j.remaining === 'number' ? j.remaining : proDailyLimit;
+    statusProbeSeq++;
     setAiExplicitOff(false);
     useAi.getState().save(builtinAiSettings(code));
     const prev = useAi.getState().quota;
@@ -291,7 +299,9 @@ function isAiExplicitOff(): boolean {
  * automatically enable it on first visit unless the user already configured or explicitly turned off AI.
  */
 let autoInitPromise: Promise<boolean> | null = null;
+let autoInitDone = false;
 export function autoEnableBuiltinAi(): Promise<boolean> {
+  if (autoInitDone) return Promise.resolve(false);
   if (autoInitPromise) return autoInitPromise;
   autoInitPromise = (async () => {
     const status = await fetchBuiltinAiStatus();
@@ -299,6 +309,7 @@ export function autoEnableBuiltinAi(): Promise<boolean> {
       autoInitPromise = null;
       return false;
     }
+    autoInitDone = true;
     const cur = useAi.getState().settings;
     if (aiReady(cur) || cur.baseUrl.trim() || isAiExplicitOff()) return false;
     if (!status.available || status.needsPasscode) return false;
